@@ -92,6 +92,7 @@ data class TodayActions(
     val onOpenCoupleProfile: () -> Unit,
     val onUndo: () -> Unit = {},
     val onUndoDismissed: () -> Unit = {},
+    val onOpenQuestions: () -> Unit = {},
 )
 
 /** Point d'entrée « stateful » : branche le ViewModel. */
@@ -102,6 +103,7 @@ fun TodayRoute(
     onOpenTasks: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenCoupleProfile: () -> Unit,
+    onOpenQuestions: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel(),
 ) {
@@ -131,6 +133,7 @@ fun TodayRoute(
                 onOpenCoupleProfile = onOpenCoupleProfile,
                 onUndo = viewModel::onUndo,
                 onUndoDismissed = viewModel::onUndoDismissed,
+                onOpenQuestions = onOpenQuestions,
             ),
         modifier = modifier,
     )
@@ -178,6 +181,7 @@ fun TodayScreen(
                     if (uiState.suggestCoupleProfile) CoupleProfilePrompt(actions.onOpenCoupleProfile)
                     uiState.nextDate?.let { PrepareCard(it, uiState.nextDateIdeas, actions.onOpenIdeas) }
                     TasksSection(uiState, actions)
+                    QuestionPrompt(actions.onOpenQuestions)
                 }
             }
         }
@@ -394,6 +398,21 @@ private fun CoupleProfilePrompt(onOpen: () -> Unit) {
             Text(text = stringResource(R.string.today_couple_prompt_body), style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
                 Text(stringResource(R.string.today_couple_prompt_action))
+            }
+        }
+    }
+}
+
+/** Une porte vers les questions pour se découvrir : un geste de plus à faire ce soir, à deux. */
+@Composable
+private fun QuestionPrompt(onOpen: () -> Unit) {
+    val spacing = AppTheme.spacing
+    OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+        Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            Heading(text = stringResource(R.string.today_questions_title), style = MaterialTheme.typography.titleMedium)
+            Text(text = stringResource(R.string.today_questions_body), style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
+                Text(stringResource(R.string.today_questions_action))
             }
         }
     }

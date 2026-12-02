@@ -178,6 +178,34 @@ class ConventionsTest {
         assertTrue("sans point final : $unfinished", unfinished.isEmpty())
     }
 
+    // Les questions s'adressent à l'autre (« tu ») : aucun accord à son genre, y compris le participe accordé au « te »
+    // qui précède (« t'a marqué »), aucune question en double, chacune finit par un point d'interrogation.
+    @Test
+    fun `les questions pour se decouvrir sont neutres et sans doublon`() {
+        val resource = File(root, "app/src/main/res/values/questions.xml").readText()
+        val items = Regex("""<item>(.*?)</item>""").findAll(resource).map { it.groupValues[1] }.toList()
+        val forbidden =
+            Regex(
+                """(?<![\p{L}])(mari|femme|fier|fière|heureux|heureuse|seul|seule|content|contente|""" +
+                    """amoureux|amoureuse|serein|sereine|reconnaissant|reconnaissante)(?![\p{L}])""",
+                RegexOption.IGNORE_CASE,
+            )
+        // « t'a marqué » : « te » complément direct, le participe s'accorderait au genre de la personne (« t'a fait du
+        // bien », complément indirect, reste neutre). Liste des verbes déjà rencontrés en relecture.
+        val agreedParticiple =
+            Regex(
+                """t\\'a (le plus |vraiment |toujours )?(marqué|touché|surpris|compris|aidé|changé|influencé|déçu|""" +
+                    """blessé|rassuré|vu|connu|aimé)(?![\p{L}])""",
+            )
+
+        assertTrue("moins de 120 questions : ${items.size}", items.size >= 120)
+        assertTrue("doublons dans les questions", items.toSet().size == items.size)
+        val gendered = items.filter { forbidden.containsMatchIn(it) || agreedParticiple.containsMatchIn(it) }
+        assertTrue("genre présupposé : $gendered", gendered.isEmpty())
+        val notQuestions = items.filterNot { it.endsWith("?") }
+        assertTrue("sans point d'interrogation : $notQuestions", notQuestions.isEmpty())
+    }
+
     // Seules exceptions au neutre : les listes écrites pour « mon partenaire » ou « ma partenaire » (AddressForm). Elles
     // s'accordent au genre choisi, jamais à l'autre, et ne présupposent pas plus qu'ailleurs le statut du couple.
     @Test
