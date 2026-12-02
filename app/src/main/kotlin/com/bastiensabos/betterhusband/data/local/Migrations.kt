@@ -200,6 +200,18 @@ val MIGRATION_15_16 =
         }
     }
 
+/** v17 : les papiers et échéances du foyer (catalogue 2026-12-02), locaux, sans synchro. */
+val MIGRATION_16_17 =
+    object : Migration(16, 17) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `paper` " +
+                    "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `due_on` TEXT NOT NULL, " +
+                    "`yearly` INTEGER NOT NULL, `note` TEXT NOT NULL)",
+            )
+        }
+    }
+
 private const val UUID_V4_SQL =
     "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || " +
         "substr('89ab', abs(random()) % 4 + 1, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))"

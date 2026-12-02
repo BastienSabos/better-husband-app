@@ -7,6 +7,7 @@ import com.bastiensabos.betterhusband.data.repository.FakeDuoRepository
 import com.bastiensabos.betterhusband.data.repository.FakeHouseholdTaskRepository
 import com.bastiensabos.betterhusband.data.repository.FakeIdeaRepository
 import com.bastiensabos.betterhusband.data.repository.FakeImportantDateRepository
+import com.bastiensabos.betterhusband.data.repository.FakePaperRepository
 import com.bastiensabos.betterhusband.data.repository.FakePartnerRepository
 import com.bastiensabos.betterhusband.data.repository.FakeRitualRepository
 import com.bastiensabos.betterhusband.data.repository.FakeTalkPrepRepository
@@ -21,6 +22,7 @@ import com.bastiensabos.betterhusband.domain.model.Idea
 import com.bastiensabos.betterhusband.domain.model.IdeaCategory
 import com.bastiensabos.betterhusband.domain.model.ImportantDate
 import com.bastiensabos.betterhusband.domain.model.KidsAtHome
+import com.bastiensabos.betterhusband.domain.model.Paper
 import com.bastiensabos.betterhusband.domain.model.Partner
 import com.bastiensabos.betterhusband.domain.model.Ritual
 import com.bastiensabos.betterhusband.domain.model.RitualRhythm
@@ -47,6 +49,7 @@ class UserDataUseCasesTest {
     private val coupleProfile = FakeCoupleProfileRepository(CoupleProfile(kids = KidsAtHome.NONE))
     private val talks = FakeTalkPrepRepository(listOf(TalkPrep(1, "Les vacances", createdAt = Instant.parse("2027-01-12T20:00:00Z"))))
     private val rituals = FakeRitualRepository(listOf(Ritual(1, "Un café ensemble", RitualRhythm.DAILY, LocalDate.of(2027, 1, 4))))
+    private val papers = FakePaperRepository(listOf(Paper(1, "Contrôle technique", LocalDate.of(2027, 3, 1))))
     private val together = FakeTogetherRepository(listOf(TogetherItem(1, "Voir la mer en hiver", LocalDate.of(2027, 1, 4))))
     private val scheduler = FakeReminderScheduler()
     private val duo = FakeDuoRepository(DuoSession("duo-1", "me", ended = false))
@@ -54,7 +57,8 @@ class UserDataUseCasesTest {
     @Test
     fun `export gathers every repository and stamps the current time`() =
         runTest {
-            val json = ExportUserDataUseCase(partners, dates, ideas, tasks, attentions, coupleProfile, talks, rituals, together, clock)()
+            val json =
+                ExportUserDataUseCase(partners, dates, ideas, tasks, attentions, coupleProfile, talks, rituals, together, papers, clock)()
 
             assertThat(json).contains("\"exportedAt\": \"2027-01-20T09:00:00Z\"")
             assertThat(json).contains("\"firstName\": \"Camille\"")
@@ -66,12 +70,26 @@ class UserDataUseCasesTest {
             assertThat(json).contains("\"topic\": \"Les vacances\"")
             assertThat(json).contains("\"rhythm\": \"DAILY\"")
             assertThat(json).contains("\"text\": \"Voir la mer en hiver\"")
+            assertThat(json).contains("\"dueOn\": \"2027-03-01\"")
         }
 
     @Test
     fun `delete all empties every repository and cancels the reminders`() =
         runTest {
-            DeleteAllUserDataUseCase(partners, dates, ideas, tasks, attentions, coupleProfile, scheduler, duo, talks, rituals, together)()
+            DeleteAllUserDataUseCase(
+                partners,
+                dates,
+                ideas,
+                tasks,
+                attentions,
+                coupleProfile,
+                scheduler,
+                duo,
+                talks,
+                rituals,
+                together,
+                papers,
+            )()
 
             assertThat(partners.state.value).isNull()
             assertThat(dates.state.value).isEmpty()
@@ -83,6 +101,7 @@ class UserDataUseCasesTest {
             assertThat(talks.state.value).isEmpty()
             assertThat(rituals.state.value).isEmpty()
             assertThat(together.state.value).isEmpty()
+            assertThat(papers.state.value).isEmpty()
             assertThat(scheduler.calls).containsExactly(emptyList<PlannedReminder>())
         }
 }

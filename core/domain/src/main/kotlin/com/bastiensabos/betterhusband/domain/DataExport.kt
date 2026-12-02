@@ -5,6 +5,7 @@ import com.bastiensabos.betterhusband.domain.model.CoupleProfile
 import com.bastiensabos.betterhusband.domain.model.HouseholdTask
 import com.bastiensabos.betterhusband.domain.model.Idea
 import com.bastiensabos.betterhusband.domain.model.ImportantDate
+import com.bastiensabos.betterhusband.domain.model.Paper
 import com.bastiensabos.betterhusband.domain.model.Partner
 import com.bastiensabos.betterhusband.domain.model.Ritual
 import com.bastiensabos.betterhusband.domain.model.TalkPrep
@@ -23,6 +24,7 @@ data class UserDataSnapshot(
     val talks: List<TalkPrep> = emptyList(),
     val rituals: List<Ritual> = emptyList(),
     val together: List<TogetherItem> = emptyList(),
+    val papers: List<Paper> = emptyList(),
 )
 
 /**
@@ -81,22 +83,7 @@ object DataExport {
             "talkPreparations" to talks.map { it.toTree() },
             "rituals" to rituals.map { it.toTree() },
             "together" to together.map { it.toTree() },
-        )
-
-    private fun Ritual.toTree(): Map<String, Any?> =
-        linkedMapOf(
-            "title" to title,
-            "rhythm" to rhythm.name,
-            "createdOn" to createdOn.toString(),
-            "lastDoneOn" to lastDoneOn?.toString(),
-        )
-
-    private fun TogetherItem.toTree(): Map<String, Any?> =
-        linkedMapOf(
-            "text" to text,
-            "createdOn" to createdOn.toString(),
-            "doneOn" to doneOn?.toString(),
-            "memory" to memory,
+            "papers" to papers.map { it.toTree() },
         )
 
     private fun CoupleProfile.toTree(): Map<String, Any?> =
@@ -204,3 +191,27 @@ object DataExport {
     private const val HEX_RADIX = 16
     private const val UNICODE_DIGITS = 4
 }
+
+private fun Ritual.toTree(): Map<String, Any?> =
+    linkedMapOf(
+        "title" to title,
+        "rhythm" to rhythm.name,
+        "createdOn" to createdOn.toString(),
+        "lastDoneOn" to lastDoneOn?.toString(),
+    )
+
+private fun Paper.toTree(): Map<String, Any?> =
+    linkedMapOf(
+        "title" to title,
+        "dueOn" to dueOn.toString(),
+        "yearly" to yearly,
+        "note" to note,
+    )
+
+private fun TogetherItem.toTree(): Map<String, Any?> =
+    linkedMapOf(
+        "text" to text,
+        "createdOn" to createdOn.toString(),
+        "doneOn" to doneOn?.toString(),
+        "memory" to memory,
+    )

@@ -274,6 +274,21 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate16To17AddsPapers() {
+        helper.createDatabase(DB_NAME, 16).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 17, true, MIGRATION_16_17)
+
+        db.execSQL("INSERT INTO paper (title, due_on, yearly, note) VALUES ('Contrôle technique', '2027-03-01', 0, '')")
+        db.query("SELECT title, due_on, yearly FROM paper").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("Contrôle technique")
+            assertThat(it.getString(1)).isEqualTo("2027-03-01")
+            assertThat(it.getInt(2)).isEqualTo(0)
+        }
+    }
+
     private companion object {
         val UUID_V4 = Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
         const val DB_NAME = "migration-test"

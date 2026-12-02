@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Papiers et échéances qu'on oublie souvent : un titre court, à compléter par la date limite. -->
+<resources>
+    <string-array name="papers_ideas">
+        <item>Assurance habitation</item>
+        <item>Assurance auto</item>
+        <item>Contrôle technique</item>
+        <item>Révision de la voiture</item>
+        <item>Déclaration d\'impôts</item>
+        <item>Taxe foncière</item>
+        <item>Passeport</item>
+        <item>Carte d\'identité</item>
+        <item>Permis de conduire</item>
+        <item>Mutuelle</item>
+        <item>Entretien de la chaudière</item>
+        <item>Ramonage</item>
+        <item>Fin d\'un abonnement à résilier</item>
+        <item>Fin de la garantie d\'un appareil</item>
+        <item>Inscription à la cantine ou à la garderie</item>
+        <item>Renouvellement d\'une ordonnance</item>
+        <item>Vaccins à jour</item>
+        <item>Fin du bail ou préavis</item>
+    </string-array>
+</resources>

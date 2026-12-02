@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import com.bastiensabos.betterhusband.MainActivity
 import com.bastiensabos.betterhusband.R
 import com.bastiensabos.betterhusband.domain.model.DateLabel
+import com.bastiensabos.betterhusband.domain.model.Paper
 import com.bastiensabos.betterhusband.domain.model.UpcomingDate
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -30,11 +31,23 @@ class ReminderNotifier
     constructor(
         @ApplicationContext private val context: Context,
     ) {
-        // La permission est vérifiée par canPostNotifications() avant l'envoi.
-        @SuppressLint("MissingPermission")
         fun notify(
             item: UpcomingDate,
             offsetDays: Int,
+        ) = post("${item.key}-j$offsetDays", item.label.text(), whenText(offsetDays))
+
+        /** Même discrétion que les dates : le titre du papier n'apparaît qu'une fois le téléphone déverrouillé. */
+        fun notifyPaper(
+            paper: Paper,
+            offsetDays: Int,
+        ) = post("paper-${paper.id}-j$offsetDays", paper.title, paperWhenText(offsetDays))
+
+        // La permission est vérifiée par canPostNotifications() avant l'envoi.
+        @SuppressLint("MissingPermission")
+        private fun post(
+            tag: String,
+            title: String,
+            text: String,
         ) {
             if (!canPostNotifications()) return
             ensureChannel()
@@ -49,14 +62,14 @@ class ReminderNotifier
                 NotificationCompat
                     .Builder(context, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_stat_reminder)
-                    .setContentTitle(item.label.text())
-                    .setContentText(whenText(offsetDays))
+                    .setContentTitle(title)
+                    .setContentText(text)
                     .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                     .setPublicVersion(publicVersion)
                     .setContentIntent(openAppIntent())
                     .setAutoCancel(true)
                     .build()
-            NotificationManagerCompat.from(context).notify("${item.key}-j$offsetDays".hashCode(), notification)
+            NotificationManagerCompat.from(context).notify(tag.hashCode(), notification)
         }
 
         private fun canPostNotifications(): Boolean {
@@ -90,6 +103,13 @@ class ReminderNotifier
                 context.getString(R.string.notif_today)
             } else {
                 context.resources.getQuantityString(R.plurals.dates_in_days, offsetDays, offsetDays)
+            }
+
+        private fun paperWhenText(offsetDays: Int): String =
+            if (offsetDays == 0) {
+                context.getString(R.string.papers_notif_today)
+            } else {
+                context.resources.getQuantityString(R.plurals.papers_notif_in_days, offsetDays, offsetDays)
             }
 
         private fun DateLabel.text(): String =

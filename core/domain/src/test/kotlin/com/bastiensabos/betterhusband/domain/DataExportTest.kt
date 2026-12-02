@@ -11,6 +11,7 @@ import com.bastiensabos.betterhusband.domain.model.IdeaCategory
 import com.bastiensabos.betterhusband.domain.model.ImportantDate
 import com.bastiensabos.betterhusband.domain.model.Interest
 import com.bastiensabos.betterhusband.domain.model.KidsAtHome
+import com.bastiensabos.betterhusband.domain.model.Paper
 import com.bastiensabos.betterhusband.domain.model.Partner
 import com.bastiensabos.betterhusband.domain.model.Relative
 import com.bastiensabos.betterhusband.domain.model.Ritual
@@ -52,6 +53,7 @@ class DataExportTest {
         assertThat(json).contains("\"attentions\": []")
         assertThat(json).contains("\"rituals\": []")
         assertThat(json).contains("\"together\": []")
+        assertThat(json).contains("\"papers\": []")
     }
 
     @Test
@@ -165,6 +167,18 @@ class DataExportTest {
         assertThat(json).contains("\"together\": [")
         assertThat(json).contains("\"doneOn\": \"2027-01-18\"")
         assertThat(json).contains("\"memory\": \"On a chaviré.\"")
+    }
+
+    @Test
+    fun `papers keep their deadline, rhythm and note`() {
+        val paper = Paper(title = "Assurance habitation", dueOn = LocalDate.of(2027, 2, 28), yearly = true, note = "Comparer avant")
+
+        val json = DataExport.toJson(snapshot().copy(papers = listOf(paper)))
+
+        assertThat(json).contains("\"papers\": [")
+        assertThat(json).contains("\"dueOn\": \"2027-02-28\"")
+        assertThat(json).contains("\"yearly\": true")
+        assertThat(json).contains("\"note\": \"Comparer avant\"")
     }
 
     @Test

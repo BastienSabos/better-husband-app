@@ -6,6 +6,7 @@ import com.bastiensabos.betterhusband.data.repository.DuoRepository
 import com.bastiensabos.betterhusband.data.repository.HouseholdTaskRepository
 import com.bastiensabos.betterhusband.data.repository.IdeaRepository
 import com.bastiensabos.betterhusband.data.repository.ImportantDateRepository
+import com.bastiensabos.betterhusband.data.repository.PaperRepository
 import com.bastiensabos.betterhusband.data.repository.PartnerRepository
 import com.bastiensabos.betterhusband.data.repository.RitualRepository
 import com.bastiensabos.betterhusband.data.repository.TalkPrepRepository
@@ -29,6 +30,7 @@ class ExportUserDataUseCase
         private val talks: TalkPrepRepository,
         private val rituals: RitualRepository,
         private val together: TogetherRepository,
+        private val papers: PaperRepository,
         private val clock: Clock,
     ) {
         suspend operator fun invoke(): String =
@@ -44,6 +46,7 @@ class ExportUserDataUseCase
                     talks = talks.observeAll().first(),
                     rituals = rituals.observeAll().first(),
                     together = together.observeAll().first(),
+                    papers = papers.observeAll().first(),
                 ),
             )
     }
@@ -66,6 +69,7 @@ class DeleteAllUserDataUseCase
         private val talks: TalkPrepRepository,
         private val rituals: RitualRepository,
         private val together: TogetherRepository,
+        private val papers: PaperRepository,
     ) {
         suspend operator fun invoke() {
             dates.deleteAll()
@@ -76,6 +80,7 @@ class DeleteAllUserDataUseCase
             talks.deleteAll()
             rituals.deleteAll()
             together.deleteAll()
+            papers.deleteAll()
             duo.deleteAll()
             reminders.reschedule(emptyList())
             partners.deletePartner()

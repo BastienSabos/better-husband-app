@@ -11,6 +11,7 @@ import com.bastiensabos.betterhusband.data.local.MIGRATION_12_13
 import com.bastiensabos.betterhusband.data.local.MIGRATION_13_14
 import com.bastiensabos.betterhusband.data.local.MIGRATION_14_15
 import com.bastiensabos.betterhusband.data.local.MIGRATION_15_16
+import com.bastiensabos.betterhusband.data.local.MIGRATION_16_17
 import com.bastiensabos.betterhusband.data.local.MIGRATION_1_2
 import com.bastiensabos.betterhusband.data.local.MIGRATION_2_3
 import com.bastiensabos.betterhusband.data.local.MIGRATION_3_4
@@ -26,6 +27,7 @@ import com.bastiensabos.betterhusband.data.local.dao.DuoDao
 import com.bastiensabos.betterhusband.data.local.dao.HouseholdTaskDao
 import com.bastiensabos.betterhusband.data.local.dao.IdeaDao
 import com.bastiensabos.betterhusband.data.local.dao.ImportantDateDao
+import com.bastiensabos.betterhusband.data.local.dao.PaperDao
 import com.bastiensabos.betterhusband.data.local.dao.PartnerDao
 import com.bastiensabos.betterhusband.data.local.dao.RitualDao
 import com.bastiensabos.betterhusband.data.local.dao.TalkPrepDao
@@ -77,6 +79,7 @@ object DatabaseModule {
                 MIGRATION_13_14,
                 MIGRATION_14_15,
                 MIGRATION_15_16,
+                MIGRATION_16_17,
             ).build()
     }
 
@@ -112,4 +115,7 @@ object DatabaseModule {
 
     @Provides
     fun provideTogetherItemDao(database: AppDatabase): TogetherItemDao = database.togetherItemDao()
+
+    @Provides
+    fun providePaperDao(database: AppDatabase): PaperDao = database.paperDao()
 }

@@ -28,6 +28,7 @@ class AppShellTest {
             Routes.REPAIR,
             Routes.RITUALS,
             Routes.TOGETHER,
+            Routes.PAPERS,
             null,
         ).forEach {
             assertThat(selectedTab(it)).isNull()

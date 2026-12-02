@@ -33,6 +33,9 @@ import com.bastiensabos.betterhusband.feature.onboarding.OnboardingScreen
 import com.bastiensabos.betterhusband.feature.onboarding.OnboardingStep
 import com.bastiensabos.betterhusband.feature.onboarding.OnboardingUiState
 import com.bastiensabos.betterhusband.feature.onboarding.previewOnboardingActions
+import com.bastiensabos.betterhusband.feature.papers.PapersScreen
+import com.bastiensabos.betterhusband.feature.papers.previewPapersActions
+import com.bastiensabos.betterhusband.feature.papers.previewPapersState
 import com.bastiensabos.betterhusband.feature.partner.PartnerProfileScreen
 import com.bastiensabos.betterhusband.feature.partner.PartnerProfileUiState
 import com.bastiensabos.betterhusband.feature.partner.PartnerSection
@@ -143,6 +146,9 @@ class ScreensCaptureTest {
 
     @Test
     fun together() = compose.captureScreen("ensemble") { TogetherScreen(previewTogetherState, previewTogetherActions) }
+
+    @Test
+    fun papers() = compose.captureScreen("papiers") { PapersScreen(previewPapersState, previewPapersActions) }
 
     @Test
     fun repairPause() = compose.captureScreen("dispute_pause") { RepairScreen(RepairUiState(), previewRepairActions) }
