@@ -1,11 +1,7 @@
 package com.bastiensabos.betterhusband.feature.help
 
-import android.app.Activity
 import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
-import android.view.WindowManager
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,7 +24,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -44,6 +39,7 @@ import com.bastiensabos.betterhusband.domain.HelpLine
 import com.bastiensabos.betterhusband.domain.HelpTopic
 import com.bastiensabos.betterhusband.ui.component.BackTopBar
 import com.bastiensabos.betterhusband.ui.component.Heading
+import com.bastiensabos.betterhusband.ui.component.HideFromRecents
 import com.bastiensabos.betterhusband.ui.theme.AppTheme
 import com.bastiensabos.betterhusband.ui.theme.BetterHusbandTheme
 import kotlinx.coroutines.launch
@@ -55,7 +51,8 @@ fun HelpRoute(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    HideFromRecents(context)
+    // Une personne surveillée appuie sur « Appeler » : l'aperçu des applis récentes ne montre pas cette page.
+    HideFromRecents()
     HelpScreen(
         onBack = onBack,
         onContact = { line ->
@@ -71,27 +68,6 @@ fun HelpRoute(
         modifier = modifier,
     )
 }
-
-/**
- * Une personne surveillée appuie sur « Appeler », l'app passe en arrière-plan sur cette page : sans ce drapeau, l'aperçu
- * des applis récentes montrerait « Violences dans le couple » à qui regarde le téléphone, verrou activé ou non.
- */
-@Composable
-private fun HideFromRecents(context: Context) {
-    DisposableEffect(context) {
-        val window = context.findActivity()?.window
-        val wasSecure = window != null && window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
-        window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose { if (!wasSecure) window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
-    }
-}
-
-private tailrec fun Context.findActivity(): Activity? =
-    when (this) {
-        is Activity -> this
-        is ContextWrapper -> baseContext.findActivity()
-        else -> null
-    }
 
 /** Page « Trouver de l'aide » : des lignes d'écoute et d'urgence, de la plus urgente à la moins urgente. */
 @Composable

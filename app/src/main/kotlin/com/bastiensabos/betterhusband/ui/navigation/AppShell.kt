@@ -41,18 +41,26 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.bastiensabos.betterhusband.BuildConfig
 import com.bastiensabos.betterhusband.R
+import com.bastiensabos.betterhusband.feature.care.CareRoute
 import com.bastiensabos.betterhusband.feature.couple.CoupleProfileRoute
 import com.bastiensabos.betterhusband.feature.dates.DatesRoute
 import com.bastiensabos.betterhusband.feature.duo.DuoInviteRoute
 import com.bastiensabos.betterhusband.feature.help.HelpRoute
 import com.bastiensabos.betterhusband.feature.ideas.IdeasRoute
+import com.bastiensabos.betterhusband.feature.letters.LettersRoute
 import com.bastiensabos.betterhusband.feature.mydata.MyDataRoute
 import com.bastiensabos.betterhusband.feature.mydata.PrivacyPolicyScreen
+import com.bastiensabos.betterhusband.feature.papers.PapersRoute
 import com.bastiensabos.betterhusband.feature.partner.PartnerProfileRoute
+import com.bastiensabos.betterhusband.feature.pause.PauseRoute
 import com.bastiensabos.betterhusband.feature.questions.QuestionsRoute
+import com.bastiensabos.betterhusband.feature.repair.RepairRoute
+import com.bastiensabos.betterhusband.feature.rituals.RitualsRoute
 import com.bastiensabos.betterhusband.feature.settings.SettingsScreen
+import com.bastiensabos.betterhusband.feature.talks.TalksRoute
 import com.bastiensabos.betterhusband.feature.tasks.TasksRoute
 import com.bastiensabos.betterhusband.feature.today.TodayRoute
+import com.bastiensabos.betterhusband.feature.together.TogetherRoute
 import com.bastiensabos.betterhusband.feature.wishes.WishesRoute
 
 /** Routes de l'appli. Chaque entrée de pile a ses propres ViewModels, détruits quand on la quitte. */
@@ -70,6 +78,14 @@ object Routes {
     const val WISHES = "wishes"
     const val HELP = "help"
     const val QUESTIONS = "questions"
+    const val TALKS = "talks"
+    const val REPAIR = "repair"
+    const val RITUALS = "rituals"
+    const val TOGETHER = "together"
+    const val PAPERS = "papers"
+    const val CARE = "care"
+    const val LETTERS = "letters"
+    const val PAUSE = "pause"
 }
 
 /** Un onglet de premier niveau : icône pleine quand il est sélectionné, en contour sinon (Material 3). */
@@ -201,11 +217,21 @@ private fun AppNavHost(nav: NavHostController) {
                 onOpenSettings = { nav.navigate(Routes.SETTINGS) },
                 onOpenCoupleProfile = { nav.navigate(Routes.COUPLE) },
                 onOpenQuestions = { nav.navigate(Routes.QUESTIONS) },
+                onOpenTalks = { nav.navigate(Routes.TALKS) },
+                onOpenRepair = { nav.navigate(Routes.REPAIR) },
+                onOpenRituals = { nav.navigate(Routes.RITUALS) },
+                onOpenCare = { nav.navigate(Routes.CARE) },
             )
         }
         composable(Routes.DATES) { DatesRoute(onOpenIdeas = { nav.openTopLevel(Routes.IDEAS) }) }
-        composable(Routes.IDEAS) { IdeasRoute(onOpenWishes = { nav.navigate(Routes.WISHES) }) }
-        composable(Routes.TASKS) { TasksRoute() }
+        composable(Routes.IDEAS) {
+            IdeasRoute(
+                onOpenWishes = { nav.navigate(Routes.WISHES) },
+                onOpenTogether = { nav.navigate(Routes.TOGETHER) },
+                onOpenLetters = { nav.navigate(Routes.LETTERS) },
+            )
+        }
+        composable(Routes.TASKS) { TasksRoute(onOpenPapers = { nav.navigate(Routes.PAPERS) }) }
         composable(Routes.PARTNER) { PartnerProfileRoute(onFinish = back) }
         composable(Routes.SETTINGS) {
             SettingsScreen(
@@ -215,6 +241,7 @@ private fun AppNavHost(nav: NavHostController) {
                 // Version d'essai : le duo n'a pas encore de serveur, il n'apparaît donc pas dans l'APK publié.
                 onOpenDuo = if (BuildConfig.DEBUG) ({ nav.navigate(Routes.DUO) }) else null,
                 onOpenHelp = { nav.navigate(Routes.HELP) },
+                onOpenPause = { nav.navigate(Routes.PAUSE) },
             )
         }
         composable(Routes.COUPLE) { CoupleProfileRoute(onFinish = back) }
@@ -224,5 +251,13 @@ private fun AppNavHost(nav: NavHostController) {
         composable(Routes.WISHES) { WishesRoute(onBack = back) }
         composable(Routes.HELP) { HelpRoute(onBack = back) }
         composable(Routes.QUESTIONS) { QuestionsRoute(onBack = back) }
+        composable(Routes.TALKS) { TalksRoute(onBack = back) }
+        composable(Routes.RITUALS) { RitualsRoute(onBack = back) }
+        composable(Routes.TOGETHER) { TogetherRoute(onBack = back) }
+        composable(Routes.PAPERS) { PapersRoute(onBack = back) }
+        composable(Routes.PAUSE) { PauseRoute(onBack = back) }
+        composable(Routes.LETTERS) { LettersRoute(onBack = back) }
+        composable(Routes.CARE) { CareRoute(onBack = back, onOpenTasks = { nav.openTopLevel(Routes.TASKS) }) }
+        composable(Routes.REPAIR) { RepairRoute(onBack = back, onOpenHelp = { nav.navigate(Routes.HELP) }) }
     }
 }

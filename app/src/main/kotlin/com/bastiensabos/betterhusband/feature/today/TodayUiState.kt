@@ -1,5 +1,6 @@
 package com.bastiensabos.betterhusband.feature.today
 
+import com.bastiensabos.betterhusband.domain.model.AttentionReaction
 import com.bastiensabos.betterhusband.domain.model.UpcomingDate
 import com.bastiensabos.betterhusband.ui.component.UndoNotice
 import java.time.LocalDate
@@ -30,6 +31,12 @@ sealed interface TodayUiState {
         val partnerName: String? = null,
         /** Tâche cochée à l'instant : « Annuler » la remet dans la liste. */
         val undo: UndoNotice? = null,
+        /** Les rituels du couple, ceux du jour d'abord ; vide : l'accueil propose d'en choisir. */
+        val rituals: List<TodayRitual> = emptyList(),
+        /** Le mode « quand l'autre est malade » est allumé : un geste du jour, `null` sinon. */
+        val careGesture: String? = null,
+        /** Mode pause : le dernier jour de la pause en cours, `null` hors pause. */
+        val pausedUntil: LocalDate? = null,
     ) : TodayUiState
 }
 
@@ -38,10 +45,20 @@ const val DAYS_IN_WEEK = 7
 data class AttentionCard(
     val text: String,
     val done: Boolean,
+    /** Retour donné sur l'attention faite (« Et de son côté ? »), `null` tant qu'il n'y en a pas. */
+    val reaction: AttentionReaction? = null,
 ) {
     /** « Autre idée » n'est proposée que tant que l'attention n'est pas faite. */
     val canSwap: Boolean get() = !done
 }
+
+/** Un rituel sur l'accueil : [done] pour aujourd'hui (quotidien) ou cette semaine (hebdomadaire). */
+data class TodayRitual(
+    val id: Long,
+    val title: String,
+    val weekly: Boolean,
+    val done: Boolean,
+)
 
 data class TodayTask(
     val id: Long,

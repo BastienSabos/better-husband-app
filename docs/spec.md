@@ -138,8 +138,19 @@ Le mode duo reste une invitation optionnelle : l'app est complète en solo et ri
 Choisies dans le [catalogue de fonctionnalités](https://claude.ai/artifact/33UWxX6v7kK9msDHRLZNt1), toutes sans serveur ni IA, une PR chacune :
 trouver de l'aide (lignes d'écoute et d'urgence), suivi des cadeaux (à acheter, acheté et caché, offert ; la cachette
 n'apparaît que dans l'éditeur et s'efface une fois le cadeau offert), questions pour se découvrir, préparer une
-discussion difficile, réparer après une dispute, « ça l'a touché(e) ? » après une attention, rituels du quotidien,
-choses à faire ensemble, papiers et échéances, quand l'autre est malade, lettre pour plus tard, mode pause.
+discussion difficile (fiche privée : sujet, ce que je ressens, mon besoin, une demande concrète, le bon moment ;
+jamais partagée, même en duo, et masquée dans les applis récentes), réparer après une dispute (pause, trois questions de recul, un geste proposé,
+rien d'écrit ni d'enregistré, et un renvoi vers « Trouver de l'aide » à chaque étape), « ça l'a touché(e) ? » après une attention (ça a touché, mitigé, passé inaperçu ; une attention au retour
+mitigé ne revient pas avant six mois), rituels du quotidien (choisis parmi des idées ou écrits, chaque jour ou
+chaque semaine, cochés depuis l'accueil, sans série ni compteur),
+choses à faire ensemble (une liste depuis le carnet d'idées, cochée avec la date et un mot pour s'en souvenir, locale),
+papiers et échéances (depuis les tâches du foyer : date limite, rappel un mois, une semaine et le jour même, annuel ou
+ponctuel, notification neutre sur l'écran verrouillé), quand l'autre est malade (trois gestes simples par jour sur
+un écran dédié et un geste sur l'accueil, pendant 14 jours au plus ; seul le jour de début est noté, sans détail sur la maladie, et effacé à l'arrêt ou après 14 jours ;
+renvoi vers le médecin, le 15 ou le 112), lettre pour plus tard (écrite aujourd'hui, scellée jusqu'à une date
+choisie, un rappel neutre le jour venu qui ne dit rien du contenu, jamais envoyée par l'appli ; depuis le carnet d'idées), mode pause (depuis les réglages : une semaine, deux ou un mois, fin automatique ou
+« Reprendre maintenant » ; plus d'attention du jour ni d'invitations, la série enjambe ces jours sans les compter ;
+les tâches, la prochaine date et les rappels restent).
 
 Repoussés à une v2.x : module enfants, planificateur de soirées, mode charge mentale complet.
 

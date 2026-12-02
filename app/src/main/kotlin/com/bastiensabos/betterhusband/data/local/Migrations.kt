@@ -155,6 +155,96 @@ val MIGRATION_11_12 =
         }
     }
 
+/** v13 : discussions préparées à l'avance (catalogue 2026-12-02), privées, sans synchro. */
+val MIGRATION_12_13 =
+    object : Migration(12, 13) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `talk_prep` " +
+                    "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `topic` TEXT NOT NULL, `feeling` TEXT NOT NULL, " +
+                    "`need` TEXT NOT NULL, `request` TEXT NOT NULL, `moment` TEXT NOT NULL, " +
+                    "`created_at` INTEGER NOT NULL, `done` INTEGER NOT NULL)",
+            )
+        }
+    }
+
+/** v14 : « Et de son côté ? », le retour sur une attention faite (catalogue 2026-12-02). */
+val MIGRATION_13_14 =
+    object : Migration(13, 14) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `attention_log` ADD COLUMN `reaction` TEXT")
+        }
+    }
+
+/** v15 : les rituels du couple (catalogue 2026-12-02), locaux, sans synchro. */
+val MIGRATION_14_15 =
+    object : Migration(14, 15) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `ritual` " +
+                    "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `rhythm` TEXT NOT NULL, " +
+                    "`created_on` TEXT NOT NULL, `last_done_on` TEXT)",
+            )
+        }
+    }
+
+/** v16 : les choses à faire ensemble (catalogue 2026-12-02), locales, sans synchro. */
+val MIGRATION_15_16 =
+    object : Migration(15, 16) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `together_item` " +
+                    "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `text` TEXT NOT NULL, `created_on` TEXT NOT NULL, " +
+                    "`done_on` TEXT, `memory` TEXT NOT NULL)",
+            )
+        }
+    }
+
+/** v17 : les papiers et échéances du foyer (catalogue 2026-12-02), locaux, sans synchro. */
+val MIGRATION_16_17 =
+    object : Migration(16, 17) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `paper` " +
+                    "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `due_on` TEXT NOT NULL, " +
+                    "`yearly` INTEGER NOT NULL, `note` TEXT NOT NULL)",
+            )
+        }
+    }
+
+/** v18 : le mode « quand l'autre est malade », une seule ligne avec le jour de début, sans détail de santé. */
+val MIGRATION_17_18 =
+    object : Migration(17, 18) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `care_mode` (`id` INTEGER PRIMARY KEY NOT NULL, `started_on` TEXT NOT NULL)",
+            )
+        }
+    }
+
+/** v19 : les lettres pour plus tard, locales, jamais synchronisées. */
+val MIGRATION_18_19 =
+    object : Migration(18, 19) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `letter` " +
+                    "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `body` TEXT NOT NULL, `written_on` TEXT NOT NULL, " +
+                    "`open_on` TEXT NOT NULL, `opened_on` TEXT)",
+            )
+        }
+    }
+
+/** v20 : les périodes du mode pause, locales, pour que la série enjambe ces jours-là. */
+val MIGRATION_19_20 =
+    object : Migration(19, 20) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `pause_period` " +
+                    "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `started_on` TEXT NOT NULL, `until` TEXT NOT NULL)",
+            )
+        }
+    }
+
 private const val UUID_V4_SQL =
     "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || " +
         "substr('89ab', abs(random()) % 4 + 1, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))"

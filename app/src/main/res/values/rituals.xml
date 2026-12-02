@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rituels proposés : des petits rendez-vous à deux, courts et concrets, neutres (aucun genre présupposé). -->
+<resources>
+    <string-array name="rituals_daily">
+        <item>Un bisou sans se presser, en se quittant le matin</item>
+        <item>Un câlin de six secondes au retour</item>
+        <item>Se demander « Comment s\'est passée ta journée ? » et écouter la réponse</item>
+        <item>Un café ou un thé ensemble avant de commencer la journée</item>
+        <item>Dix minutes sans téléphone pour se parler le soir</item>
+        <item>Se dire une chose qu\'on a appréciée chez l\'autre aujourd\'hui</item>
+        <item>Se souhaiter bonne nuit en se regardant</item>
+        <item>Un message dans la journée, juste pour dire qu\'on pense à l\'autre</item>
+        <item>Dîner à table ensemble, écrans rangés</item>
+        <item>Partager le meilleur moment de sa journée</item>
+    </string-array>
+    <string-array name="rituals_weekly">
+        <item>Une soirée à deux, même à la maison</item>
+        <item>Un point de dix minutes pour organiser la semaine</item>
+        <item>Une balade ensemble le week-end</item>
+        <item>Un petit-déjeuner qui prend son temps le dimanche</item>
+        <item>Cuisiner un repas ensemble</item>
+        <item>Un film ou une série choisis à tour de rôle</item>
+        <item>Se demander « De quoi as-tu besoin cette semaine ? »</item>
+        <item>Une activité nouvelle, même petite</item>
+        <item>Appeler ensemble un proche qu\'on aime</item>
+        <item>Un moment pour se raconter un souvenir à deux</item>
+    </string-array>
+</resources>

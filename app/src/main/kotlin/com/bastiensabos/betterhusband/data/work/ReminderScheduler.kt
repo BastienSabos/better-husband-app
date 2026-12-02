@@ -1,6 +1,7 @@
 package com.bastiensabos.betterhusband.data.work
 
 import android.content.Context
+import androidx.core.app.NotificationManagerCompat
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
@@ -25,6 +26,9 @@ interface ReminderScheduler {
 
     /** S'assure qu'une synchro quotidienne tourne, même si l'app n'est pas rouverte. */
     fun ensureDailySync()
+
+    /** Retire les rappels déjà affichés (« Supprimer toutes mes données ») : leur titre ne doit pas survivre. */
+    fun clearShown()
 }
 
 @Singleton
@@ -59,6 +63,8 @@ class WorkManagerReminderScheduler
             val request = PeriodicWorkRequestBuilder<ReminderSyncWorker>(1, TimeUnit.DAYS).build()
             workManager.enqueueUniquePeriodicWork(DAILY_SYNC_NAME, ExistingPeriodicWorkPolicy.KEEP, request)
         }
+
+        override fun clearShown() = NotificationManagerCompat.from(context).cancelAll()
 
         private companion object {
             const val TAG_REMINDER = "date-reminder"

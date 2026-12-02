@@ -2,15 +2,21 @@ package com.bastiensabos.betterhusband.feature.today
 
 import com.bastiensabos.betterhusband.data.repository.FakeAttentionBank
 import com.bastiensabos.betterhusband.data.repository.FakeAttentionLogRepository
+import com.bastiensabos.betterhusband.data.repository.FakeCareGestures
+import com.bastiensabos.betterhusband.data.repository.FakeCareRepository
 import com.bastiensabos.betterhusband.data.repository.FakeCoupleProfileRepository
 import com.bastiensabos.betterhusband.data.repository.FakeHouseholdTaskRepository
 import com.bastiensabos.betterhusband.data.repository.FakeIdeaRepository
 import com.bastiensabos.betterhusband.data.repository.FakeImportantDateRepository
 import com.bastiensabos.betterhusband.data.repository.FakePartnerRepository
+import com.bastiensabos.betterhusband.data.repository.FakePauseRepository
+import com.bastiensabos.betterhusband.data.repository.FakeRitualRepository
 import com.bastiensabos.betterhusband.domain.AttentionGroup
+import com.bastiensabos.betterhusband.domain.CareMath
 import com.bastiensabos.betterhusband.domain.ObserveUpcomingDatesUseCase
 import com.bastiensabos.betterhusband.domain.model.AddressForm
 import com.bastiensabos.betterhusband.domain.model.AttentionLogEntry
+import com.bastiensabos.betterhusband.domain.model.AttentionReaction
 import com.bastiensabos.betterhusband.domain.model.CoupleProfile
 import com.bastiensabos.betterhusband.domain.model.DateKind
 import com.bastiensabos.betterhusband.domain.model.HouseholdTask
@@ -19,6 +25,8 @@ import com.bastiensabos.betterhusband.domain.model.ImportantDate
 import com.bastiensabos.betterhusband.domain.model.KidsAtHome
 import com.bastiensabos.betterhusband.domain.model.LivingArrangement
 import com.bastiensabos.betterhusband.domain.model.Partner
+import com.bastiensabos.betterhusband.domain.model.Ritual
+import com.bastiensabos.betterhusband.domain.model.RitualRhythm
 import com.bastiensabos.betterhusband.domain.model.TaskRepeat
 import com.bastiensabos.betterhusband.testutil.MainDispatcherRule
 import com.bastiensabos.betterhusband.testutil.MutableClock
@@ -44,6 +52,9 @@ class TodayViewModelTest {
     private val dates = FakeImportantDateRepository()
     private val coupleProfile = FakeCoupleProfileRepository()
     private val ideas = FakeIdeaRepository()
+    private val rituals = FakeRitualRepository()
+    private val care = FakeCareRepository()
+    private val pauses = FakePauseRepository()
 
     private fun viewModel(
         bank: FakeAttentionBank = FakeAttentionBank(),
@@ -55,6 +66,10 @@ class TodayViewModelTest {
         partnerRepository = FakePartnerRepository(partner),
         ideaRepository = ideas,
         coupleProfile = coupleProfile,
+        rituals = rituals,
+        care = care,
+        careGestures = FakeCareGestures(),
+        pauses = pauses,
         observeUpcomingDates = ObserveUpcomingDatesUseCase(FakePartnerRepository(), dates, clock),
         bank = bank,
         clock = clock,
@@ -121,6 +136,76 @@ class TodayViewModelTest {
             advanceUntilIdle()
             assertThat(viewModel.ready().attention.done).isFalse()
             assertThat(viewModel.ready().streak).isEqualTo(1)
+        }
+
+    @Test
+    fun `the reaction to a done attention shows on the card and is forgotten when it is unchecked`() =
+        runTest {
+            log.save(AttentionLogEntry(today, 2, done = true))
+            val viewModel = viewModel()
+            collectState(viewModel)
+
+            viewModel.onAttentionReaction(AttentionReaction.UNNOTICED)
+            advanceUntilIdle()
+            assertThat(viewModel.ready().attention.reaction).isEqualTo(AttentionReaction.UNNOTICED)
+
+            viewModel.onAttentionDone(false)
+            advanceUntilIdle()
+            assertThat(viewModel.ready().attention.reaction).isNull()
+        }
+
+    @Test
+    fun `a lukewarm attention two months ago is not proposed again`() =
+        runTest {
+            val usual = viewModel()
+            collectState(usual)
+            val wouldPick =
+                log.state.value
+                    .single()
+                    .attentionId
+            log.deleteAll()
+            log.save(AttentionLogEntry(today.minusDays(60), wouldPick, done = true, reaction = AttentionReaction.MEH))
+
+            val viewModel = viewModel()
+            collectState(viewModel)
+
+            assertThat(
+                log.state.value
+                    .single { it.date == today }
+                    .attentionId,
+            ).isNotEqualTo(wouldPick)
+        }
+
+    @Test
+    fun `rituals show daily ones first and can be checked for today`() =
+        runTest {
+            rituals.state.value =
+                listOf(
+                    Ritual(1, "Une balade", RitualRhythm.WEEKLY, today, lastDoneOn = today.minusDays(1)),
+                    Ritual(2, "Un café ensemble", RitualRhythm.DAILY, today),
+                )
+            val viewModel = viewModel()
+            collectState(viewModel)
+
+            assertThat(viewModel.ready().rituals.map { it.title to it.done })
+                .containsExactly("Un café ensemble" to false, "Une balade" to true)
+                .inOrder()
+
+            viewModel.onRitualDone(2, true)
+            advanceUntilIdle()
+
+            assertThat(
+                viewModel
+                    .ready()
+                    .rituals
+                    .first()
+                    .done,
+            ).isTrue()
+            assertThat(
+                rituals.state.value
+                    .single { it.id == 2L }
+                    .lastDoneOn,
+            ).isEqualTo(today)
         }
 
     @Test
@@ -387,5 +472,50 @@ class TodayViewModelTest {
             ).isNull()
             assertThat(viewModel.ready().tasks.map { it.id }).containsExactly(id)
             assertThat(viewModel.ready().undo).isNull()
+        }
+
+    @Test
+    fun `care mode shows a gesture of the day, and only while it lasts`() =
+        runTest {
+            val viewModel = viewModel()
+            collectState(viewModel)
+            assertThat(viewModel.ready().careGesture).isNull()
+
+            care.start(today.minusDays(2))
+            advanceUntilIdle()
+            assertThat(viewModel.ready().careGesture).isIn(FakeCareGestures().all())
+
+            care.start(today.minusDays(CareMath.MAX_DAYS))
+            advanceUntilIdle()
+            assertThat(viewModel.ready().careGesture).isNull()
+        }
+
+    @Test
+    fun `a care mode that ended on its own is erased when the day starts`() =
+        runTest {
+            care.start(today.minusDays(CareMath.MAX_DAYS))
+
+            collectState(viewModel())
+
+            assertThat(care.state.value).isNull()
+        }
+
+    @Test
+    fun `a pause shows until when, keeps the streak, and can end now`() =
+        runTest {
+            log.save(AttentionLogEntry(today.minusDays(3), attentionId = 1, done = true))
+            pauses.start(today.minusDays(2), 7)
+            val viewModel = viewModel()
+            collectState(viewModel)
+
+            assertThat(viewModel.ready().pausedUntil).isEqualTo(today.plusDays(4))
+            assertThat(viewModel.ready().streak).isEqualTo(1)
+
+            viewModel.onResumePause()
+            advanceUntilIdle()
+
+            assertThat(viewModel.ready().pausedUntil).isNull()
+            // Reprise aujourd'hui : hier et avant-hier restent des jours de pause, la série tient jusqu'à ce soir.
+            assertThat(viewModel.ready().streak).isEqualTo(1)
         }
 }

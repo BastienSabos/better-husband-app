@@ -24,6 +24,14 @@ class AppShellTest {
             Routes.PRIVACY,
             Routes.HELP,
             Routes.QUESTIONS,
+            Routes.TALKS,
+            Routes.REPAIR,
+            Routes.RITUALS,
+            Routes.TOGETHER,
+            Routes.PAPERS,
+            Routes.CARE,
+            Routes.LETTERS,
+            Routes.PAUSE,
             null,
         ).forEach {
             assertThat(selectedTab(it)).isNull()

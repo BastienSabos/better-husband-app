@@ -2,6 +2,7 @@ package com.bastiensabos.betterhusband.domain
 
 import com.bastiensabos.betterhusband.domain.model.AddressForm
 import com.bastiensabos.betterhusband.domain.model.AttentionLogEntry
+import com.bastiensabos.betterhusband.domain.model.AttentionReaction
 import com.bastiensabos.betterhusband.domain.model.CoupleProfile
 import com.bastiensabos.betterhusband.domain.model.DateKind
 import com.bastiensabos.betterhusband.domain.model.HouseholdTask
@@ -10,12 +11,18 @@ import com.bastiensabos.betterhusband.domain.model.IdeaCategory
 import com.bastiensabos.betterhusband.domain.model.ImportantDate
 import com.bastiensabos.betterhusband.domain.model.Interest
 import com.bastiensabos.betterhusband.domain.model.KidsAtHome
+import com.bastiensabos.betterhusband.domain.model.Letter
+import com.bastiensabos.betterhusband.domain.model.Paper
 import com.bastiensabos.betterhusband.domain.model.Partner
 import com.bastiensabos.betterhusband.domain.model.Relative
+import com.bastiensabos.betterhusband.domain.model.Ritual
+import com.bastiensabos.betterhusband.domain.model.RitualRhythm
 import com.bastiensabos.betterhusband.domain.model.SizeKind
+import com.bastiensabos.betterhusband.domain.model.TalkPrep
 import com.bastiensabos.betterhusband.domain.model.TaskRepeat
 import com.bastiensabos.betterhusband.domain.model.Taste
 import com.bastiensabos.betterhusband.domain.model.TasteCategory
+import com.bastiensabos.betterhusband.domain.model.TogetherItem
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import java.time.Instant
@@ -45,6 +52,12 @@ class DataExportTest {
         assertThat(json).contains("\"partner\": null")
         assertThat(json).contains("\"ideas\": []")
         assertThat(json).contains("\"attentions\": []")
+        assertThat(json).contains("\"rituals\": []")
+        assertThat(json).contains("\"together\": []")
+        assertThat(json).contains("\"papers\": []")
+        assertThat(json).contains("\"careModeSince\": null")
+        assertThat(json).contains("\"letters\": []")
+        assertThat(json).contains("\"pauses\": []")
     }
 
     @Test
@@ -107,6 +120,90 @@ class DataExportTest {
     }
 
     @Test
+    fun `talk preparations are exported with every answer`() {
+        val talk =
+            TalkPrep(
+                topic = "Les vacances",
+                feeling = "De la fatigue",
+                need = "Du repos",
+                request = "Une semaine sans visite",
+                moment = "Dimanche matin",
+                createdAt = exportedAt,
+            )
+
+        val json = DataExport.toJson(snapshot().copy(talks = listOf(talk)))
+
+        assertThat(json).contains("\"talkPreparations\": [")
+        assertThat(json).contains("\"request\": \"Une semaine sans visite\"")
+        assertThat(json).contains("\"moment\": \"Dimanche matin\"")
+    }
+
+    @Test
+    fun `rituals are exported with their rhythm and last time done`() {
+        val ritual =
+            Ritual(
+                title = "Un café ensemble",
+                rhythm = RitualRhythm.WEEKLY,
+                createdOn = LocalDate.of(2027, 1, 4),
+                lastDoneOn = LocalDate.of(2027, 1, 18),
+            )
+
+        val json = DataExport.toJson(snapshot().copy(rituals = listOf(ritual)))
+
+        assertThat(json).contains("\"rituals\": [")
+        assertThat(json).contains("\"title\": \"Un café ensemble\"")
+        assertThat(json).contains("\"rhythm\": \"WEEKLY\"")
+        assertThat(json).contains("\"lastDoneOn\": \"2027-01-18\"")
+    }
+
+    @Test
+    fun `things done together keep their date and memory`() {
+        val item =
+            TogetherItem(
+                text = "Faire du kayak",
+                createdOn = LocalDate.of(2027, 1, 4),
+                doneOn = LocalDate.of(2027, 1, 18),
+                memory = "On a chaviré.",
+            )
+
+        val json = DataExport.toJson(snapshot().copy(together = listOf(item)))
+
+        assertThat(json).contains("\"together\": [")
+        assertThat(json).contains("\"doneOn\": \"2027-01-18\"")
+        assertThat(json).contains("\"memory\": \"On a chaviré.\"")
+    }
+
+    @Test
+    fun `papers keep their deadline, rhythm and note`() {
+        val paper = Paper(title = "Assurance habitation", dueOn = LocalDate.of(2027, 2, 28), yearly = true, note = "Comparer avant")
+
+        val json = DataExport.toJson(snapshot().copy(papers = listOf(paper)))
+
+        assertThat(json).contains("\"papers\": [")
+        assertThat(json).contains("\"dueOn\": \"2027-02-28\"")
+        assertThat(json).contains("\"yearly\": true")
+        assertThat(json).contains("\"note\": \"Comparer avant\"")
+    }
+
+    @Test
+    fun `a letter keeps its text, even while sealed, and its dates`() {
+        val letter = Letter(body = "Pour nos dix ans", writtenOn = LocalDate.of(2027, 1, 20), openOn = LocalDate.of(2028, 1, 20))
+
+        val json = DataExport.toJson(snapshot().copy(letters = listOf(letter)))
+
+        assertThat(json).contains("\"body\": \"Pour nos dix ans\"")
+        assertThat(json).contains("\"openOn\": \"2028-01-20\"")
+        assertThat(json).contains("\"openedOn\": null")
+    }
+
+    @Test
+    fun `care mode exports only the day it started`() {
+        val json = DataExport.toJson(snapshot().copy(careModeSince = LocalDate.of(2027, 1, 18)))
+
+        assertThat(json).contains("\"careModeSince\": \"2027-01-18\"")
+    }
+
+    @Test
     fun `dates tasks and attentions are exported`() {
         val data =
             UserDataSnapshot(
@@ -114,7 +211,10 @@ class DataExportTest {
                 dates = listOf(ImportantDate(title = "Voyage", kind = DateKind.OTHER, date = LocalDate.of(2027, 8, 1), recurring = false)),
                 ideas = emptyList(),
                 tasks = listOf(HouseholdTask(title = "Courses", repeat = TaskRepeat.WEEKLY, createdOn = LocalDate.of(2027, 1, 4))),
-                attentions = listOf(AttentionLogEntry(LocalDate.of(2027, 1, 19), attentionId = 12, done = true)),
+                attentions =
+                    listOf(
+                        AttentionLogEntry(LocalDate.of(2027, 1, 19), attentionId = 12, done = true, reaction = AttentionReaction.MEH),
+                    ),
                 exportedAt = exportedAt,
             )
 
@@ -125,6 +225,7 @@ class DataExportTest {
         assertThat(json).contains("\"repeat\": \"WEEKLY\"")
         assertThat(json).contains("\"lastDoneOn\": null")
         assertThat(json).contains("\"attentionId\": 12")
+        assertThat(json).contains("\"reaction\": \"MEH\"")
     }
 
     @Test

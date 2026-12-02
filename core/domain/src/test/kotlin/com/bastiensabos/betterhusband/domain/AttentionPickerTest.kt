@@ -1,5 +1,7 @@
 package com.bastiensabos.betterhusband.domain
 
+import com.bastiensabos.betterhusband.domain.model.AttentionLogEntry
+import com.bastiensabos.betterhusband.domain.model.AttentionReaction
 import com.google.common.truth.Truth.assertThat
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -67,5 +69,31 @@ class AttentionPickerTest {
         repeat(50) { offset ->
             assertThat(AttentionPicker.pick(day.plusDays(offset.toLong()), eligible, emptyList())).isIn(eligible)
         }
+    }
+
+    @Test
+    fun `a lukewarm attention stays away six months, others come back after a month`() {
+        val log =
+            listOf(
+                AttentionLogEntry(day.minusDays(40), attentionId = 1, done = true, reaction = AttentionReaction.TOUCHED),
+                AttentionLogEntry(day.minusDays(40), attentionId = 2, done = true, reaction = AttentionReaction.MEH),
+                AttentionLogEntry(day.minusDays(170), attentionId = 3, done = true, reaction = AttentionReaction.UNNOTICED),
+                AttentionLogEntry(day.minusDays(200), attentionId = 4, done = true, reaction = AttentionReaction.UNNOTICED),
+                AttentionLogEntry(day.minusDays(5), attentionId = 5),
+                AttentionLogEntry(day, attentionId = 6),
+            )
+
+        assertThat(AttentionPicker.recentIds(log, day)).containsExactly(5)
+        assertThat(AttentionPicker.lukewarmIds(log, day)).containsExactly(2)
+    }
+
+    @Test
+    fun `a lukewarm attention comes back only when nothing else is left`() {
+        val small = listOf(10, 11)
+        val first = AttentionPicker.pick(day, small, emptyList())
+        val other = small.single { it != first }
+
+        assertThat(AttentionPicker.pick(day, small, emptyList(), avoid = listOf(first))).isEqualTo(other)
+        assertThat(AttentionPicker.pick(day, small, listOf(other), avoid = listOf(first))).isEqualTo(first)
     }
 }

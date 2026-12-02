@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gestes de réparation après une dispute : concrets, faisables tout de suite, neutres (pas de genre présupposé),
+     sans faire la leçon. Une règle d'architecture vérifie leur nombre, l'absence de doublon et de mots genrés. -->
+<resources>
+    <string-array name="repair_gestures">
+        <item>Dis « Pardon pour le ton que j\'ai pris », sans ajouter de « mais ».</item>
+        <item>Propose une tasse de thé ou de café, sans rien dire de plus.</item>
+        <item>Écris un message court : « Je n\'aime pas quand on est en froid. On en reparle ce soir ? »</item>
+        <item>Demande si un câlin ferait du bien, et respecte la réponse.</item>
+        <item>Propose une marche de dix minutes, côte à côte, sans reparler de la dispute.</item>
+        <item>Reconnais un point juste de son côté : « Sur ça, tu as raison. »</item>
+        <item>Demande : « Qu\'est-ce qui t\'aiderait, là, maintenant ? »</item>
+        <item>Fais une tâche du foyer à sa place, et dis-le simplement.</item>
+        <item>Prépare son plat préféré, ou commande-le.</item>
+        <item>Dis ce que tu as ressenti, en une phrase qui commence par « je ».</item>
+        <item>Propose une pause : « On reprend demain à tête reposée ? »</item>
+        <item>Dis ce que tu apprécies chez ton ou ta partenaire en ce moment.</item>
+        <item>Remercie pour une chose concrète de la journée, même petite.</item>
+        <item>Demande si ton ou ta partenaire a envie d\'en parler maintenant, et accepte un non.</item>
+        <item>Laisse un petit mot : « Je tiens à toi. On en reparle quand tu veux. »</item>
+        <item>Demande : « Qu\'est-ce que tu as compris de ce que je voulais dire ? »</item>
+        <item>Dis ce que tu ferais autrement la prochaine fois.</item>
+        <item>Propose de regarder un film ensemble ce soir, téléphone rangé.</item>
+        <item>Dis une chose que tu aimes dans votre histoire.</item>
+        <item>Écoute sa version jusqu\'au bout, sans corriger les détails.</item>
+        <item>Propose de mettre le sujet de côté jusqu\'à ce week-end, à une heure précise.</item>
+        <item>Range ton téléphone et donne dix minutes d\'attention entière.</item>
+        <item>Demande quels mots ont fait mal, et écoute sans te défendre.</item>
+        <item>Propose de reprendre la discussion à table, au calme, sans élever la voix.</item>
+    </string-array>
+</resources>

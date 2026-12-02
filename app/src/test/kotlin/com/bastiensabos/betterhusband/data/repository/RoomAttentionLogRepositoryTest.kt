@@ -4,9 +4,11 @@ import app.cash.turbine.test
 import com.bastiensabos.betterhusband.data.local.dao.AttentionLogDao
 import com.bastiensabos.betterhusband.data.local.entity.AttentionLogEntity
 import com.bastiensabos.betterhusband.domain.model.AttentionLogEntry
+import com.bastiensabos.betterhusband.domain.model.AttentionReaction
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.time.LocalDate
@@ -64,6 +66,39 @@ class RoomAttentionLogRepositoryTest {
             repository.observeAll().test { assertThat(awaitItem()).isEmpty() }
         }
 
+    @Test
+    fun `a reaction is kept on a done attention and cleared when it is unchecked`() =
+        runTest {
+            repository.save(AttentionLogEntry(day, 3))
+            repository.setReaction(day, AttentionReaction.TOUCHED)
+            assertThat(
+                repository
+                    .observeAll()
+                    .first()
+                    .single()
+                    .reaction,
+            ).isNull()
+
+            repository.setDone(day, true)
+            repository.setReaction(day, AttentionReaction.TOUCHED)
+            assertThat(
+                repository
+                    .observeAll()
+                    .first()
+                    .single()
+                    .reaction,
+            ).isEqualTo(AttentionReaction.TOUCHED)
+
+            repository.setDone(day, false)
+            assertThat(
+                repository
+                    .observeAll()
+                    .first()
+                    .single()
+                    .reaction,
+            ).isNull()
+        }
+
     private class FakeAttentionLogDao : AttentionLogDao {
         private val state = MutableStateFlow<List<AttentionLogEntity>>(emptyList())
 
@@ -77,7 +112,14 @@ class RoomAttentionLogRepositoryTest {
             date: LocalDate,
             done: Boolean,
         ) {
-            state.value = state.value.map { if (it.date == date) it.copy(done = done) else it }
+            state.value = state.value.map { if (it.date == date) it.copy(done = done, reaction = if (done) it.reaction else null) else it }
+        }
+
+        override suspend fun setReaction(
+            date: LocalDate,
+            reaction: String?,
+        ) {
+            state.value = state.value.map { if (it.date == date && it.done) it.copy(reaction = reaction) else it }
         }
 
         override suspend fun deleteAll() {

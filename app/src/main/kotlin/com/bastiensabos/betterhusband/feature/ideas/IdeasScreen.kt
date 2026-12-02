@@ -79,11 +79,15 @@ data class IdeasActions(
     val onMarkBought: (Idea) -> Unit = {},
     val onEditorBoughtChange: (Boolean) -> Unit = {},
     val onEditorHidingPlaceChange: (String) -> Unit = {},
+    val onOpenTogether: () -> Unit = {},
+    val onOpenLetters: () -> Unit = {},
 )
 
 @Composable
 fun IdeasRoute(
     onOpenWishes: () -> Unit,
+    onOpenTogether: () -> Unit,
+    onOpenLetters: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: IdeasViewModel = hiltViewModel(),
 ) {
@@ -109,6 +113,8 @@ fun IdeasRoute(
                 onMarkBought = viewModel::onMarkBought,
                 onEditorBoughtChange = viewModel::onEditorBoughtChange,
                 onEditorHidingPlaceChange = viewModel::onEditorHidingPlaceChange,
+                onOpenTogether = onOpenTogether,
+                onOpenLetters = onOpenLetters,
             ),
         modifier = modifier,
     )
@@ -131,6 +137,16 @@ fun IdeasScreen(
             verticalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
             item { Heading(text = stringResource(R.string.ideas_title), style = MaterialTheme.typography.headlineMedium) }
+            item {
+                OutlinedButton(onClick = actions.onOpenTogether, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {
+                    Text(stringResource(R.string.together_open))
+                }
+            }
+            item {
+                OutlinedButton(onClick = actions.onOpenLetters, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {
+                    Text(stringResource(R.string.letters_open_screen))
+                }
+            }
             if (uiState.wishesAvailable) {
                 item {
                     OutlinedButton(onClick = actions.onOpenWishes, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {

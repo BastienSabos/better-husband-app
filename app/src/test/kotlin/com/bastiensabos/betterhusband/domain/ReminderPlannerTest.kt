@@ -2,6 +2,8 @@ package com.bastiensabos.betterhusband.domain
 
 import com.bastiensabos.betterhusband.domain.model.DateKind
 import com.bastiensabos.betterhusband.domain.model.DateLabel
+import com.bastiensabos.betterhusband.domain.model.Letter
+import com.bastiensabos.betterhusband.domain.model.Paper
 import com.bastiensabos.betterhusband.domain.model.UpcomingDate
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
@@ -75,5 +77,76 @@ class ReminderPlannerTest {
         assertThat(ReminderPlanner.selectDue(listOf(item), "a", 3)).isEqualTo(item)
         assertThat(ReminderPlanner.selectDue(listOf(item), "a", 14)).isNull()
         assertThat(ReminderPlanner.selectDue(listOf(item), "b", 3)).isNull()
+    }
+
+    @Test
+    fun `papers are reminded a month, a week and the day before, within the horizon`() {
+        val plan = planner.planPapers(listOf(Paper(7, "Assurance auto", LocalDate.of(2027, 4, 12))))
+
+        assertThat(plan.map { it.workName }).containsExactly("reminder-paper-7-j30", "reminder-paper-7-j7", "reminder-paper-7-j0").inOrder()
+        assertThat(plan.first().triggerAt.toLocalDate()).isEqualTo(LocalDate.of(2027, 3, 13))
+    }
+
+    @Test
+    fun `a paper reminder fires only if the paper still falls due that day`() {
+        val paper = Paper(7, "Assurance auto", LocalDate.of(2027, 3, 17))
+        val today = LocalDate.of(2027, 3, 10)
+
+        assertThat(ReminderPlanner.selectDuePaper(listOf(paper), "paper-7", 7, today)).isEqualTo(paper)
+        assertThat(ReminderPlanner.selectDuePaper(listOf(paper.copy(dueOn = paper.dueOn.plusYears(1))), "paper-7", 7, today)).isNull()
+        assertThat(ReminderPlanner.selectDuePaper(emptyList(), "paper-7", 7, today)).isNull()
+    }
+
+    @Test
+    fun `a letter is reminded once, on its opening day, unless already opened`() {
+        val letter = Letter(4, "Pour plus tard", LocalDate.of(2027, 1, 1), openOn = LocalDate.of(2027, 3, 20))
+
+        val plan = planner.planLetters(listOf(letter, letter.copy(id = 5, openedOn = LocalDate.of(2027, 3, 1))))
+
+        assertThat(plan.map { it.workName }).containsExactly("reminder-letter-4-j0")
+        assertThat(plan.single().triggerAt.toLocalDate()).isEqualTo(LocalDate.of(2027, 3, 20))
+        assertThat(ReminderPlanner.selectDueLetter(listOf(letter), "letter-4", LocalDate.of(2027, 3, 20))).isEqualTo(letter)
+        assertThat(ReminderPlanner.selectDueLetter(listOf(letter), "letter-4", LocalDate.of(2027, 3, 19))).isNull()
+        // Travail lancé en retard (téléphone éteint le jour J) : le rappel part quand même, dans une limite.
+        assertThat(ReminderPlanner.selectDueLetter(listOf(letter), "letter-4", LocalDate.of(2027, 3, 22))).isEqualTo(letter)
+        assertThat(ReminderPlanner.selectDueLetter(listOf(letter), "letter-4", LocalDate.of(2027, 3, 23))).isNull()
+        assertThat(
+            ReminderPlanner.selectDueLetter(
+                listOf(letter.copy(openedOn = LocalDate.of(2027, 3, 20))),
+                "letter-4",
+                LocalDate.of(2027, 3, 20),
+            ),
+        ).isNull()
+        assertThat(ReminderPlanner.selectDueLetter(emptyList(), "letter-4", LocalDate.of(2027, 3, 20))).isNull()
+    }
+
+    @Test
+    fun `a letter a year away is planned only once the horizon reaches it, and not after nine on its day`() {
+        val letter = Letter(4, "Pour plus tard", LocalDate.of(2027, 3, 10), openOn = LocalDate.of(2028, 3, 10))
+        assertThat(planner.planLetters(listOf(letter))).isEmpty()
+
+        val later = ReminderPlanner(Clock.fixed(Instant.parse("2028-02-20T09:00:00Z"), ZoneOffset.UTC))
+        assertThat(later.planLetters(listOf(letter)).map { it.workName }).containsExactly("reminder-letter-4-j0")
+
+        val sameDayAfterNine = ReminderPlanner(Clock.fixed(Instant.parse("2028-03-10T10:00:00Z"), ZoneOffset.UTC))
+        assertThat(sameDayAfterNine.planLetters(listOf(letter))).isEmpty()
+    }
+
+    @Test
+    fun `a paper beyond the horizon or already past plans nothing yet`() {
+        val far = Paper(1, "Passeport", LocalDate.of(2027, 6, 30))
+        val past = Paper(2, "Contrôle technique", LocalDate.of(2027, 3, 1))
+
+        assertThat(planner.planPapers(listOf(far, past))).isEmpty()
+    }
+
+    @Test
+    fun `the month-ahead reminder appears once the horizon reaches it`() {
+        val paper = Paper(1, "Assurance auto", LocalDate.of(2027, 6, 10))
+        assertThat(planner.planPapers(listOf(paper))).isEmpty()
+
+        val later = ReminderPlanner(Clock.fixed(Instant.parse("2027-05-01T09:00:00Z"), ZoneOffset.UTC))
+
+        assertThat(later.planPapers(listOf(paper)).map { it.offsetDays }).containsExactly(30, 7, 0).inOrder()
     }
 }

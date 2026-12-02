@@ -17,10 +17,18 @@ interface AttentionLogDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: AttentionLogEntity)
 
-    @Query("UPDATE attention_log SET done = :done WHERE date = :date")
+    /** Décocher l'attention efface aussi le retour donné : il portait sur une attention faite. */
+    @Query("UPDATE attention_log SET done = :done, reaction = CASE WHEN :done THEN reaction ELSE NULL END WHERE date = :date")
     suspend fun setDone(
         date: LocalDate,
         done: Boolean,
+    )
+
+    /** Sans effet si l'attention du jour n'est pas faite. */
+    @Query("UPDATE attention_log SET reaction = :reaction WHERE date = :date AND done = 1")
+    suspend fun setReaction(
+        date: LocalDate,
+        reaction: String?,
     )
 
     @Query("DELETE FROM attention_log")

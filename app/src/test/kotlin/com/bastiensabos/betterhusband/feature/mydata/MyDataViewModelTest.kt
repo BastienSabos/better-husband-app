@@ -2,12 +2,19 @@ package com.bastiensabos.betterhusband.feature.mydata
 
 import com.bastiensabos.betterhusband.data.export.FakeDocumentWriter
 import com.bastiensabos.betterhusband.data.repository.FakeAttentionLogRepository
+import com.bastiensabos.betterhusband.data.repository.FakeCareRepository
 import com.bastiensabos.betterhusband.data.repository.FakeCoupleProfileRepository
 import com.bastiensabos.betterhusband.data.repository.FakeDuoRepository
 import com.bastiensabos.betterhusband.data.repository.FakeHouseholdTaskRepository
 import com.bastiensabos.betterhusband.data.repository.FakeIdeaRepository
 import com.bastiensabos.betterhusband.data.repository.FakeImportantDateRepository
+import com.bastiensabos.betterhusband.data.repository.FakeLetterRepository
+import com.bastiensabos.betterhusband.data.repository.FakePaperRepository
 import com.bastiensabos.betterhusband.data.repository.FakePartnerRepository
+import com.bastiensabos.betterhusband.data.repository.FakePauseRepository
+import com.bastiensabos.betterhusband.data.repository.FakeRitualRepository
+import com.bastiensabos.betterhusband.data.repository.FakeTalkPrepRepository
+import com.bastiensabos.betterhusband.data.repository.FakeTogetherRepository
 import com.bastiensabos.betterhusband.data.security.FakeBiometricAuthenticator
 import com.bastiensabos.betterhusband.data.security.FakeLockSettings
 import com.bastiensabos.betterhusband.data.work.FakeReminderScheduler
@@ -41,7 +48,22 @@ class MyDataViewModelTest {
 
     private fun newViewModel() =
         MyDataViewModel(
-            ExportUserDataUseCase(partners, dates, ideas, tasks, attentions, coupleProfile, clock),
+            ExportUserDataUseCase(
+                partners,
+                dates,
+                ideas,
+                tasks,
+                attentions,
+                coupleProfile,
+                FakeTalkPrepRepository(),
+                FakeRitualRepository(),
+                FakeTogetherRepository(),
+                FakePaperRepository(),
+                FakeCareRepository(),
+                FakeLetterRepository(),
+                FakePauseRepository(),
+                clock,
+            ),
             DeleteAllUserDataUseCase(
                 partners,
                 dates,
@@ -51,6 +73,13 @@ class MyDataViewModelTest {
                 coupleProfile,
                 FakeReminderScheduler(),
                 FakeDuoRepository(),
+                FakeTalkPrepRepository(),
+                FakeRitualRepository(),
+                FakeTogetherRepository(),
+                FakePaperRepository(),
+                FakeCareRepository(),
+                FakeLetterRepository(),
+                FakePauseRepository(),
             ),
             writer,
             lockSettings,

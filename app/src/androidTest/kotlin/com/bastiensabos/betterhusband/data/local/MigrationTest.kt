@@ -205,6 +205,131 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate12To13AddsTalkPreparations() {
+        helper.createDatabase(DB_NAME, 12).use {
+            it.execSQL("INSERT INTO idea (text, category, created_at, done) VALUES ('Pivoines', 'GIFT', 0, 0)")
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 13, true, MIGRATION_12_13)
+
+        db.execSQL(
+            "INSERT INTO talk_prep (topic, feeling, need, request, moment, created_at, done) " +
+                "VALUES ('Les vacances', '', '', '', '', 0, 0)",
+        )
+        db.query("SELECT topic, done FROM talk_prep").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("Les vacances")
+            assertThat(it.getInt(1)).isEqualTo(0)
+        }
+        db.query("SELECT text FROM idea").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("Pivoines")
+        }
+    }
+
+    @Test
+    fun migrate13To14AddsAttentionReaction() {
+        helper.createDatabase(DB_NAME, 13).use {
+            it.execSQL("INSERT INTO attention_log (date, attention_id, done) VALUES ('2027-01-20', 3, 1)")
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 14, true, MIGRATION_13_14)
+
+        db.query("SELECT attention_id, done, reaction FROM attention_log").use {
+            it.moveToFirst()
+            assertThat(it.getInt(0)).isEqualTo(3)
+            assertThat(it.getInt(1)).isEqualTo(1)
+            assertThat(it.isNull(2)).isTrue()
+        }
+    }
+
+    @Test
+    fun migrate14To15AddsRituals() {
+        helper.createDatabase(DB_NAME, 14).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 15, true, MIGRATION_14_15)
+
+        db.execSQL("INSERT INTO ritual (title, rhythm, created_on, last_done_on) VALUES ('Un café ensemble', 'DAILY', '2027-01-20', NULL)")
+        db.query("SELECT title, rhythm, last_done_on FROM ritual").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("Un café ensemble")
+            assertThat(it.getString(1)).isEqualTo("DAILY")
+            assertThat(it.isNull(2)).isTrue()
+        }
+    }
+
+    @Test
+    fun migrate15To16AddsThingsToDoTogether() {
+        helper.createDatabase(DB_NAME, 15).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 16, true, MIGRATION_15_16)
+
+        db.execSQL("INSERT INTO together_item (text, created_on, done_on, memory) VALUES ('Voir la mer en hiver', '2027-01-20', NULL, '')")
+        db.query("SELECT text, done_on, memory FROM together_item").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("Voir la mer en hiver")
+            assertThat(it.isNull(1)).isTrue()
+            assertThat(it.getString(2)).isEmpty()
+        }
+    }
+
+    @Test
+    fun migrate16To17AddsPapers() {
+        helper.createDatabase(DB_NAME, 16).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 17, true, MIGRATION_16_17)
+
+        db.execSQL("INSERT INTO paper (title, due_on, yearly, note) VALUES ('Contrôle technique', '2027-03-01', 0, '')")
+        db.query("SELECT title, due_on, yearly FROM paper").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("Contrôle technique")
+            assertThat(it.getString(1)).isEqualTo("2027-03-01")
+            assertThat(it.getInt(2)).isEqualTo(0)
+        }
+    }
+
+    @Test
+    fun migrate17To18AddsCareMode() {
+        helper.createDatabase(DB_NAME, 17).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 18, true, MIGRATION_17_18)
+
+        db.execSQL("INSERT INTO care_mode (id, started_on) VALUES (1, '2027-01-20')")
+        db.query("SELECT started_on FROM care_mode WHERE id = 1").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("2027-01-20")
+        }
+    }
+
+    @Test
+    fun migrate18To19AddsLetters() {
+        helper.createDatabase(DB_NAME, 18).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 19, true, MIGRATION_18_19)
+
+        db.execSQL("INSERT INTO letter (body, written_on, open_on, opened_on) VALUES ('Pour plus tard', '2027-01-20', '2028-01-20', NULL)")
+        db.query("SELECT open_on, opened_on FROM letter").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("2028-01-20")
+            assertThat(it.isNull(1)).isTrue()
+        }
+    }
+
+    @Test
+    fun migrate19To20AddsPausePeriods() {
+        helper.createDatabase(DB_NAME, 19).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 20, true, MIGRATION_19_20)
+
+        db.execSQL("INSERT INTO pause_period (started_on, until) VALUES ('2027-01-20', '2027-01-26')")
+        db.query("SELECT started_on, until FROM pause_period").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("2027-01-20")
+            assertThat(it.getString(1)).isEqualTo("2027-01-26")
+        }
+    }
+
     private companion object {
         val UUID_V4 = Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
         const val DB_NAME = "migration-test"

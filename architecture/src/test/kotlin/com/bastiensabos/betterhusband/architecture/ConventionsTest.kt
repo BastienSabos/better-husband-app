@@ -206,6 +206,30 @@ class ConventionsTest {
         assertTrue("sans point d'interrogation : $notQuestions", notQuestions.isEmpty())
     }
 
+    @Test
+    fun `les gestes apres une dispute, les rituels et les choses a faire ensemble sont neutres et sans doublon`() {
+        val resource =
+            listOf(
+                "repair",
+                "rituals",
+                "together",
+                "care",
+                "letters",
+            ).joinToString("") { File(root, "app/src/main/res/values/$it.xml").readText() }
+        val items = Regex("""<item>(.*?)</item>""").findAll(resource).map { it.groupValues[1] }.toList()
+        // « désolé », « fâché », « vexé »… s'accorderaient au genre de qui parle ou de l'autre.
+        val gendered =
+            Regex(
+                """(?<![\p{L}'])(mari|femme|désolée?|fâchée?s?|vexée?|blessée?|heurtée?|seule?|prête?|il|elle)(?![\p{L}])""",
+                RegexOption.IGNORE_CASE,
+            )
+
+        assertTrue("moins de 80 gestes, rituels et choses à faire : ${items.size}", items.size >= 80)
+        assertTrue("doublons dans les gestes", items.toSet().size == items.size)
+        val wrong = items.filter { gendered.containsMatchIn(it) }
+        assertTrue("genre présupposé : $wrong", wrong.isEmpty())
+    }
+
     // Seules exceptions au neutre : les listes écrites pour « mon partenaire » ou « ma partenaire » (AddressForm). Elles
     // s'accordent au genre choisi, jamais à l'autre, et ne présupposent pas plus qu'ailleurs le statut du couple.
     @Test

@@ -29,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -74,10 +75,12 @@ data class TasksActions(
     val onUndo: () -> Unit = {},
     val onUndoDismissed: () -> Unit = {},
     val onEditorAssigneeChange: (String?) -> Unit = {},
+    val onOpenPapers: () -> Unit = {},
 )
 
 @Composable
 fun TasksRoute(
+    onOpenPapers: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TasksViewModel = hiltViewModel(),
 ) {
@@ -99,6 +102,7 @@ fun TasksRoute(
                 onDismissEditor = viewModel::onDismissEditor,
                 onUndo = viewModel::onUndo,
                 onUndoDismissed = viewModel::onUndoDismissed,
+                onOpenPapers = onOpenPapers,
             ),
         modifier = modifier,
     )
@@ -156,6 +160,12 @@ fun TasksScreen(
 
                 is TasksListState.Ready -> {
                     items(list.items, key = { it.task.id }) { item -> TaskRow(item, uiState.duo, actions) }
+                }
+            }
+            // Après les tâches : l'ajout rapide reste la première action de l'écran.
+            item {
+                OutlinedButton(onClick = actions.onOpenPapers, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {
+                    Text(stringResource(R.string.papers_open))
                 }
             }
         }

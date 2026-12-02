@@ -6,7 +6,7 @@ sera choisi. La même politique est dans l'appli (strings `privacy_*`, au tutoie
 la date là-bas (règle Konsist). -->
 
 L'application ne collecte aucune donnée. Voici ce qu'elle fait de vos informations, et ce qu'elle ne fait pas.
-Dernière mise à jour : 7 novembre 2026.
+Dernière mise à jour : 2 décembre 2026.
 
 ## Rien n'est collecté
 
@@ -17,15 +17,18 @@ l'application n'y ajoute rien.
 
 ## Vos données restent sur votre téléphone
 
-La fiche de votre partenaire (prénom, dates, goûts, tailles, proches), vos dates, vos idées, vos tâches et l'historique
-des attentions sont rangés dans une base chiffrée. Sa clé est protégée par le magasin de clés d'Android et n'est ni
+La fiche de votre partenaire (prénom, dates, goûts, tailles, proches), vos dates, vos idées, vos tâches, vos rituels, vos choses à faire ensemble, vos papiers et échéances, vos lettres pour plus tard, les dates de vos pauses (effacées quand elles ne servent plus à votre série), vos discussions
+préparées, l'historique des attentions et, si vous activez « Quand l'autre est malade », le jour où vous l'avez fait (sans aucun détail
+sur la maladie, effacé à l'arrêt du mode ou au plus tard après 14 jours) sont rangés dans une base chiffrée. Les discussions préparées, les rituels, les choses à faire ensemble, les papiers, les lettres, les pauses et ce mode ne sont
+jamais partagés, même en mode duo. Sa clé est protégée par le magasin de clés d'Android et n'est ni
 sauvegardée ni transférée : `allowBackup` est désactivé, rien ne part dans Google Drive ni vers un autre téléphone.
-Les rappels de dates sont des notifications locales ; leur texte est neutre et ne contient aucune information intime.
+Les rappels (dates, papiers, lettres) sont des notifications locales ; sur l'écran verrouillé, leur texte est neutre et ne
+contient aucune information intime ; celui d'une lettre ne dit jamais ce qu'elle contient, même téléphone déverrouillé.
 
 ## Ce qui sort, seulement si vous le décidez
 
 L'export de vos données (Mes données › « Exporter mes données ») écrit un fichier JSON à l'endroit que vous choisissez.
-Ce fichier n'est pas chiffré : l'application vous prévient. Il ne quitte l'application que par votre geste ; ce qu'en
+Ce fichier n'est pas chiffré, et contient le texte de vos lettres, même scellées : l'application vous prévient. Il ne quitte l'application que par votre geste ; ce qu'en
 fait ensuite le dossier ou l'application que vous avez choisi relève de leurs propres règles.
 
 ## Le verrouillage
@@ -37,8 +40,8 @@ peut ouvrir l'application.
 
 ## Effacer vos données
 
-Mes données › « Supprimer toutes mes données » efface la fiche, les dates, les idées, les tâches, l'historique et les
-rappels, puis ramène l'application à son premier lancement. Désinstaller l'application a le même effet. Les fichiers
+Mes données › « Supprimer toutes mes données » efface la fiche, les dates, les idées, les tâches, les rituels, les choses à faire ensemble, les papiers, les lettres, les pauses, le mode « Quand l'autre est malade », les discussions
+préparées, l'historique et les rappels, puis ramène l'application à son premier lancement. Désinstaller l'application a le même effet. Les fichiers
 que vous avez exportés restent où vous les avez enregistrés : c'est à vous de les supprimer.
 
 ## Une donnée sur un tiers

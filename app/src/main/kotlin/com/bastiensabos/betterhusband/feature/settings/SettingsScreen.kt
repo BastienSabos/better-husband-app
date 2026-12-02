@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.SupportAgent
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -40,6 +41,7 @@ fun SettingsScreen(
     onOpenHelp: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenDuo: (() -> Unit)? = null,
+    onOpenPause: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -48,6 +50,7 @@ fun SettingsScreen(
         Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             SettingsRow(Icons.Outlined.FavoriteBorder, R.string.today_open_couple, R.string.settings_couple_body, onOpenCoupleProfile)
             onOpenDuo?.let { SettingsRow(Icons.Outlined.Group, R.string.settings_duo, R.string.settings_duo_body, it) }
+            SettingsRow(Icons.Outlined.PauseCircle, R.string.pause_title, R.string.settings_pause_body, onOpenPause)
             SettingsRow(Icons.Outlined.Lock, R.string.today_open_my_data, R.string.settings_my_data_body, onOpenMyData)
             SettingsRow(Icons.Outlined.SupportAgent, R.string.settings_help, R.string.settings_help_body, onOpenHelp)
         }

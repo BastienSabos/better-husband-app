@@ -1,5 +1,6 @@
 package com.bastiensabos.betterhusband.feature.today
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -34,6 +36,8 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,9 +58,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
@@ -65,12 +72,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bastiensabos.betterhusband.R
+import com.bastiensabos.betterhusband.domain.model.AttentionReaction
 import com.bastiensabos.betterhusband.domain.model.DateKind
 import com.bastiensabos.betterhusband.domain.model.DateLabel
 import com.bastiensabos.betterhusband.domain.model.UpcomingDate
 import com.bastiensabos.betterhusband.feature.dates.daysUntilText
 import com.bastiensabos.betterhusband.feature.dates.text
 import com.bastiensabos.betterhusband.ui.component.Heading
+import com.bastiensabos.betterhusband.ui.component.HideFromRecents
 import com.bastiensabos.betterhusband.ui.component.UndoSnackbarEffect
 import com.bastiensabos.betterhusband.ui.theme.AppTheme
 import com.bastiensabos.betterhusband.ui.theme.BetterHusbandTheme
@@ -79,6 +88,7 @@ import kotlinx.coroutines.delay
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.format.TextStyle
 
 data class TodayActions(
@@ -93,6 +103,14 @@ data class TodayActions(
     val onUndo: () -> Unit = {},
     val onUndoDismissed: () -> Unit = {},
     val onOpenQuestions: () -> Unit = {},
+    val onOpenTalks: () -> Unit = {},
+    val onOpenRepair: () -> Unit = {},
+    /** `null` : la réponse est retirée (second appui sur la puce choisie). */
+    val onAttentionReaction: (AttentionReaction?) -> Unit = {},
+    val onRitualDone: (Long, Boolean) -> Unit = { _, _ -> },
+    val onOpenRituals: () -> Unit = {},
+    val onOpenCare: () -> Unit = {},
+    val onResumePause: () -> Unit = {},
 )
 
 /** Point d'entrée « stateful » : branche le ViewModel. */
@@ -104,6 +122,10 @@ fun TodayRoute(
     onOpenSettings: () -> Unit,
     onOpenCoupleProfile: () -> Unit,
     onOpenQuestions: () -> Unit,
+    onOpenTalks: () -> Unit,
+    onOpenRepair: () -> Unit,
+    onOpenRituals: () -> Unit,
+    onOpenCare: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel(),
 ) {
@@ -134,6 +156,13 @@ fun TodayRoute(
                 onUndo = viewModel::onUndo,
                 onUndoDismissed = viewModel::onUndoDismissed,
                 onOpenQuestions = onOpenQuestions,
+                onOpenTalks = onOpenTalks,
+                onOpenRepair = onOpenRepair,
+                onAttentionReaction = viewModel::onAttentionReaction,
+                onRitualDone = viewModel::onRitualDone,
+                onOpenRituals = onOpenRituals,
+                onOpenCare = onOpenCare,
+                onResumePause = viewModel::onResumePause,
             ),
         modifier = modifier,
     )
@@ -172,16 +201,68 @@ fun TodayScreen(
                 }
 
                 is TodayUiState.Ready -> {
-                    if (uiState.attention.done) {
-                        AttentionDoneCard(uiState.streak, onUndo = { actions.onAttentionDone(false) })
+                    val pausedUntil = uiState.pausedUntil
+                    if (pausedUntil != null) {
+                        // En pause : ni attention ni série ni invitation ; restent les tâches et la prochaine date.
+                        PauseCard(pausedUntil, actions.onResumePause)
+                        uiState.nextDate?.let { PrepareCard(it, uiState.nextDateIdeas, actions.onOpenIdeas) }
+                        TasksSection(uiState, actions)
                     } else {
-                        AttentionCardView(uiState.attention, actions)
+                        if (uiState.attention.done) {
+                            AttentionDoneCard(
+                                uiState.streak,
+                                uiState.attention.reaction,
+                                onReaction = actions.onAttentionReaction,
+                                onUndo = { actions.onAttentionDone(false) },
+                            )
+                        } else {
+                            AttentionCardView(uiState.attention, actions)
+                        }
+                        uiState.careGesture?.let { CareCard(it, actions.onOpenCare) }
+                        StreakCard(uiState.streak, uiState.week, uiState.date)
+                        if (uiState.suggestCoupleProfile) {
+                            PromptCard(
+                                R.string.today_couple_prompt_title,
+                                R.string.today_couple_prompt_body,
+                                R.string.today_couple_prompt_action,
+                                actions.onOpenCoupleProfile,
+                            )
+                        }
+                        uiState.nextDate?.let { PrepareCard(it, uiState.nextDateIdeas, actions.onOpenIdeas) }
+                        TasksSection(uiState, actions)
+                        if (uiState.rituals.isEmpty()) {
+                            PromptCard(
+                                R.string.today_rituals_prompt_title,
+                                R.string.today_rituals_prompt_body,
+                                R.string.today_rituals_prompt_action,
+                                actions.onOpenRituals,
+                            )
+                        } else {
+                            RitualsSection(uiState.rituals, actions)
+                        }
+                        // Portes vers « parler à deux » : une question pour se découvrir, une discussion à préparer, une dispute à réparer.
+                        PromptCard(
+                            R.string.today_questions_title,
+                            R.string.today_questions_body,
+                            R.string.today_questions_action,
+                            actions.onOpenQuestions,
+                        )
+                        PromptCard(R.string.today_talks_title, R.string.today_talks_body, R.string.today_talks_action, actions.onOpenTalks)
+                        PromptCard(
+                            R.string.today_repair_title,
+                            R.string.today_repair_body,
+                            R.string.today_repair_action,
+                            actions.onOpenRepair,
+                        )
+                        if (uiState.careGesture == null) {
+                            PromptCard(
+                                R.string.today_care_prompt_title,
+                                R.string.today_care_prompt_body,
+                                R.string.today_care_prompt_action,
+                                actions.onOpenCare,
+                            )
+                        }
                     }
-                    StreakCard(uiState.streak, uiState.week, uiState.date)
-                    if (uiState.suggestCoupleProfile) CoupleProfilePrompt(actions.onOpenCoupleProfile)
-                    uiState.nextDate?.let { PrepareCard(it, uiState.nextDateIdeas, actions.onOpenIdeas) }
-                    TasksSection(uiState, actions)
-                    QuestionPrompt(actions.onOpenQuestions)
                 }
             }
         }
@@ -288,6 +369,8 @@ private fun AttentionCardView(
 @Composable
 private fun AttentionDoneCard(
     streak: Int,
+    reaction: AttentionReaction?,
+    onReaction: (AttentionReaction?) -> Unit,
     onUndo: () -> Unit,
 ) {
     val spacing = AppTheme.spacing
@@ -309,6 +392,7 @@ private fun AttentionDoneCard(
                 text = pluralStringResource(R.plurals.today_attention_done_body, streak, streak),
                 style = MaterialTheme.typography.bodyLarge,
             )
+            ReactionPicker(reaction, onReaction)
             TextButton(
                 onClick = onUndo,
                 modifier = Modifier.heightIn(min = spacing.touchTarget),
@@ -389,30 +473,116 @@ private fun WeekDots(
     }
 }
 
+/** « Et de son côté ? » : trois réponses en un geste, et ce que l'appli en fait, dit franchement. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CoupleProfilePrompt(onOpen: () -> Unit) {
+private fun ReactionPicker(
+    reaction: AttentionReaction?,
+    onReaction: (AttentionReaction?) -> Unit,
+) {
+    val spacing = AppTheme.spacing
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs), modifier = Modifier.padding(top = spacing.xs)) {
+        Heading(text = stringResource(R.string.today_reaction_question), style = MaterialTheme.typography.titleSmall)
+        // Un seul choix possible : TalkBack l'annonce comme un groupe de boutons radio.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.xs), modifier = Modifier.selectableGroup()) {
+            AttentionReaction.entries.forEach { option ->
+                FilterChip(
+                    selected = reaction == option,
+                    onClick = { onReaction(if (reaction == option) null else option) },
+                    label = { Text(stringResource(option.label)) },
+                    // Contour et texte marqués : sur le fond de la carte, les choix ne doivent pas avoir l'air désactivés.
+                    colors = FilterChipDefaults.filterChipColors(labelColor = MaterialTheme.colorScheme.onSurface),
+                    border =
+                        FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = reaction == option,
+                            borderColor = MaterialTheme.colorScheme.outline,
+                        ),
+                    modifier = Modifier.heightIn(min = spacing.touchTarget).semantics { role = Role.RadioButton },
+                )
+            }
+        }
+        reaction?.let {
+            Text(
+                text = stringResource(it.note),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+    }
+}
+
+private val AttentionReaction.note: Int
+    get() =
+        when (this) {
+            AttentionReaction.TOUCHED -> R.string.today_reaction_touched_note
+            AttentionReaction.MEH -> R.string.today_reaction_meh_note
+            AttentionReaction.UNNOTICED -> R.string.today_reaction_unnoticed_note
+        }
+
+private val AttentionReaction.label: Int
+    get() =
+        when (this) {
+            AttentionReaction.TOUCHED -> R.string.today_reaction_touched
+            AttentionReaction.MEH -> R.string.today_reaction_meh
+            AttentionReaction.UNNOTICED -> R.string.today_reaction_unnoticed
+        }
+
+/** Une porte vers un autre écran, en carte discrète : un titre, une phrase, une action. */
+@Composable
+private fun PromptCard(
+    @StringRes title: Int,
+    @StringRes body: Int,
+    @StringRes action: Int,
+    onOpen: () -> Unit,
+) {
     val spacing = AppTheme.spacing
     OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
         Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-            Heading(text = stringResource(R.string.today_couple_prompt_title), style = MaterialTheme.typography.titleMedium)
-            Text(text = stringResource(R.string.today_couple_prompt_body), style = MaterialTheme.typography.bodyMedium)
+            Heading(text = stringResource(title), style = MaterialTheme.typography.titleMedium)
+            Text(text = stringResource(body), style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
-                Text(stringResource(R.string.today_couple_prompt_action))
+                Text(stringResource(action))
             }
         }
     }
 }
 
-/** Une porte vers les questions pour se découvrir : un geste de plus à faire ce soir, à deux. */
+/** Mode pause : jusqu'à quand, ce qui continue, et de quoi reprendre tout de suite. */
 @Composable
-private fun QuestionPrompt(onOpen: () -> Unit) {
+private fun PauseCard(
+    until: LocalDate,
+    onResume: () -> Unit,
+) {
+    val spacing = AppTheme.spacing
+    val locale = LocalConfiguration.current.locales[0]
+    val untilText = remember(until, locale) { until.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale)) }
+    OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+        Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            Heading(text = stringResource(R.string.today_pause_title), style = MaterialTheme.typography.titleMedium)
+            Text(text = stringResource(R.string.today_pause_body, untilText), style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onResume, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
+                Text(stringResource(R.string.pause_resume))
+            }
+        }
+    }
+}
+
+/** Mode « quand l'autre est malade » allumé : le geste du jour, juste sous l'attention. */
+@Composable
+private fun CareCard(
+    gesture: String,
+    onOpen: () -> Unit,
+) {
+    // Un geste de soin sur l'accueil dit qu'il y a un malade : l'aperçu des applis récentes reste masqué.
+    HideFromRecents()
     val spacing = AppTheme.spacing
     OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
         Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-            Heading(text = stringResource(R.string.today_questions_title), style = MaterialTheme.typography.titleMedium)
-            Text(text = stringResource(R.string.today_questions_body), style = MaterialTheme.typography.bodyMedium)
+            Heading(text = stringResource(R.string.today_care_title), style = MaterialTheme.typography.titleMedium)
+            Text(text = gesture, style = MaterialTheme.typography.bodyLarge)
             TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
-                Text(stringResource(R.string.today_questions_action))
+                Text(stringResource(R.string.today_care_action))
             }
         }
     }
@@ -522,6 +692,63 @@ private fun TasksSection(
     }
 }
 
+/** Les rituels du couple : on coche, sans série ni compteur. */
+@Composable
+private fun RitualsSection(
+    rituals: List<TodayRitual>,
+    actions: TodayActions,
+) {
+    val spacing = AppTheme.spacing
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Heading(
+                text = stringResource(R.string.today_rituals_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            val manageDescription = stringResource(R.string.today_rituals_manage_description)
+            TextButton(
+                onClick = actions.onOpenRituals,
+                modifier = Modifier.heightIn(min = spacing.touchTarget).semantics { contentDescription = manageDescription },
+            ) {
+                Text(stringResource(R.string.today_rituals_manage))
+            }
+        }
+        rituals.forEach { ritual -> RitualRow(ritual, onDone = { actions.onRitualDone(ritual.id, it) }) }
+    }
+}
+
+@Composable
+private fun RitualRow(
+    ritual: TodayRitual,
+    onDone: (Boolean) -> Unit,
+) {
+    val spacing = AppTheme.spacing
+    OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .toggleable(value = ritual.done, role = Role.Checkbox, onValueChange = onDone)
+                    .padding(horizontal = spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(checked = ritual.done, onCheckedChange = null, modifier = Modifier.padding(spacing.sm))
+            Column(modifier = Modifier.weight(1f).padding(vertical = spacing.xs).padding(end = spacing.sm)) {
+                Text(text = ritual.title, style = MaterialTheme.typography.bodyLarge)
+                if (ritual.weekly) {
+                    Text(
+                        text = stringResource(R.string.today_rituals_weekly),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
 /** Toute la ligne coche la tâche : une grande cible, et TalkBack lit son nom avec l'état de la case. */
 @Composable
 private fun TaskRow(
@@ -580,7 +807,7 @@ private fun TodayScreenDonePreview() {
         TodayScreen(
             uiState =
                 previewReady.copy(
-                    attention = previewReady.attention.copy(done = true),
+                    attention = previewReady.attention.copy(done = true, reaction = AttentionReaction.TOUCHED),
                     streak = 6,
                     week = listOf(true, true, true, true, true, false, false),
                     nextDateIdeas = emptyList(),

@@ -7,6 +7,14 @@ import com.bastiensabos.betterhusband.data.local.DatabaseKeyProvider
 import com.bastiensabos.betterhusband.data.local.KeystoreDatabaseKeyProvider
 import com.bastiensabos.betterhusband.data.local.MIGRATION_10_11
 import com.bastiensabos.betterhusband.data.local.MIGRATION_11_12
+import com.bastiensabos.betterhusband.data.local.MIGRATION_12_13
+import com.bastiensabos.betterhusband.data.local.MIGRATION_13_14
+import com.bastiensabos.betterhusband.data.local.MIGRATION_14_15
+import com.bastiensabos.betterhusband.data.local.MIGRATION_15_16
+import com.bastiensabos.betterhusband.data.local.MIGRATION_16_17
+import com.bastiensabos.betterhusband.data.local.MIGRATION_17_18
+import com.bastiensabos.betterhusband.data.local.MIGRATION_18_19
+import com.bastiensabos.betterhusband.data.local.MIGRATION_19_20
 import com.bastiensabos.betterhusband.data.local.MIGRATION_1_2
 import com.bastiensabos.betterhusband.data.local.MIGRATION_2_3
 import com.bastiensabos.betterhusband.data.local.MIGRATION_3_4
@@ -17,12 +25,19 @@ import com.bastiensabos.betterhusband.data.local.MIGRATION_7_8
 import com.bastiensabos.betterhusband.data.local.MIGRATION_8_9
 import com.bastiensabos.betterhusband.data.local.MIGRATION_9_10
 import com.bastiensabos.betterhusband.data.local.dao.AttentionLogDao
+import com.bastiensabos.betterhusband.data.local.dao.CareModeDao
 import com.bastiensabos.betterhusband.data.local.dao.CoupleProfileDao
 import com.bastiensabos.betterhusband.data.local.dao.DuoDao
 import com.bastiensabos.betterhusband.data.local.dao.HouseholdTaskDao
 import com.bastiensabos.betterhusband.data.local.dao.IdeaDao
 import com.bastiensabos.betterhusband.data.local.dao.ImportantDateDao
+import com.bastiensabos.betterhusband.data.local.dao.LetterDao
+import com.bastiensabos.betterhusband.data.local.dao.PaperDao
 import com.bastiensabos.betterhusband.data.local.dao.PartnerDao
+import com.bastiensabos.betterhusband.data.local.dao.PausePeriodDao
+import com.bastiensabos.betterhusband.data.local.dao.RitualDao
+import com.bastiensabos.betterhusband.data.local.dao.TalkPrepDao
+import com.bastiensabos.betterhusband.data.local.dao.TogetherItemDao
 import com.bastiensabos.betterhusband.data.local.dao.WishDao
 import dagger.Binds
 import dagger.Module
@@ -66,6 +81,14 @@ object DatabaseModule {
                 MIGRATION_9_10,
                 MIGRATION_10_11,
                 MIGRATION_11_12,
+                MIGRATION_12_13,
+                MIGRATION_13_14,
+                MIGRATION_14_15,
+                MIGRATION_15_16,
+                MIGRATION_16_17,
+                MIGRATION_17_18,
+                MIGRATION_18_19,
+                MIGRATION_19_20,
             ).build()
     }
 
@@ -92,4 +115,25 @@ object DatabaseModule {
 
     @Provides
     fun provideCoupleProfileDao(database: AppDatabase): CoupleProfileDao = database.coupleProfileDao()
+
+    @Provides
+    fun provideTalkPrepDao(database: AppDatabase): TalkPrepDao = database.talkPrepDao()
+
+    @Provides
+    fun provideRitualDao(database: AppDatabase): RitualDao = database.ritualDao()
+
+    @Provides
+    fun provideTogetherItemDao(database: AppDatabase): TogetherItemDao = database.togetherItemDao()
+
+    @Provides
+    fun providePaperDao(database: AppDatabase): PaperDao = database.paperDao()
+
+    @Provides
+    fun provideCareModeDao(database: AppDatabase): CareModeDao = database.careModeDao()
+
+    @Provides
+    fun provideLetterDao(database: AppDatabase): LetterDao = database.letterDao()
+
+    @Provides
+    fun providePausePeriodDao(database: AppDatabase): PausePeriodDao = database.pausePeriodDao()
 }
