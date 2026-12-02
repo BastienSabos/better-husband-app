@@ -1,5 +1,6 @@
 package com.bastiensabos.betterhusband.feature.today
 
+import com.bastiensabos.betterhusband.domain.model.AttentionReaction
 import com.bastiensabos.betterhusband.domain.model.UpcomingDate
 import com.bastiensabos.betterhusband.ui.component.UndoNotice
 import java.time.LocalDate
@@ -38,6 +39,8 @@ const val DAYS_IN_WEEK = 7
 data class AttentionCard(
     val text: String,
     val done: Boolean,
+    /** Retour donné sur l'attention faite (« Et de son côté ? »), `null` tant qu'il n'y en a pas. */
+    val reaction: AttentionReaction? = null,
 ) {
     /** « Autre idée » n'est proposée que tant que l'attention n'est pas faite. */
     val canSwap: Boolean get() = !done

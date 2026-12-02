@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.bastiensabos.betterhusband.domain.model.AddressForm
+import com.bastiensabos.betterhusband.domain.model.AttentionReaction
 import com.bastiensabos.betterhusband.domain.model.DateKind
 import com.bastiensabos.betterhusband.domain.model.DateLabel
 import com.bastiensabos.betterhusband.domain.model.HouseholdTask
@@ -88,7 +89,7 @@ class ScreensCaptureTest {
         compose.captureScreen("aujourdhui_fait") {
             TodayScreen(
                 previewReady.copy(
-                    attention = previewReady.attention.copy(done = true),
+                    attention = previewReady.attention.copy(done = true, reaction = AttentionReaction.TOUCHED),
                     streak = 6,
                     week = listOf(true, true, true, true, true, false, false),
                     nextDateIdeas = emptyList(),

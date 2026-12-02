@@ -168,6 +168,14 @@ val MIGRATION_12_13 =
         }
     }
 
+/** v14 : « Et de son côté ? », le retour sur une attention faite (catalogue 2026-12-02). */
+val MIGRATION_13_14 =
+    object : Migration(13, 14) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `attention_log` ADD COLUMN `reaction` TEXT")
+        }
+    }
+
 private const val UUID_V4_SQL =
     "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || " +
         "substr('89ab', abs(random()) % 4 + 1, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))"

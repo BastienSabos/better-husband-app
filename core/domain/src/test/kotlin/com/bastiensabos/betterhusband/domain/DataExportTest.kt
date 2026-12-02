@@ -145,6 +145,7 @@ class DataExportTest {
         assertThat(json).contains("\"repeat\": \"WEEKLY\"")
         assertThat(json).contains("\"lastDoneOn\": null")
         assertThat(json).contains("\"attentionId\": 12")
+        assertThat(json).contains("\"reaction\": null")
     }
 
     @Test

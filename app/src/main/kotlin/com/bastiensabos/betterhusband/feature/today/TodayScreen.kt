@@ -35,6 +35,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,9 +56,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
@@ -66,6 +69,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bastiensabos.betterhusband.R
+import com.bastiensabos.betterhusband.domain.model.AttentionReaction
 import com.bastiensabos.betterhusband.domain.model.DateKind
 import com.bastiensabos.betterhusband.domain.model.DateLabel
 import com.bastiensabos.betterhusband.domain.model.UpcomingDate
@@ -96,6 +100,7 @@ data class TodayActions(
     val onOpenQuestions: () -> Unit = {},
     val onOpenTalks: () -> Unit = {},
     val onOpenRepair: () -> Unit = {},
+    val onAttentionReaction: (AttentionReaction) -> Unit = {},
 )
 
 /** Point d'entrée « stateful » : branche le ViewModel. */
@@ -141,6 +146,7 @@ fun TodayRoute(
                 onOpenQuestions = onOpenQuestions,
                 onOpenTalks = onOpenTalks,
                 onOpenRepair = onOpenRepair,
+                onAttentionReaction = viewModel::onAttentionReaction,
             ),
         modifier = modifier,
     )
@@ -180,7 +186,12 @@ fun TodayScreen(
 
                 is TodayUiState.Ready -> {
                     if (uiState.attention.done) {
-                        AttentionDoneCard(uiState.streak, onUndo = { actions.onAttentionDone(false) })
+                        AttentionDoneCard(
+                            uiState.streak,
+                            uiState.attention.reaction,
+                            onReaction = actions.onAttentionReaction,
+                            onUndo = { actions.onAttentionDone(false) },
+                        )
                     } else {
                         AttentionCardView(uiState.attention, actions)
                     }
@@ -310,6 +321,8 @@ private fun AttentionCardView(
 @Composable
 private fun AttentionDoneCard(
     streak: Int,
+    reaction: AttentionReaction?,
+    onReaction: (AttentionReaction) -> Unit,
     onUndo: () -> Unit,
 ) {
     val spacing = AppTheme.spacing
@@ -331,6 +344,7 @@ private fun AttentionDoneCard(
                 text = pluralStringResource(R.plurals.today_attention_done_body, streak, streak),
                 style = MaterialTheme.typography.bodyLarge,
             )
+            ReactionPicker(reaction, onReaction)
             TextButton(
                 onClick = onUndo,
                 modifier = Modifier.heightIn(min = spacing.touchTarget),
@@ -410,6 +424,53 @@ private fun WeekDots(
         }
     }
 }
+
+/** « Et de son côté ? » : trois réponses en un geste, et ce que l'appli en fait, dit franchement. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ReactionPicker(
+    reaction: AttentionReaction?,
+    onReaction: (AttentionReaction) -> Unit,
+) {
+    val spacing = AppTheme.spacing
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs), modifier = Modifier.padding(top = spacing.xs)) {
+        Text(text = stringResource(R.string.today_reaction_question), style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            AttentionReaction.entries.forEach { option ->
+                FilterChip(
+                    selected = reaction == option,
+                    onClick = { onReaction(option) },
+                    label = { Text(stringResource(option.label)) },
+                    modifier = Modifier.heightIn(min = spacing.touchTarget),
+                )
+            }
+        }
+        reaction?.let {
+            Text(
+                text =
+                    stringResource(
+                        if (it ==
+                            AttentionReaction.TOUCHED
+                        ) {
+                            R.string.today_reaction_touched_note
+                        } else {
+                            R.string.today_reaction_missed_note
+                        },
+                    ),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+    }
+}
+
+private val AttentionReaction.label: Int
+    get() =
+        when (this) {
+            AttentionReaction.TOUCHED -> R.string.today_reaction_touched
+            AttentionReaction.MEH -> R.string.today_reaction_meh
+            AttentionReaction.UNNOTICED -> R.string.today_reaction_unnoticed
+        }
 
 /** Une porte vers un autre écran, en carte discrète : un titre, une phrase, une action. */
 @Composable

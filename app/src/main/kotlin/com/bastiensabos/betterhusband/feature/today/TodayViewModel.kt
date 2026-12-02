@@ -19,6 +19,7 @@ import com.bastiensabos.betterhusband.domain.ObserveUpcomingDatesUseCase
 import com.bastiensabos.betterhusband.domain.StreakMath
 import com.bastiensabos.betterhusband.domain.TaskMath
 import com.bastiensabos.betterhusband.domain.model.AttentionLogEntry
+import com.bastiensabos.betterhusband.domain.model.AttentionReaction
 import com.bastiensabos.betterhusband.domain.model.CoupleProfile
 import com.bastiensabos.betterhusband.domain.model.HouseholdTask
 import com.bastiensabos.betterhusband.domain.model.Idea
@@ -111,7 +112,7 @@ class TodayViewModel
                     val due = TaskMath.sorted(tasks.filter { TaskMath.isDue(it, today) }, today)
                     TodayUiState.Ready(
                         date = today,
-                        attention = AttentionCard(bank.text(entry.attentionId), entry.done),
+                        attention = AttentionCard(bank.text(entry.attentionId), entry.done, entry.reaction),
                         tasks = due.take(MAX_TASKS).map { TodayTask(it.id, it.title, TaskMath.daysOverdue(it, today)) },
                         moreTasks = (due.size - MAX_TASKS).coerceAtLeast(0),
                         nextDate = nextDate,
@@ -140,6 +141,12 @@ class TodayViewModel
         fun onAttentionDone(done: Boolean) {
             refreshDay()
             viewModelScope.launch { attentionLog.setDone(day.value, done) }
+        }
+
+        /** « Et de son côté ? » : le retour sur l'attention faite aujourd'hui, qui oriente les prochains tirages. */
+        fun onAttentionReaction(reaction: AttentionReaction) {
+            refreshDay()
+            viewModelScope.launch { attentionLog.setReaction(day.value, reaction) }
         }
 
         /** « Autre idée » : remplace l'attention du jour par une autre, tant qu'elle n'est pas faite. */
@@ -183,10 +190,8 @@ class TodayViewModel
             log: List<AttentionLogEntry>,
             skipped: Set<Int>,
         ): Int {
-            val recent =
-                log
-                    .filter { it.date < today && it.date >= today.minusDays(AttentionPicker.NO_REPEAT_DAYS.toLong()) }
-                    .map { it.attentionId }
+            // Celles du dernier mois, et celles qui n'ont pas touché ces six derniers mois.
+            val recent = AttentionPicker.recentIds(log, today)
             val profile = coupleProfile.observe().first()
             val moments = MomentCalendar.priorityGroups(observeUpcomingDates().first(), profile.kids, today)
             // Un temps fort passe devant le tirage ; une fois toutes ses idées écartées, on revient au tirage habituel.

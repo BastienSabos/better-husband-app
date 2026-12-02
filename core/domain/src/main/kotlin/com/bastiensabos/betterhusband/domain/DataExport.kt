@@ -71,6 +71,7 @@ object DataExport {
                         "date" to it.date.toString(),
                         "attentionId" to it.attentionId,
                         "done" to it.done,
+                        "reaction" to it.reaction?.name,
                     )
                 },
             "talkPreparations" to talks.map { it.toTree() },

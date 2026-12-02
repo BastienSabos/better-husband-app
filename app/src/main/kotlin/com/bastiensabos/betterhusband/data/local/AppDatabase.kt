@@ -46,7 +46,7 @@ import com.bastiensabos.betterhusband.data.local.entity.WishEntity
         DuoStateEntity::class,
         TalkPrepEntity::class,
     ],
-    version = 13,
+    version = 14,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

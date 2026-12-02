@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.bastiensabos.betterhusband.domain.model.AttentionReaction
 import com.bastiensabos.betterhusband.ui.theme.BetterHusbandTheme
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
@@ -69,5 +70,22 @@ class TodayScreenTest {
         compose.onNodeWithText("Souffler après une dispute").performScrollTo().performClick()
 
         assertThat(opened).isTrue()
+    }
+
+    @Test
+    fun `once the attention is done, the reaction can be given in one tap`() {
+        var reaction: AttentionReaction? = null
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                TodayScreen(
+                    uiState = previewReady.copy(attention = previewReady.attention.copy(done = true)),
+                    actions = TodayActions({}, {}, {}, {}, {}, {}, {}, {}, onAttentionReaction = { reaction = it }),
+                )
+            }
+        }
+
+        compose.onNodeWithText("Pas remarqué").performScrollTo().performClick()
+
+        assertThat(reaction).isEqualTo(AttentionReaction.UNNOTICED)
     }
 }

@@ -440,4 +440,11 @@
     <string name="today_repair_title">Une dispute récente ?</string>
     <string name="today_repair_body">Quelques minutes pour souffler et décider de la suite.</string>
     <string name="today_repair_action">Souffler après une dispute</string>
+    <!-- « Et de son côté ? » après une attention -->
+    <string name="today_reaction_question">Comment ça a été reçu ?</string>
+    <string name="today_reaction_touched">Ça a touché</string>
+    <string name="today_reaction_meh">Bof</string>
+    <string name="today_reaction_unnoticed">Pas remarqué</string>
+    <string name="today_reaction_touched_note">Noté. Cette idée reviendra de temps en temps.</string>
+    <string name="today_reaction_missed_note">Noté : elle ne reviendra pas avant six mois. Le geste compte quand même.</string>
 </resources>

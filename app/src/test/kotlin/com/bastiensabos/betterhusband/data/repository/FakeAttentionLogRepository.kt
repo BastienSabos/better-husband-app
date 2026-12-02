@@ -1,6 +1,7 @@
 package com.bastiensabos.betterhusband.data.repository
 
 import com.bastiensabos.betterhusband.domain.model.AttentionLogEntry
+import com.bastiensabos.betterhusband.domain.model.AttentionReaction
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.LocalDate
@@ -20,7 +21,14 @@ class FakeAttentionLogRepository(
         date: LocalDate,
         done: Boolean,
     ) {
-        state.value = state.value.map { if (it.date == date) it.copy(done = done) else it }
+        state.value = state.value.map { if (it.date == date) it.copy(done = done, reaction = if (done) it.reaction else null) else it }
+    }
+
+    override suspend fun setReaction(
+        date: LocalDate,
+        reaction: AttentionReaction?,
+    ) {
+        state.value = state.value.map { if (it.date == date && it.done) it.copy(reaction = reaction) else it }
     }
 
     override suspend fun deleteAll() {

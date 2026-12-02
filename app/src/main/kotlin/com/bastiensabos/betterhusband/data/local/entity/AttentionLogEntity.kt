@@ -10,4 +10,6 @@ data class AttentionLogEntity(
     @PrimaryKey @ColumnInfo(name = "date") val date: LocalDate,
     @ColumnInfo(name = "attention_id") val attentionId: Int,
     @ColumnInfo(name = "done") val done: Boolean,
+    /** Nom d'une `AttentionReaction`, `null` tant que l'utilisateur n'a rien dit. */
+    @ColumnInfo(name = "reaction") val reaction: String? = null,
 )

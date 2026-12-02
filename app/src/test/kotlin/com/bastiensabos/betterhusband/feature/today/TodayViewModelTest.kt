@@ -11,6 +11,7 @@ import com.bastiensabos.betterhusband.domain.AttentionGroup
 import com.bastiensabos.betterhusband.domain.ObserveUpcomingDatesUseCase
 import com.bastiensabos.betterhusband.domain.model.AddressForm
 import com.bastiensabos.betterhusband.domain.model.AttentionLogEntry
+import com.bastiensabos.betterhusband.domain.model.AttentionReaction
 import com.bastiensabos.betterhusband.domain.model.CoupleProfile
 import com.bastiensabos.betterhusband.domain.model.DateKind
 import com.bastiensabos.betterhusband.domain.model.HouseholdTask
@@ -121,6 +122,44 @@ class TodayViewModelTest {
             advanceUntilIdle()
             assertThat(viewModel.ready().attention.done).isFalse()
             assertThat(viewModel.ready().streak).isEqualTo(1)
+        }
+
+    @Test
+    fun `the reaction to a done attention shows on the card and is forgotten when it is unchecked`() =
+        runTest {
+            log.save(AttentionLogEntry(today, 2, done = true))
+            val viewModel = viewModel()
+            collectState(viewModel)
+
+            viewModel.onAttentionReaction(AttentionReaction.UNNOTICED)
+            advanceUntilIdle()
+            assertThat(viewModel.ready().attention.reaction).isEqualTo(AttentionReaction.UNNOTICED)
+
+            viewModel.onAttentionDone(false)
+            advanceUntilIdle()
+            assertThat(viewModel.ready().attention.reaction).isNull()
+        }
+
+    @Test
+    fun `an attention that went unnoticed two months ago is not proposed again`() =
+        runTest {
+            val usual = viewModel()
+            collectState(usual)
+            val wouldPick =
+                log.state.value
+                    .single()
+                    .attentionId
+            log.deleteAll()
+            log.save(AttentionLogEntry(today.minusDays(60), wouldPick, done = true, reaction = AttentionReaction.UNNOTICED))
+
+            val viewModel = viewModel()
+            collectState(viewModel)
+
+            assertThat(
+                log.state.value
+                    .single { it.date == today }
+                    .attentionId,
+            ).isNotEqualTo(wouldPick)
         }
 
     @Test
