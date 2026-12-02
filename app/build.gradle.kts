@@ -9,6 +9,22 @@ plugins {
     alias(libs.plugins.roborazzi)
 }
 
+// Une seule source pour la version : le fichier VERSION (semver), comme le tag de la Release (repris du budget
+// planner). versionCode = majeur × 1 000 000 + mineur × 1 000 + correctif, toujours croissant pour qu'Android
+// installe par-dessus la version précédente.
+val appVersion =
+    providers
+        .fileContents(rootProject.layout.projectDirectory.file("VERSION"))
+        .asText
+        .get()
+        .trim()
+val (major, minor, patch) = appVersion.split(".").map(String::toInt)
+check(minor < 1000 && patch < 1000) { "VERSION $appVersion : mineur et correctif restent sous 1000 (versionCode)" }
+
+// Clé de publication (workflow Release : secrets ANDROID_*, voir docs/release.md). Sans elle, l'APK de publication
+// n'est pas signé ; celui de debug l'est toujours.
+val releaseKeystore = providers.environmentVariable("ANDROID_KEYSTORE_FILE").orNull
+
 // Schémas Room exportés puis committés : ils servent aux tests de migration et ne se modifient jamais à la main.
 room {
     schemaDirectory("$projectDir/schemas")
@@ -24,9 +40,20 @@ android {
         applicationId = "com.bastiensabos.betterhusband"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = major * 1_000_000 + minor * 1_000 + patch
+        versionName = appVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
@@ -34,6 +61,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (releaseKeystore != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

@@ -7,25 +7,24 @@ argument-hint: "[version, ex. 0.2.0]"
 
 # Préparer une release
 
-Publier est irréversible côté utilisateurs : chaque étape externe attend le feu vert explicite de l'utilisateur.
+Procédure complète : `docs/release.md` (Release GitHub avec APK signé, reprise du budget planner). Publier est
+irréversible côté utilisateurs : le lancement du workflow attend la demande explicite de l'utilisateur.
 
 ## Vérifications
 
 1. `main` à jour, CI verte sur le dernier commit.
 2. Agent `privacy-guardian` sur le diff depuis le dernier tag (`git diff <dernier-tag>..main`).
-3. Formulaire « Sécurité des données » et politique de confidentialité toujours exacts (sinon, le signaler).
-4. `applicationId` inchangé (il est définitif après la première publication).
+3. Politique de confidentialité toujours exacte (sinon, le signaler).
+4. `applicationId` inchangé une fois une version installée chez quelqu'un (une autre valeur = une autre appli).
 
 ## Préparer
 
-1. Branche `chore/release-<version>`.
-2. Dans `app/build.gradle.kts` : `versionName = "<version>"` (SemVer), `versionCode` + 1 (entier strictement croissant).
-3. Notes de version en français dans `fastlane/metadata/android/fr-FR/changelogs/<versionCode>.txt`
-   (≤ 500 caractères, orientées utilisateur), générées depuis les commits `feat:` et `fix:`.
-4. PR `chore(release): <version>`, merge après revue.
+1. Une PR `chore(release): <version>` qui incrémente `VERSION` (le `versionCode` en découle) et ajoute en tête de
+   `CHANGELOG.md` la section `## <version> (AAAA-MM-JJ)`, en français simple, tirée des commits `feat:` et `fix:`.
+2. Merge après revue.
 
-## Publier (après accord explicite)
+## Publier
 
-1. `git tag v<version>` sur le commit mergé, puis `git push origin v<version>`.
-2. Le workflow `.github/workflows/release.yml` construit l'AAB signé et le pousse sur la piste **interne**.
-3. Promotion vers fermée / production : manuelle dans la Play Console, par l'utilisateur.
+L'utilisateur lance **Actions → Release → Run workflow** depuis `main` (le proxy des sessions cloud refuse
+l'API Actions). Le workflow tague `<version>` et crée la Release avec l'APK signé. Il faut que les secrets de
+l'Environment `release` existent (`scripts/create-signing-key.sh`).
