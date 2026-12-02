@@ -364,4 +364,21 @@
     <string name="help_call_a11y">Appeler le %1$s, %2$s</string>
     <string name="help_sms_a11y">Envoyer un SMS au %1$s, %2$s</string>
     <string name="help_no_phone">Cet appareil ne peut pas appeler. Compose le %1$s depuis un téléphone.</string>
+
+    <!-- Questions pour se découvrir -->
+    <string name="questions_title">Questions pour se découvrir</string>
+    <string name="questions_intro">Une question à poser à ton ou ta partenaire, au dîner ou en balade. Écoute la réponse jusqu\'au bout, sans juger.</string>
+    <string name="questions_theme_light">Léger</string>
+    <string name="questions_theme_memories">Souvenirs</string>
+    <string name="questions_theme_future">Avenir</string>
+    <string name="questions_theme_deep">Profond</string>
+    <string name="questions_theme_us">Nous deux</string>
+    <string name="questions_progress">Question %1$d sur %2$d</string>
+    <string name="questions_next">Autre question</string>
+    <string name="questions_previous">Revenir à la précédente</string>
+    <string name="questions_empty">Pas encore de questions dans ce thème.</string>
+    <string name="questions_tip">Astuce : réponds aussi à la question. Ça marche mieux à deux.</string>
+    <string name="today_questions_title">Une question pour ce soir</string>
+    <string name="today_questions_body">Pour continuer à se découvrir, même après des années.</string>
+    <string name="today_questions_action">Piocher une question</string>
 </resources>

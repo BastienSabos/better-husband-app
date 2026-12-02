@@ -37,6 +37,9 @@ import com.bastiensabos.betterhusband.feature.partner.PartnerProfileUiState
 import com.bastiensabos.betterhusband.feature.partner.PartnerSection
 import com.bastiensabos.betterhusband.feature.partner.previewActions
 import com.bastiensabos.betterhusband.feature.partner.previewProfile
+import com.bastiensabos.betterhusband.feature.questions.QuestionsScreen
+import com.bastiensabos.betterhusband.feature.questions.previewQuestions
+import com.bastiensabos.betterhusband.feature.questions.previewQuestionsActions
 import com.bastiensabos.betterhusband.feature.settings.SettingsScreen
 import com.bastiensabos.betterhusband.feature.tasks.TaskItem
 import com.bastiensabos.betterhusband.feature.tasks.TasksActions
@@ -93,6 +96,9 @@ class ScreensCaptureTest {
         compose.captureScreen("reglages") {
             SettingsScreen(onBack = {}, onOpenCoupleProfile = {}, onOpenMyData = {}, onOpenHelp = {})
         }
+
+    @Test
+    fun questions() = compose.captureScreen("questions") { QuestionsScreen(previewQuestions, previewQuestionsActions) }
 
     @Test
     fun help() = compose.captureScreen("aide") { HelpScreen(onBack = {}, onContact = { true }) }

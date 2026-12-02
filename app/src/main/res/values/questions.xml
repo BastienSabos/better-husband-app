@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Questions pour se découvrir, à poser à son ou sa partenaire (au dîner, en voiture, en balade).
+    Règles : tutoiement adressé à l'autre, aucun accord au genre de qui que ce soit (pas de « heureux », « fier »…),
+    une question par ligne, courte, sans jugement. Une liste par thème (QuestionTheme), l'ordre ne compte pas.
+-->
+<resources>
+    <string-array name="questions_light">
+        <item>Quel plat pourrais-tu manger toute une semaine sans te lasser ?</item>
+        <item>Si tu avais une journée entière rien que pour toi, qu\'est-ce que tu ferais ?</item>
+        <item>Quelle chanson te met de bonne humeur à coup sûr ?</item>
+        <item>Quel film pourrais-tu revoir dix fois ?</item>
+        <item>Quel super-pouvoir choisirais-tu, et pour en faire quoi ?</item>
+        <item>Plutôt mer, montagne ou ville pour les vacances ? Pourquoi ?</item>
+        <item>Quel est le meilleur cadeau qu\'on t\'ait jamais fait ?</item>
+        <item>Quel métier aurais-tu aimé essayer, juste pour voir ?</item>
+        <item>Quelle petite chose du quotidien te fait plaisir à coup sûr ?</item>
+        <item>Quel livre ou quelle série conseillerais-tu à tout le monde ?</item>
+        <item>Si tu pouvais dîner avec n\'importe qui, vivant ou non, ce serait qui ?</item>
+        <item>Quel est ton petit plaisir coupable ?</item>
+        <item>Quelle est l\'appli que tu ouvres le plus, et ça te va ?</item>
+        <item>Quel est le meilleur repas de ta vie ?</item>
+        <item>Quel objet garderais-tu si tu devais tout quitter demain ?</item>
+        <item>Quelle est ta saison préférée, et qu\'est-ce que tu y aimes ?</item>
+        <item>Quel talent caché as-tu que peu de gens connaissent ?</item>
+        <item>Quelle langue aimerais-tu parler couramment ?</item>
+        <item>Quel est le lieu le plus beau que tu aies vu ?</item>
+        <item>Café, thé ou rien du tout le matin ? Et pourquoi ?</item>
+        <item>Quel jeu de ton enfance referais-tu volontiers aujourd\'hui ?</item>
+        <item>Quelle expression ou quel mot utilises-tu trop souvent ?</item>
+        <item>Si tu ouvrais un commerce, ce serait lequel ?</item>
+        <item>Quel animal te ressemble le plus ?</item>
+        <item>Quelle est la chose la plus spontanée que tu aies faite ?</item>
+        <item>Qu\'est-ce qui te fait rire à tous les coups ?</item>
+        <item>Quel concert ou spectacle reste gravé dans ta mémoire ?</item>
+        <item>Quelle activité te fait oublier l\'heure ?</item>
+        <item>Si on avait une maison de vacances, elle serait où ?</item>
+        <item>Quel est ton rituel du dimanche idéal ?</item>
+        <item>Quelle odeur te rappelle immédiatement un souvenir ?</item>
+        <item>Quel est le dernier truc qui t\'a vraiment fait plaisir ?</item>
+        <item>Quel conseil donnerais-tu à quelqu\'un qui visite ta ville natale ?</item>
+        <item>Quelle mode as-tu suivie et regrettes un peu aujourd\'hui ?</item>
+        <item>Quelle est ta façon préférée de te détendre après une grosse journée ?</item>
+    </string-array>
+
+    <string-array name="questions_deep">
+        <item>Qu\'est-ce qui te donne de l\'énergie en ce moment ? Et qu\'est-ce qui t\'en prend ?</item>
+        <item>De quoi as-tu le plus besoin quand tu passes une mauvaise journée ?</item>
+        <item>Qu\'est-ce que tu as réussi ces temps-ci, même petit ?</item>
+        <item>Quelle peur aimerais-tu dépasser ?</item>
+        <item>Qu\'est-ce que tu aimerais que les gens comprennent mieux chez toi ?</item>
+        <item>Quelle valeur compte le plus pour toi, et d\'où vient-elle ?</item>
+        <item>Qui te comprend le mieux, à part moi ? Qu\'est-ce qui fait la différence ?</item>
+        <item>Qu\'est-ce que tu n\'as jamais osé me demander ?</item>
+        <item>Quelle décision passée te fait encore du bien aujourd\'hui ?</item>
+        <item>Qu\'est-ce qui te stresse et dont tu parles peu ?</item>
+        <item>Comment sais-tu que tu as besoin de repos ?</item>
+        <item>Quel compliment n\'as-tu jamais oublié ?</item>
+        <item>Qu\'est-ce que tu as appris sur toi cette année ?</item>
+        <item>Quelle partie de ta vie aimerais-tu changer, si c\'était facile ?</item>
+        <item>Pour quoi as-tu de la gratitude en ce moment ?</item>
+        <item>Qu\'est-ce que tu fais pour toi, rien que pour toi ?</item>
+        <item>Quelle est la chose la plus difficile que tu aies traversée, et qu\'est-ce qui t\'a été utile ?</item>
+        <item>Quand te sens-tu le plus toi-même ?</item>
+        <item>Qu\'est-ce que tu aimerais que je fasse plus souvent quand tu vas mal ?</item>
+        <item>Quel rêve as-tu mis de côté, et pourquoi ?</item>
+        <item>Qu\'est-ce que la réussite veut dire pour toi ?</item>
+        <item>Y a-t-il une chose que tu regrettes de ne pas avoir dite à quelqu\'un ?</item>
+        <item>Qu\'est-ce qui te rassure quand tout va trop vite ?</item>
+        <item>Quelle habitude aimerais-tu prendre, et qu\'est-ce qui t\'en empêche ?</item>
+        <item>Qu\'est-ce qui te met en colère, au fond ?</item>
+        <item>Qu\'est-ce que tu aimerais transmettre aux gens que tu aimes ?</item>
+        <item>De quoi as-tu besoin pour te sentir en sécurité dans une relation ?</item>
+        <item>Quelle est la critique qui te touche le plus, même quand elle est petite ?</item>
+        <item>Qu\'est-ce que tu ferais s\'il n\'y avait aucun risque d\'échouer ?</item>
+        <item>Qui a le plus compté dans la personne que tu es aujourd\'hui ?</item>
+    </string-array>
+
+    <string-array name="questions_memories">
+        <item>Quel est ton plus beau souvenir d\'enfance ?</item>
+        <item>Qu\'est-ce que tu as pensé de moi la première fois qu\'on s\'est vus ?</item>
+        <item>Quel est ton souvenir préféré de nous deux ?</item>
+        <item>Quelle était ta chambre d\'enfant, et qu\'y avait-il aux murs ?</item>
+        <item>De quel prof te souviens-tu le mieux, et pourquoi ?</item>
+        <item>Quel était ton plat préféré chez tes parents ou tes grands-parents ?</item>
+        <item>Quel voyage a le plus changé ta façon de voir les choses ?</item>
+        <item>Quelle bêtise d\'enfant te fait encore rire ?</item>
+        <item>Quel est le premier moment où tu t\'es dit que ça devenait sérieux entre nous ?</item>
+        <item>Quel était ton rêve de métier à dix ans ?</item>
+        <item>Quel est le plus beau jour de ta vie, jusqu\'ici ?</item>
+        <item>Quelle chanson te ramène instantanément à tes 16 ans ?</item>
+        <item>Quel ami d\'enfance aimerais-tu revoir ?</item>
+        <item>Quelle tradition familiale aimes-tu, ou aimerais-tu garder ?</item>
+        <item>Quel moment drôle de notre histoire racontes-tu le plus souvent ?</item>
+        <item>Quel est ton premier souvenir tout court ?</item>
+        <item>Quel était ton endroit secret quand tu étais enfant ?</item>
+        <item>Quelle fête ou quel anniversaire reste ton plus beau souvenir ?</item>
+        <item>Qu\'est-ce qui a été une surprise chez moi, au début ?</item>
+        <item>Quel est ton souvenir le plus fort avec un de tes grands-parents ?</item>
+        <item>Quelle épreuve as-tu traversée qui te rend plus solide aujourd\'hui ?</item>
+        <item>Quel est le meilleur conseil qu\'on t\'ait donné, et qui te l\'a donné ?</item>
+        <item>Quel lieu de ton enfance aimerais-tu me montrer ?</item>
+        <item>À quel moment as-tu eu le plus de fierté pour nous deux ?</item>
+        <item>Quel jouet ou quel objet adorais-tu enfant ?</item>
+        <item>Quel est ton plus beau souvenir de vacances ?</item>
+        <item>Quelle a été ta plus grosse frayeur ?</item>
+        <item>Quel premier rendez-vous entre nous referais-tu tel quel ?</item>
+        <item>Quel moment t\'a appris quelque chose d\'important sur toi ?</item>
+        <item>Quel livre ou quel film a compté pour toi à l\'adolescence ?</item>
+    </string-array>
+
+    <string-array name="questions_future">
+        <item>Où te vois-tu dans dix ans ?</item>
+        <item>Quel voyage aimerais-tu qu\'on fasse ensemble avant cinq ans ?</item>
+        <item>Qu\'est-ce que tu aimerais apprendre l\'an prochain ?</item>
+        <item>À quoi ressemblerait une journée parfaite, dans cinq ans ?</item>
+        <item>Qu\'est-ce que tu aimerais avoir fait avant tes 80 ans ?</item>
+        <item>Où aimerais-tu vivre, si tout était possible ?</item>
+        <item>Quel projet aimerais-tu lancer, même petit ?</item>
+        <item>Comment imagines-tu notre retraite ?</item>
+        <item>Qu\'est-ce que tu aimerais changer dans notre quotidien cette année ?</item>
+        <item>Quelle nouvelle tradition aimerais-tu qu\'on crée ?</item>
+        <item>Quel défi aimerais-tu relever ?</item>
+        <item>Qu\'est-ce que tu aimerais qu\'on fasse plus souvent ensemble ?</item>
+        <item>Quelle place aimerais-tu donner au travail dans ta vie, plus tard ?</item>
+        <item>Quel endroit aimerais-tu absolument voir de tes yeux ?</item>
+        <item>Qu\'est-ce que tu aimerais qu\'on dise de toi plus tard ?</item>
+        <item>Quelle compétence aimerais-tu maîtriser d\'ici trois ans ?</item>
+        <item>Qu\'est-ce qui te ferait plaisir pour ton prochain anniversaire, vraiment ?</item>
+        <item>Quel serait notre week-end idéal le mois prochain ?</item>
+        <item>Quelle cause aimerais-tu soutenir davantage ?</item>
+        <item>Qu\'est-ce que tu aimerais arrêter de faire ?</item>
+        <item>Quel rêve un peu fou aimerais-tu réaliser ?</item>
+        <item>Comment aimerais-tu fêter nos dix prochaines années ?</item>
+        <item>Quel serait ton rythme de vie idéal ?</item>
+        <item>Qu\'est-ce que tu aimerais transmettre aux enfants autour de nous ?</item>
+        <item>Quelle activité aimerais-tu commencer à deux ?</item>
+        <item>Quel objectif personnel te tient à cœur cette année ?</item>
+        <item>Qu\'est-ce qui t\'apporterait plus de calme au quotidien ?</item>
+        <item>Quelle maison, ou quel lieu de vie, te fait rêver ?</item>
+        <item>Qu\'aimerais-tu qu\'on se dise dans un an, en regardant en arrière ?</item>
+        <item>Quelle petite folie aimerais-tu qu\'on s\'offre cette année ?</item>
+    </string-array>
+
+    <string-array name="questions_us">
+        <item>Qu\'est-ce que j\'ai fait récemment qui t\'a fait du bien ?</item>
+        <item>À quel moment te sens-tu le plus proche de moi ?</item>
+        <item>Qu\'est-ce que tu préfères dans notre quotidien ?</item>
+        <item>Qu\'est-ce que je pourrais faire pour te faciliter la semaine ?</item>
+        <item>Comment préfères-tu qu\'on te montre de l\'affection ?</item>
+        <item>Qu\'est-ce qu\'on fait bien, tous les deux ?</item>
+        <item>Qu\'est-ce qu\'on pourrait faire mieux, sans se juger ?</item>
+        <item>Quel geste de ma part te touche le plus ?</item>
+        <item>De quoi as-tu besoin de ma part quand on n\'est pas d\'accord ?</item>
+        <item>Qu\'est-ce qui t\'a donné envie d\'être avec moi ?</item>
+        <item>Quelle habitude de couple aimerais-tu qu\'on garde toute la vie ?</item>
+        <item>Qu\'est-ce que je fais qui t\'agace un peu, mais que tu ne m\'as jamais dit ?</item>
+        <item>Y a-t-il eu des moments de solitude pour toi dans notre relation ?</item>
+        <item>Quel moment à deux aimerais-tu revivre ?</item>
+        <item>Qu\'est-ce qui te fait dire que tu comptes pour moi ?</item>
+        <item>Comment répartit-on les tâches, et est-ce que ça te va vraiment ?</item>
+        <item>Quel est notre plus grand point fort comme couple ?</item>
+        <item>Qu\'aimerais-tu que je te demande plus souvent ?</item>
+        <item>Qu\'est-ce qui te donne l\'impression que je t\'écoute vraiment ?</item>
+        <item>Quelle soirée à deux te ferait plaisir ce mois-ci ?</item>
+        <item>Qu\'est-ce qu\'on a appris l\'un de l\'autre ?</item>
+        <item>Y a-t-il quelque chose dont on ne parle pas assez ?</item>
+        <item>Qu\'est-ce que tu admires chez moi ?</item>
+        <item>Quel compliment aimerais-tu entendre plus souvent ?</item>
+        <item>Qu\'est-ce qui te donne envie de faire des projets avec moi ?</item>
+        <item>De quelle façon aimerais-tu qu\'on se retrouve après une journée chargée ?</item>
+        <item>Quel est ton souvenir préféré de cette année avec moi ?</item>
+        <item>Qu\'est-ce qu\'on devrait refaire plus souvent ?</item>
+        <item>Quel petit rituel rien qu\'à nous aimerais-tu inventer ?</item>
+        <item>Si tu devais décrire notre couple en trois mots, lesquels ?</item>
+    </string-array>
+</resources>
