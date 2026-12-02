@@ -50,6 +50,7 @@ import com.bastiensabos.betterhusband.feature.mydata.MyDataRoute
 import com.bastiensabos.betterhusband.feature.mydata.PrivacyPolicyScreen
 import com.bastiensabos.betterhusband.feature.partner.PartnerProfileRoute
 import com.bastiensabos.betterhusband.feature.questions.QuestionsRoute
+import com.bastiensabos.betterhusband.feature.repair.RepairRoute
 import com.bastiensabos.betterhusband.feature.settings.SettingsScreen
 import com.bastiensabos.betterhusband.feature.talks.TalksRoute
 import com.bastiensabos.betterhusband.feature.tasks.TasksRoute
@@ -72,6 +73,7 @@ object Routes {
     const val HELP = "help"
     const val QUESTIONS = "questions"
     const val TALKS = "talks"
+    const val REPAIR = "repair"
 }
 
 /** Un onglet de premier niveau : icône pleine quand il est sélectionné, en contour sinon (Material 3). */
@@ -204,6 +206,7 @@ private fun AppNavHost(nav: NavHostController) {
                 onOpenCoupleProfile = { nav.navigate(Routes.COUPLE) },
                 onOpenQuestions = { nav.navigate(Routes.QUESTIONS) },
                 onOpenTalks = { nav.navigate(Routes.TALKS) },
+                onOpenRepair = { nav.navigate(Routes.REPAIR) },
             )
         }
         composable(Routes.DATES) { DatesRoute(onOpenIdeas = { nav.openTopLevel(Routes.IDEAS) }) }
@@ -228,5 +231,6 @@ private fun AppNavHost(nav: NavHostController) {
         composable(Routes.HELP) { HelpRoute(onBack = back) }
         composable(Routes.QUESTIONS) { QuestionsRoute(onBack = back) }
         composable(Routes.TALKS) { TalksRoute(onBack = back) }
+        composable(Routes.REPAIR) { RepairRoute(onBack = back, onOpenHelp = { nav.navigate(Routes.HELP) }) }
     }
 }

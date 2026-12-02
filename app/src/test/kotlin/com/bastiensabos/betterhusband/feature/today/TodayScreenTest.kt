@@ -53,4 +53,21 @@ class TodayScreenTest {
 
         assertThat(opened).isTrue()
     }
+
+    @Test
+    fun `the dispute card opens the repair steps`() {
+        var opened = false
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                TodayScreen(
+                    uiState = previewReady,
+                    actions = TodayActions({}, {}, {}, {}, {}, {}, {}, {}, onOpenRepair = { opened = true }),
+                )
+            }
+        }
+
+        compose.onNodeWithText("Réparer après une dispute").performScrollTo().performClick()
+
+        assertThat(opened).isTrue()
+    }
 }

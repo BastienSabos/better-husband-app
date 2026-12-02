@@ -95,6 +95,7 @@ data class TodayActions(
     val onUndoDismissed: () -> Unit = {},
     val onOpenQuestions: () -> Unit = {},
     val onOpenTalks: () -> Unit = {},
+    val onOpenRepair: () -> Unit = {},
 )
 
 /** Point d'entrée « stateful » : branche le ViewModel. */
@@ -107,6 +108,7 @@ fun TodayRoute(
     onOpenCoupleProfile: () -> Unit,
     onOpenQuestions: () -> Unit,
     onOpenTalks: () -> Unit,
+    onOpenRepair: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel(),
 ) {
@@ -138,6 +140,7 @@ fun TodayRoute(
                 onUndoDismissed = viewModel::onUndoDismissed,
                 onOpenQuestions = onOpenQuestions,
                 onOpenTalks = onOpenTalks,
+                onOpenRepair = onOpenRepair,
             ),
         modifier = modifier,
     )
@@ -192,7 +195,7 @@ fun TodayScreen(
                     }
                     uiState.nextDate?.let { PrepareCard(it, uiState.nextDateIdeas, actions.onOpenIdeas) }
                     TasksSection(uiState, actions)
-                    // Deux portes vers « parler à deux » : une question pour se découvrir, une discussion à préparer.
+                    // Portes vers « parler à deux » : une question pour se découvrir, une discussion à préparer, une dispute à réparer.
                     PromptCard(
                         R.string.today_questions_title,
                         R.string.today_questions_body,
@@ -200,6 +203,7 @@ fun TodayScreen(
                         actions.onOpenQuestions,
                     )
                     PromptCard(R.string.today_talks_title, R.string.today_talks_body, R.string.today_talks_action, actions.onOpenTalks)
+                    PromptCard(R.string.today_repair_title, R.string.today_repair_body, R.string.today_repair_action, actions.onOpenRepair)
                 }
             }
         }

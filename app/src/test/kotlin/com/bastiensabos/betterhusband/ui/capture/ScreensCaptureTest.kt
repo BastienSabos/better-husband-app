@@ -40,6 +40,11 @@ import com.bastiensabos.betterhusband.feature.partner.previewProfile
 import com.bastiensabos.betterhusband.feature.questions.QuestionsScreen
 import com.bastiensabos.betterhusband.feature.questions.previewQuestions
 import com.bastiensabos.betterhusband.feature.questions.previewQuestionsActions
+import com.bastiensabos.betterhusband.feature.repair.PREVIEW_GESTURE
+import com.bastiensabos.betterhusband.feature.repair.RepairScreen
+import com.bastiensabos.betterhusband.feature.repair.RepairStep
+import com.bastiensabos.betterhusband.feature.repair.RepairUiState
+import com.bastiensabos.betterhusband.feature.repair.previewRepairActions
 import com.bastiensabos.betterhusband.feature.settings.SettingsScreen
 import com.bastiensabos.betterhusband.feature.talks.TalksScreen
 import com.bastiensabos.betterhusband.feature.talks.TalksUiState
@@ -115,6 +120,15 @@ class ScreensCaptureTest {
     fun talkEditor() =
         compose.captureScreen("discussion_fiche") {
             TalksScreen(TalksUiState(currentYear = 2027, talks = previewTalks, editor = previewTalkEditor), previewTalksActions)
+        }
+
+    @Test
+    fun repairPause() = compose.captureScreen("dispute_pause") { RepairScreen(RepairUiState(), previewRepairActions) }
+
+    @Test
+    fun repairGesture() =
+        compose.captureScreen("dispute_geste") {
+            RepairScreen(RepairUiState(RepairStep.GESTURE, PREVIEW_GESTURE), previewRepairActions)
         }
 
     @Test

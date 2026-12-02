@@ -139,7 +139,8 @@ Choisies dans le [catalogue de fonctionnalités](https://claude.ai/artifact/33UW
 trouver de l'aide (lignes d'écoute et d'urgence), suivi des cadeaux (à acheter, acheté et caché, offert ; la cachette
 n'apparaît que dans l'éditeur et s'efface une fois le cadeau offert), questions pour se découvrir, préparer une
 discussion difficile (fiche privée : sujet, ce que je ressens, mon besoin, une demande concrète, le bon moment ;
-jamais partagée, même en duo, et masquée dans les applis récentes), réparer après une dispute, « ça l'a touché(e) ? » après une attention, rituels du quotidien,
+jamais partagée, même en duo, et masquée dans les applis récentes), réparer après une dispute (pause, trois questions de recul, un geste proposé,
+rien d'écrit ni d'enregistré, et un renvoi vers « Trouver de l'aide » à chaque étape), « ça l'a touché(e) ? » après une attention, rituels du quotidien,
 choses à faire ensemble, papiers et échéances, quand l'autre est malade, lettre pour plus tard, mode pause.
 
 Repoussés à une v2.x : module enfants, planificateur de soirées, mode charge mentale complet.
