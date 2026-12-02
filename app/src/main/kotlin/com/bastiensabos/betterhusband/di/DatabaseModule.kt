@@ -10,6 +10,7 @@ import com.bastiensabos.betterhusband.data.local.MIGRATION_11_12
 import com.bastiensabos.betterhusband.data.local.MIGRATION_12_13
 import com.bastiensabos.betterhusband.data.local.MIGRATION_13_14
 import com.bastiensabos.betterhusband.data.local.MIGRATION_14_15
+import com.bastiensabos.betterhusband.data.local.MIGRATION_15_16
 import com.bastiensabos.betterhusband.data.local.MIGRATION_1_2
 import com.bastiensabos.betterhusband.data.local.MIGRATION_2_3
 import com.bastiensabos.betterhusband.data.local.MIGRATION_3_4
@@ -28,6 +29,7 @@ import com.bastiensabos.betterhusband.data.local.dao.ImportantDateDao
 import com.bastiensabos.betterhusband.data.local.dao.PartnerDao
 import com.bastiensabos.betterhusband.data.local.dao.RitualDao
 import com.bastiensabos.betterhusband.data.local.dao.TalkPrepDao
+import com.bastiensabos.betterhusband.data.local.dao.TogetherItemDao
 import com.bastiensabos.betterhusband.data.local.dao.WishDao
 import dagger.Binds
 import dagger.Module
@@ -74,6 +76,7 @@ object DatabaseModule {
                 MIGRATION_12_13,
                 MIGRATION_13_14,
                 MIGRATION_14_15,
+                MIGRATION_15_16,
             ).build()
     }
 
@@ -106,4 +109,7 @@ object DatabaseModule {
 
     @Provides
     fun provideRitualDao(database: AppDatabase): RitualDao = database.ritualDao()
+
+    @Provides
+    fun provideTogetherItemDao(database: AppDatabase): TogetherItemDao = database.togetherItemDao()
 }

@@ -9,6 +9,7 @@ import com.bastiensabos.betterhusband.data.repository.ImportantDateRepository
 import com.bastiensabos.betterhusband.data.repository.PartnerRepository
 import com.bastiensabos.betterhusband.data.repository.RitualRepository
 import com.bastiensabos.betterhusband.data.repository.TalkPrepRepository
+import com.bastiensabos.betterhusband.data.repository.TogetherRepository
 import com.bastiensabos.betterhusband.data.work.ReminderScheduler
 import kotlinx.coroutines.flow.first
 import java.time.Clock
@@ -27,6 +28,7 @@ class ExportUserDataUseCase
         private val coupleProfile: CoupleProfileRepository,
         private val talks: TalkPrepRepository,
         private val rituals: RitualRepository,
+        private val together: TogetherRepository,
         private val clock: Clock,
     ) {
         suspend operator fun invoke(): String =
@@ -41,6 +43,7 @@ class ExportUserDataUseCase
                     coupleProfile = coupleProfile.observe().first(),
                     talks = talks.observeAll().first(),
                     rituals = rituals.observeAll().first(),
+                    together = together.observeAll().first(),
                 ),
             )
     }
@@ -62,6 +65,7 @@ class DeleteAllUserDataUseCase
         private val duo: DuoRepository,
         private val talks: TalkPrepRepository,
         private val rituals: RitualRepository,
+        private val together: TogetherRepository,
     ) {
         suspend operator fun invoke() {
             dates.deleteAll()
@@ -71,6 +75,7 @@ class DeleteAllUserDataUseCase
             coupleProfile.deleteAll()
             talks.deleteAll()
             rituals.deleteAll()
+            together.deleteAll()
             duo.deleteAll()
             reminders.reschedule(emptyList())
             partners.deletePartner()

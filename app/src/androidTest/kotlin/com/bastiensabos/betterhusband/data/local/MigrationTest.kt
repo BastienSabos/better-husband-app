@@ -259,6 +259,21 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate15To16AddsThingsToDoTogether() {
+        helper.createDatabase(DB_NAME, 15).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 16, true, MIGRATION_15_16)
+
+        db.execSQL("INSERT INTO together_item (text, created_on, done_on, memory) VALUES ('Voir la mer en hiver', '2027-01-20', NULL, '')")
+        db.query("SELECT text, done_on, memory FROM together_item").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("Voir la mer en hiver")
+            assertThat(it.isNull(1)).isTrue()
+            assertThat(it.getString(2)).isEmpty()
+        }
+    }
+
     private companion object {
         val UUID_V4 = Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
         const val DB_NAME = "migration-test"

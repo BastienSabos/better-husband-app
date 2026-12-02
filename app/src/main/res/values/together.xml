@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Choses à faire ensemble : voyages, expériences, petits défis. Neutres (aucun genre présupposé), de tous budgets. -->
+<resources>
+    <string-array name="together_ideas">
+        <item>Voir le lever du soleil depuis un point de vue</item>
+        <item>Partir un week-end sans rien réserver à l\'avance</item>
+        <item>Dormir une nuit sous la tente</item>
+        <item>Apprendre une danse ensemble</item>
+        <item>Prendre un cours de cuisine à deux</item>
+        <item>Faire un pique-nique au bord de l\'eau</item>
+        <item>Retourner là où on s\'est rencontrés</item>
+        <item>Faire un long trajet en train de nuit</item>
+        <item>Planter un arbre ou un rosier</item>
+        <item>Voir un concert d\'un groupe qu\'on aime tous les deux</item>
+        <item>Faire une randonnée de toute une journée</item>
+        <item>Nager dans un lac</item>
+        <item>Visiter un pays dont on ne parle pas la langue</item>
+        <item>Faire du vélo sur une voie verte</item>
+        <item>Passer une journée entière sans téléphone</item>
+        <item>Observer les étoiles loin des lumières de la ville</item>
+        <item>Essayer un restaurant d\'une cuisine qu\'on ne connaît pas</item>
+        <item>Faire un atelier poterie</item>
+        <item>Monter une chambre ou un meuble ensemble</item>
+        <item>Écrire chacun une lettre à ouvrir dans dix ans</item>
+        <item>Faire un marché de producteurs et cuisiner ce qu\'on y a trouvé</item>
+        <item>Aller voir la mer en hiver</item>
+        <item>Faire une escape game</item>
+        <item>Passer une nuit dans un lieu insolite (cabane, roulotte, phare)</item>
+        <item>Faire du kayak ou du canoë</item>
+        <item>Assister à une pièce de théâtre</item>
+        <item>Faire un road trip sans autoroute</item>
+        <item>Apprendre quelques mots de la langue de l\'autre, ou d\'une langue nouvelle</item>
+        <item>Faire une balade à cheval</item>
+        <item>Participer à une course ou une marche solidaire</item>
+        <item>Faire un album photo papier de l\'année</item>
+        <item>Cueillir des fruits dans une ferme</item>
+        <item>Visiter un musée qu\'on n\'aurait jamais choisi</item>
+        <item>Faire du bénévolat une journée</item>
+        <item>Prendre un bain de nuit sous les étoiles</item>
+        <item>Voir une aurore boréale</item>
+        <item>Faire un brunch maison pour les amis</item>
+        <item>Refaire notre premier rendez-vous</item>
+        <item>Faire une sortie en montagne sous la neige</item>
+        <item>S\'initier à l\'escalade</item>
+        <item>Danser à un bal ou une guinguette</item>
+        <item>Voir un film en plein air</item>
+    </string-array>
+</resources>

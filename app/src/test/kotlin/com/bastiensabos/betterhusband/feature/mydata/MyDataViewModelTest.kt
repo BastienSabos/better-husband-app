@@ -10,6 +10,7 @@ import com.bastiensabos.betterhusband.data.repository.FakeImportantDateRepositor
 import com.bastiensabos.betterhusband.data.repository.FakePartnerRepository
 import com.bastiensabos.betterhusband.data.repository.FakeRitualRepository
 import com.bastiensabos.betterhusband.data.repository.FakeTalkPrepRepository
+import com.bastiensabos.betterhusband.data.repository.FakeTogetherRepository
 import com.bastiensabos.betterhusband.data.security.FakeBiometricAuthenticator
 import com.bastiensabos.betterhusband.data.security.FakeLockSettings
 import com.bastiensabos.betterhusband.data.work.FakeReminderScheduler
@@ -52,6 +53,7 @@ class MyDataViewModelTest {
                 coupleProfile,
                 FakeTalkPrepRepository(),
                 FakeRitualRepository(),
+                FakeTogetherRepository(),
                 clock,
             ),
             DeleteAllUserDataUseCase(
@@ -65,6 +67,7 @@ class MyDataViewModelTest {
                 FakeDuoRepository(),
                 FakeTalkPrepRepository(),
                 FakeRitualRepository(),
+                FakeTogetherRepository(),
             ),
             writer,
             lockSettings,

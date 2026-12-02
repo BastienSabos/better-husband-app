@@ -56,6 +56,7 @@ import com.bastiensabos.betterhusband.feature.settings.SettingsScreen
 import com.bastiensabos.betterhusband.feature.talks.TalksRoute
 import com.bastiensabos.betterhusband.feature.tasks.TasksRoute
 import com.bastiensabos.betterhusband.feature.today.TodayRoute
+import com.bastiensabos.betterhusband.feature.together.TogetherRoute
 import com.bastiensabos.betterhusband.feature.wishes.WishesRoute
 
 /** Routes de l'appli. Chaque entrée de pile a ses propres ViewModels, détruits quand on la quitte. */
@@ -76,6 +77,7 @@ object Routes {
     const val TALKS = "talks"
     const val REPAIR = "repair"
     const val RITUALS = "rituals"
+    const val TOGETHER = "together"
 }
 
 /** Un onglet de premier niveau : icône pleine quand il est sélectionné, en contour sinon (Material 3). */
@@ -213,7 +215,9 @@ private fun AppNavHost(nav: NavHostController) {
             )
         }
         composable(Routes.DATES) { DatesRoute(onOpenIdeas = { nav.openTopLevel(Routes.IDEAS) }) }
-        composable(Routes.IDEAS) { IdeasRoute(onOpenWishes = { nav.navigate(Routes.WISHES) }) }
+        composable(Routes.IDEAS) {
+            IdeasRoute(onOpenWishes = { nav.navigate(Routes.WISHES) }, onOpenTogether = { nav.navigate(Routes.TOGETHER) })
+        }
         composable(Routes.TASKS) { TasksRoute() }
         composable(Routes.PARTNER) { PartnerProfileRoute(onFinish = back) }
         composable(Routes.SETTINGS) {
@@ -235,6 +239,7 @@ private fun AppNavHost(nav: NavHostController) {
         composable(Routes.QUESTIONS) { QuestionsRoute(onBack = back) }
         composable(Routes.TALKS) { TalksRoute(onBack = back) }
         composable(Routes.RITUALS) { RitualsRoute(onBack = back) }
+        composable(Routes.TOGETHER) { TogetherRoute(onBack = back) }
         composable(Routes.REPAIR) { RepairRoute(onBack = back, onOpenHelp = { nav.navigate(Routes.HELP) }) }
     }
 }

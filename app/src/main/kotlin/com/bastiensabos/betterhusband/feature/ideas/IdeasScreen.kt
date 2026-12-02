@@ -79,12 +79,14 @@ data class IdeasActions(
     val onMarkBought: (Idea) -> Unit = {},
     val onEditorBoughtChange: (Boolean) -> Unit = {},
     val onEditorHidingPlaceChange: (String) -> Unit = {},
+    val onOpenTogether: () -> Unit = {},
 )
 
 @Composable
 fun IdeasRoute(
     onOpenWishes: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenTogether: () -> Unit = {},
     viewModel: IdeasViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -109,6 +111,7 @@ fun IdeasRoute(
                 onMarkBought = viewModel::onMarkBought,
                 onEditorBoughtChange = viewModel::onEditorBoughtChange,
                 onEditorHidingPlaceChange = viewModel::onEditorHidingPlaceChange,
+                onOpenTogether = onOpenTogether,
             ),
         modifier = modifier,
     )
@@ -159,6 +162,11 @@ fun IdeasScreen(
                     ) {
                         Text(stringResource(R.string.ideas_add))
                     }
+                }
+            }
+            item {
+                OutlinedButton(onClick = actions.onOpenTogether, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {
+                    Text(stringResource(R.string.together_open))
                 }
             }
 

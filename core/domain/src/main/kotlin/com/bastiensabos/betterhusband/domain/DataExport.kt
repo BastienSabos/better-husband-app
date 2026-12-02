@@ -8,6 +8,7 @@ import com.bastiensabos.betterhusband.domain.model.ImportantDate
 import com.bastiensabos.betterhusband.domain.model.Partner
 import com.bastiensabos.betterhusband.domain.model.Ritual
 import com.bastiensabos.betterhusband.domain.model.TalkPrep
+import com.bastiensabos.betterhusband.domain.model.TogetherItem
 import java.time.Instant
 
 /** Tout ce que l'application sait de l'utilisateur, au moment de l'export (droit d'accès et de portabilité, RGPD). */
@@ -21,6 +22,7 @@ data class UserDataSnapshot(
     val coupleProfile: CoupleProfile = CoupleProfile(),
     val talks: List<TalkPrep> = emptyList(),
     val rituals: List<Ritual> = emptyList(),
+    val together: List<TogetherItem> = emptyList(),
 )
 
 /**
@@ -77,15 +79,24 @@ object DataExport {
                     )
                 },
             "talkPreparations" to talks.map { it.toTree() },
-            "rituals" to
-                rituals.map {
-                    linkedMapOf(
-                        "title" to it.title,
-                        "rhythm" to it.rhythm.name,
-                        "createdOn" to it.createdOn.toString(),
-                        "lastDoneOn" to it.lastDoneOn?.toString(),
-                    )
-                },
+            "rituals" to rituals.map { it.toTree() },
+            "together" to together.map { it.toTree() },
+        )
+
+    private fun Ritual.toTree(): Map<String, Any?> =
+        linkedMapOf(
+            "title" to title,
+            "rhythm" to rhythm.name,
+            "createdOn" to createdOn.toString(),
+            "lastDoneOn" to lastDoneOn?.toString(),
+        )
+
+    private fun TogetherItem.toTree(): Map<String, Any?> =
+        linkedMapOf(
+            "text" to text,
+            "createdOn" to createdOn.toString(),
+            "doneOn" to doneOn?.toString(),
+            "memory" to memory,
         )
 
     private fun CoupleProfile.toTree(): Map<String, Any?> =

@@ -20,6 +20,7 @@ import com.bastiensabos.betterhusband.domain.model.TalkPrep
 import com.bastiensabos.betterhusband.domain.model.TaskRepeat
 import com.bastiensabos.betterhusband.domain.model.Taste
 import com.bastiensabos.betterhusband.domain.model.TasteCategory
+import com.bastiensabos.betterhusband.domain.model.TogetherItem
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import java.time.Instant
@@ -50,6 +51,7 @@ class DataExportTest {
         assertThat(json).contains("\"ideas\": []")
         assertThat(json).contains("\"attentions\": []")
         assertThat(json).contains("\"rituals\": []")
+        assertThat(json).contains("\"together\": []")
     }
 
     @Test
@@ -146,6 +148,23 @@ class DataExportTest {
         assertThat(json).contains("\"title\": \"Un café ensemble\"")
         assertThat(json).contains("\"rhythm\": \"WEEKLY\"")
         assertThat(json).contains("\"lastDoneOn\": \"2027-01-18\"")
+    }
+
+    @Test
+    fun `things done together keep their date and memory`() {
+        val item =
+            TogetherItem(
+                text = "Faire du kayak",
+                createdOn = LocalDate.of(2027, 1, 4),
+                doneOn = LocalDate.of(2027, 1, 18),
+                memory = "On a chaviré.",
+            )
+
+        val json = DataExport.toJson(snapshot().copy(together = listOf(item)))
+
+        assertThat(json).contains("\"together\": [")
+        assertThat(json).contains("\"doneOn\": \"2027-01-18\"")
+        assertThat(json).contains("\"memory\": \"On a chaviré.\"")
     }
 
     @Test

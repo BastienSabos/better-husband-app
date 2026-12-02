@@ -143,7 +143,8 @@ jamais partagée, même en duo, et masquée dans les applis récentes), réparer
 rien d'écrit ni d'enregistré, et un renvoi vers « Trouver de l'aide » à chaque étape), « ça l'a touché(e) ? » après une attention (ça a touché, mitigé, passé inaperçu ; une attention au retour
 mitigé ne revient pas avant six mois), rituels du quotidien (choisis parmi des idées ou écrits, chaque jour ou
 chaque semaine, cochés depuis l'accueil, sans série ni compteur),
-choses à faire ensemble, papiers et échéances, quand l'autre est malade, lettre pour plus tard, mode pause.
+choses à faire ensemble (une liste depuis le carnet d'idées, cochée avec la date et un mot pour s'en souvenir, locale),
+papiers et échéances, quand l'autre est malade, lettre pour plus tard, mode pause.
 
 Repoussés à une v2.x : module enfants, planificateur de soirées, mode charge mentale complet.
 

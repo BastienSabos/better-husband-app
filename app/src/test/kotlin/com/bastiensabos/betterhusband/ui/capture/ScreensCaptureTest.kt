@@ -64,6 +64,9 @@ import com.bastiensabos.betterhusband.feature.today.TodayActions
 import com.bastiensabos.betterhusband.feature.today.TodayRitual
 import com.bastiensabos.betterhusband.feature.today.TodayScreen
 import com.bastiensabos.betterhusband.feature.today.previewReady
+import com.bastiensabos.betterhusband.feature.together.TogetherScreen
+import com.bastiensabos.betterhusband.feature.together.previewTogetherActions
+import com.bastiensabos.betterhusband.feature.together.previewTogetherState
 import com.bastiensabos.betterhusband.ui.navigation.AppNavigationBar
 import com.bastiensabos.betterhusband.ui.navigation.Routes
 import org.junit.Rule
@@ -137,6 +140,9 @@ class ScreensCaptureTest {
 
     @Test
     fun rituals() = compose.captureScreen("rituels") { RitualsScreen(previewRitualsState, previewRitualsActions) }
+
+    @Test
+    fun together() = compose.captureScreen("ensemble") { TogetherScreen(previewTogetherState, previewTogetherActions) }
 
     @Test
     fun repairPause() = compose.captureScreen("dispute_pause") { RepairScreen(RepairUiState(), previewRepairActions) }

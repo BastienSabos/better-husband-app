@@ -12,6 +12,7 @@ import com.bastiensabos.betterhusband.data.local.dao.ImportantDateDao
 import com.bastiensabos.betterhusband.data.local.dao.PartnerDao
 import com.bastiensabos.betterhusband.data.local.dao.RitualDao
 import com.bastiensabos.betterhusband.data.local.dao.TalkPrepDao
+import com.bastiensabos.betterhusband.data.local.dao.TogetherItemDao
 import com.bastiensabos.betterhusband.data.local.dao.WishDao
 import com.bastiensabos.betterhusband.data.local.entity.AttentionLogEntity
 import com.bastiensabos.betterhusband.data.local.entity.CoupleProfileEntity
@@ -26,6 +27,7 @@ import com.bastiensabos.betterhusband.data.local.entity.RitualEntity
 import com.bastiensabos.betterhusband.data.local.entity.SizeEntity
 import com.bastiensabos.betterhusband.data.local.entity.TalkPrepEntity
 import com.bastiensabos.betterhusband.data.local.entity.TasteEntity
+import com.bastiensabos.betterhusband.data.local.entity.TogetherItemEntity
 import com.bastiensabos.betterhusband.data.local.entity.WishEntity
 
 /**
@@ -48,8 +50,9 @@ import com.bastiensabos.betterhusband.data.local.entity.WishEntity
         DuoStateEntity::class,
         TalkPrepEntity::class,
         RitualEntity::class,
+        TogetherItemEntity::class,
     ],
-    version = 15,
+    version = 16,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -73,6 +76,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun talkPrepDao(): TalkPrepDao
 
     abstract fun ritualDao(): RitualDao
+
+    abstract fun togetherItemDao(): TogetherItemDao
 
     companion object {
         const val NAME = "better_husband.db"

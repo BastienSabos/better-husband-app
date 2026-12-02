@@ -17,8 +17,8 @@ l'application n'y ajoute rien.
 
 ## Vos données restent sur votre téléphone
 
-La fiche de votre partenaire (prénom, dates, goûts, tailles, proches), vos dates, vos idées, vos tâches, vos rituels, vos discussions
-préparées et l'historique des attentions sont rangés dans une base chiffrée. Les discussions préparées et les rituels ne sont
+La fiche de votre partenaire (prénom, dates, goûts, tailles, proches), vos dates, vos idées, vos tâches, vos rituels, vos choses à faire ensemble, vos discussions
+préparées et l'historique des attentions sont rangés dans une base chiffrée. Les discussions préparées, les rituels et les choses à faire ensemble ne sont
 jamais partagés, même en mode duo. Sa clé est protégée par le magasin de clés d'Android et n'est ni
 sauvegardée ni transférée : `allowBackup` est désactivé, rien ne part dans Google Drive ni vers un autre téléphone.
 Les rappels de dates sont des notifications locales ; leur texte est neutre et ne contient aucune information intime.
@@ -38,7 +38,7 @@ peut ouvrir l'application.
 
 ## Effacer vos données
 
-Mes données › « Supprimer toutes mes données » efface la fiche, les dates, les idées, les tâches, les rituels, les discussions
+Mes données › « Supprimer toutes mes données » efface la fiche, les dates, les idées, les tâches, les rituels, les choses à faire ensemble, les discussions
 préparées, l'historique et les rappels, puis ramène l'application à son premier lancement. Désinstaller l'application a le même effet. Les fichiers
 que vous avez exportés restent où vous les avez enregistrés : c'est à vous de les supprimer.
 
