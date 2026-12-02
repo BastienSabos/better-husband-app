@@ -3,6 +3,7 @@ package com.bastiensabos.betterhusband.feature.ideas
 import com.bastiensabos.betterhusband.data.repository.DuoSession
 import com.bastiensabos.betterhusband.data.repository.FakeDuoRepository
 import com.bastiensabos.betterhusband.data.repository.FakeIdeaRepository
+import com.bastiensabos.betterhusband.domain.model.GiftStage
 import com.bastiensabos.betterhusband.domain.model.IdeaCategory
 import com.bastiensabos.betterhusband.testutil.MainDispatcherRule
 import com.google.common.truth.Truth.assertThat
@@ -199,5 +200,61 @@ class IdeasViewModelTest {
 
             assertThat(repository.state.value).isEmpty()
             assertThat(viewModel.uiState.value.undo).isNull()
+        }
+
+    @Test
+    fun `marking a gift bought from the list keeps its hiding place`() =
+        runTest {
+            val id = repository.add("Montre", IdeaCategory.GIFT)
+            collectState()
+
+            viewModel.onMarkBought(repository.state.value.single { it.id == id })
+            advanceUntilIdle()
+
+            assertThat(
+                repository.state.value
+                    .single()
+                    .giftStage,
+            ).isEqualTo(GiftStage.BOUGHT)
+        }
+
+    @Test
+    fun `the editor saves where a bought gift is hidden`() =
+        runTest {
+            repository.add("Montre", IdeaCategory.GIFT)
+            collectState()
+
+            viewModel.onEdit(repository.state.value.single())
+            viewModel.onEditorBoughtChange(true)
+            viewModel.onEditorHidingPlaceChange("Armoire du haut")
+            viewModel.onSaveEditor()
+            advanceUntilIdle()
+
+            val idea = repository.state.value.single()
+            assertThat(idea.giftStage).isEqualTo(GiftStage.BOUGHT)
+            assertThat(idea.hidingPlace).isEqualTo("Armoire du haut")
+            assertThat(viewModel.uiState.value.editor).isNull()
+        }
+
+    @Test
+    fun `an idea that is no longer a gift drops its tracking`() =
+        runTest {
+            val id = repository.add("Montre", IdeaCategory.GIFT)
+            repository.setGift(id, bought = true, hidingPlace = "Garage")
+            collectState()
+
+            viewModel.onEdit(repository.state.value.single())
+            advanceUntilIdle()
+            assertThat(
+                viewModel.uiState.value.editor
+                    ?.hidingPlace,
+            ).isEqualTo("Garage")
+            viewModel.onEditorCategoryChange(IdeaCategory.OUTING)
+            viewModel.onSaveEditor()
+            advanceUntilIdle()
+
+            val idea = repository.state.value.single()
+            assertThat(idea.boughtAt).isNull()
+            assertThat(idea.hidingPlace).isNull()
         }
 }

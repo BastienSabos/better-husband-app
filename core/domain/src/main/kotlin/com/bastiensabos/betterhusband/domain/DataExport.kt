@@ -58,6 +58,8 @@ object DataExport {
                         "category" to it.category.name,
                         "createdAt" to it.createdAt.toString(),
                         "done" to it.done,
+                        "boughtAt" to it.boughtAt?.toString(),
+                        "hidingPlace" to it.hidingPlace,
                     )
                 },
             "householdTasks" to

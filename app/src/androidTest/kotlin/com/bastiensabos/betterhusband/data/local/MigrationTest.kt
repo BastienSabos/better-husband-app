@@ -189,6 +189,22 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate11To12AddsGiftTracking() {
+        helper.createDatabase(DB_NAME, 11).use {
+            it.execSQL("INSERT INTO idea (text, category, created_at, done) VALUES ('Pivoines', 'GIFT', 0, 0)")
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 12, true, MIGRATION_11_12)
+
+        db.query("SELECT text, bought_at, hiding_place FROM idea").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("Pivoines")
+            assertThat(it.isNull(1)).isTrue()
+            assertThat(it.isNull(2)).isTrue()
+        }
+    }
+
     private companion object {
         val UUID_V4 = Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
         const val DB_NAME = "migration-test"

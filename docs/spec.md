@@ -133,6 +133,14 @@ Le mode duo reste une invitation optionnelle : l'app est complète en solo et ri
 - **Calendrier de garde alternée**, dans la suite des familles recomposées.
 - **Rappel d'une idée notée** avant la date qui lui correspond.
 
+### v1.x : douze fonctionnalités locales (validées le 2026-12-02)
+
+Choisies dans le [catalogue de fonctionnalités](https://claude.ai/artifact/33UWxX6v7kK9msDHRLZNt1), toutes sans serveur ni IA, une PR chacune :
+trouver de l'aide (lignes d'écoute et d'urgence), suivi des cadeaux (à acheter, acheté et caché, offert ; la cachette
+n'apparaît que dans l'éditeur et s'efface une fois le cadeau offert), questions pour se découvrir, préparer une
+discussion difficile, réparer après une dispute, « ça l'a touché(e) ? » après une attention, rituels du quotidien,
+choses à faire ensemble, papiers et échéances, quand l'autre est malade, lettre pour plus tard, mode pause.
+
 Repoussés à une v2.x : module enfants, planificateur de soirées, mode charge mentale complet.
 
 ## Questions ouvertes
