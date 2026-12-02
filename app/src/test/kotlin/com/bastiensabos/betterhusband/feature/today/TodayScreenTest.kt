@@ -36,4 +36,21 @@ class TodayScreenTest {
 
         assertThat(opened).isTrue()
     }
+
+    @Test
+    fun `the talk card opens the talk preparation`() {
+        var opened = false
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                TodayScreen(
+                    uiState = previewReady,
+                    actions = TodayActions({}, {}, {}, {}, {}, {}, {}, {}, onOpenTalks = { opened = true }),
+                )
+            }
+        }
+
+        compose.onNodeWithText("Préparer une discussion").performScrollTo().performClick()
+
+        assertThat(opened).isTrue()
+    }
 }

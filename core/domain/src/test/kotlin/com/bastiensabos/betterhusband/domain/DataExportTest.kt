@@ -13,6 +13,7 @@ import com.bastiensabos.betterhusband.domain.model.KidsAtHome
 import com.bastiensabos.betterhusband.domain.model.Partner
 import com.bastiensabos.betterhusband.domain.model.Relative
 import com.bastiensabos.betterhusband.domain.model.SizeKind
+import com.bastiensabos.betterhusband.domain.model.TalkPrep
 import com.bastiensabos.betterhusband.domain.model.TaskRepeat
 import com.bastiensabos.betterhusband.domain.model.Taste
 import com.bastiensabos.betterhusband.domain.model.TasteCategory
@@ -104,6 +105,25 @@ class DataExportTest {
 
         assertThat(json).contains("\"boughtAt\": \"$exportedAt\"")
         assertThat(json).contains("\"hidingPlace\": \"Armoire du haut\"")
+    }
+
+    @Test
+    fun `talk preparations are exported with every answer`() {
+        val talk =
+            TalkPrep(
+                topic = "Les vacances",
+                feeling = "De la fatigue",
+                need = "Du repos",
+                request = "Une semaine sans visite",
+                moment = "Dimanche matin",
+                createdAt = exportedAt,
+            )
+
+        val json = DataExport.toJson(snapshot().copy(talks = listOf(talk)))
+
+        assertThat(json).contains("\"talkPreparations\": [")
+        assertThat(json).contains("\"request\": \"Une semaine sans visite\"")
+        assertThat(json).contains("\"moment\": \"Dimanche matin\"")
     }
 
     @Test

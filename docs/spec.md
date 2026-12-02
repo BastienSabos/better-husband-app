@@ -138,7 +138,8 @@ Le mode duo reste une invitation optionnelle : l'app est complète en solo et ri
 Choisies dans le [catalogue de fonctionnalités](https://claude.ai/artifact/33UWxX6v7kK9msDHRLZNt1), toutes sans serveur ni IA, une PR chacune :
 trouver de l'aide (lignes d'écoute et d'urgence), suivi des cadeaux (à acheter, acheté et caché, offert ; la cachette
 n'apparaît que dans l'éditeur et s'efface une fois le cadeau offert), questions pour se découvrir, préparer une
-discussion difficile, réparer après une dispute, « ça l'a touché(e) ? » après une attention, rituels du quotidien,
+discussion difficile (fiche privée : sujet, ce que je ressens, mon besoin, une demande concrète, le bon moment ;
+jamais partagée, même en duo, et masquée dans les applis récentes), réparer après une dispute, « ça l'a touché(e) ? » après une attention, rituels du quotidien,
 choses à faire ensemble, papiers et échéances, quand l'autre est malade, lettre pour plus tard, mode pause.
 
 Repoussés à une v2.x : module enfants, planificateur de soirées, mode charge mentale complet.

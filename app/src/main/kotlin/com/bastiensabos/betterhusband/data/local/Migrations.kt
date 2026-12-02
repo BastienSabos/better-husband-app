@@ -155,6 +155,19 @@ val MIGRATION_11_12 =
         }
     }
 
+/** v13 : discussions préparées à l'avance (catalogue 2026-12-02), privées, sans synchro. */
+val MIGRATION_12_13 =
+    object : Migration(12, 13) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `talk_prep` " +
+                    "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `topic` TEXT NOT NULL, `feeling` TEXT NOT NULL, " +
+                    "`need` TEXT NOT NULL, `request` TEXT NOT NULL, `moment` TEXT NOT NULL, " +
+                    "`created_at` INTEGER NOT NULL, `done` INTEGER NOT NULL)",
+            )
+        }
+    }
+
 private const val UUID_V4_SQL =
     "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || " +
         "substr('89ab', abs(random()) % 4 + 1, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))"

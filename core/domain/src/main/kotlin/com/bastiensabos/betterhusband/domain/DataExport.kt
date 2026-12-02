@@ -6,6 +6,7 @@ import com.bastiensabos.betterhusband.domain.model.HouseholdTask
 import com.bastiensabos.betterhusband.domain.model.Idea
 import com.bastiensabos.betterhusband.domain.model.ImportantDate
 import com.bastiensabos.betterhusband.domain.model.Partner
+import com.bastiensabos.betterhusband.domain.model.TalkPrep
 import java.time.Instant
 
 /** Tout ce que l'application sait de l'utilisateur, au moment de l'export (droit d'accès et de portabilité, RGPD). */
@@ -17,6 +18,7 @@ data class UserDataSnapshot(
     val attentions: List<AttentionLogEntry>,
     val exportedAt: Instant,
     val coupleProfile: CoupleProfile = CoupleProfile(),
+    val talks: List<TalkPrep> = emptyList(),
 )
 
 /**
@@ -76,6 +78,18 @@ object DataExport {
                     linkedMapOf(
                         "date" to it.date.toString(),
                         "attentionId" to it.attentionId,
+                        "done" to it.done,
+                    )
+                },
+            "talkPreparations" to
+                talks.map {
+                    linkedMapOf(
+                        "topic" to it.topic,
+                        "feeling" to it.feeling,
+                        "need" to it.need,
+                        "request" to it.request,
+                        "moment" to it.moment,
+                        "createdAt" to it.createdAt.toString(),
                         "done" to it.done,
                     )
                 },

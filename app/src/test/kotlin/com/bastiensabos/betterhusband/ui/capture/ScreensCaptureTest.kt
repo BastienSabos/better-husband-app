@@ -41,6 +41,11 @@ import com.bastiensabos.betterhusband.feature.questions.QuestionsScreen
 import com.bastiensabos.betterhusband.feature.questions.previewQuestions
 import com.bastiensabos.betterhusband.feature.questions.previewQuestionsActions
 import com.bastiensabos.betterhusband.feature.settings.SettingsScreen
+import com.bastiensabos.betterhusband.feature.talks.TalksScreen
+import com.bastiensabos.betterhusband.feature.talks.TalksUiState
+import com.bastiensabos.betterhusband.feature.talks.previewTalkEditor
+import com.bastiensabos.betterhusband.feature.talks.previewTalks
+import com.bastiensabos.betterhusband.feature.talks.previewTalksActions
 import com.bastiensabos.betterhusband.feature.tasks.TaskItem
 import com.bastiensabos.betterhusband.feature.tasks.TasksActions
 import com.bastiensabos.betterhusband.feature.tasks.TasksListState
@@ -99,6 +104,15 @@ class ScreensCaptureTest {
 
     @Test
     fun questions() = compose.captureScreen("questions") { QuestionsScreen(previewQuestions, previewQuestionsActions) }
+
+    @Test
+    fun talks() = compose.captureScreen("discussions") { TalksScreen(TalksUiState(talks = previewTalks), previewTalksActions) }
+
+    @Test
+    fun talkEditor() =
+        compose.captureScreen("discussion_fiche") {
+            TalksScreen(TalksUiState(talks = previewTalks, editor = previewTalkEditor), previewTalksActions)
+        }
 
     @Test
     fun help() = compose.captureScreen("aide") { HelpScreen(onBack = {}, onContact = { true }) }

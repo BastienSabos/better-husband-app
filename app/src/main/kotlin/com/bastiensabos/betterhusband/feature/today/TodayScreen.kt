@@ -1,5 +1,6 @@
 package com.bastiensabos.betterhusband.feature.today
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -93,6 +94,7 @@ data class TodayActions(
     val onUndo: () -> Unit = {},
     val onUndoDismissed: () -> Unit = {},
     val onOpenQuestions: () -> Unit = {},
+    val onOpenTalks: () -> Unit = {},
 )
 
 /** Point d'entrée « stateful » : branche le ViewModel. */
@@ -104,6 +106,7 @@ fun TodayRoute(
     onOpenSettings: () -> Unit,
     onOpenCoupleProfile: () -> Unit,
     onOpenQuestions: () -> Unit,
+    onOpenTalks: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel(),
 ) {
@@ -134,6 +137,7 @@ fun TodayRoute(
                 onUndo = viewModel::onUndo,
                 onUndoDismissed = viewModel::onUndoDismissed,
                 onOpenQuestions = onOpenQuestions,
+                onOpenTalks = onOpenTalks,
             ),
         modifier = modifier,
     )
@@ -178,10 +182,24 @@ fun TodayScreen(
                         AttentionCardView(uiState.attention, actions)
                     }
                     StreakCard(uiState.streak, uiState.week, uiState.date)
-                    if (uiState.suggestCoupleProfile) CoupleProfilePrompt(actions.onOpenCoupleProfile)
+                    if (uiState.suggestCoupleProfile) {
+                        PromptCard(
+                            R.string.today_couple_prompt_title,
+                            R.string.today_couple_prompt_body,
+                            R.string.today_couple_prompt_action,
+                            actions.onOpenCoupleProfile,
+                        )
+                    }
                     uiState.nextDate?.let { PrepareCard(it, uiState.nextDateIdeas, actions.onOpenIdeas) }
                     TasksSection(uiState, actions)
-                    QuestionPrompt(actions.onOpenQuestions)
+                    // Deux portes vers « parler à deux » : une question pour se découvrir, une discussion à préparer.
+                    PromptCard(
+                        R.string.today_questions_title,
+                        R.string.today_questions_body,
+                        R.string.today_questions_action,
+                        actions.onOpenQuestions,
+                    )
+                    PromptCard(R.string.today_talks_title, R.string.today_talks_body, R.string.today_talks_action, actions.onOpenTalks)
                 }
             }
         }
@@ -389,30 +407,21 @@ private fun WeekDots(
     }
 }
 
+/** Une porte vers un autre écran, en carte discrète : un titre, une phrase, une action. */
 @Composable
-private fun CoupleProfilePrompt(onOpen: () -> Unit) {
+private fun PromptCard(
+    @StringRes title: Int,
+    @StringRes body: Int,
+    @StringRes action: Int,
+    onOpen: () -> Unit,
+) {
     val spacing = AppTheme.spacing
     OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
         Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-            Heading(text = stringResource(R.string.today_couple_prompt_title), style = MaterialTheme.typography.titleMedium)
-            Text(text = stringResource(R.string.today_couple_prompt_body), style = MaterialTheme.typography.bodyMedium)
+            Heading(text = stringResource(title), style = MaterialTheme.typography.titleMedium)
+            Text(text = stringResource(body), style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
-                Text(stringResource(R.string.today_couple_prompt_action))
-            }
-        }
-    }
-}
-
-/** Une porte vers les questions pour se découvrir : un geste de plus à faire ce soir, à deux. */
-@Composable
-private fun QuestionPrompt(onOpen: () -> Unit) {
-    val spacing = AppTheme.spacing
-    OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
-        Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-            Heading(text = stringResource(R.string.today_questions_title), style = MaterialTheme.typography.titleMedium)
-            Text(text = stringResource(R.string.today_questions_body), style = MaterialTheme.typography.bodyMedium)
-            TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
-                Text(stringResource(R.string.today_questions_action))
+                Text(stringResource(action))
             }
         }
     }

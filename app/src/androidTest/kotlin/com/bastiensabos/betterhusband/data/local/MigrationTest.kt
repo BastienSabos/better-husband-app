@@ -205,6 +205,29 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate12To13AddsTalkPreparations() {
+        helper.createDatabase(DB_NAME, 12).use {
+            it.execSQL("INSERT INTO idea (text, category, created_at, done) VALUES ('Pivoines', 'GIFT', 0, 0)")
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 13, true, MIGRATION_12_13)
+
+        db.execSQL(
+            "INSERT INTO talk_prep (topic, feeling, need, request, moment, created_at, done) " +
+                "VALUES ('Les vacances', '', '', '', '', 0, 0)",
+        )
+        db.query("SELECT topic, done FROM talk_prep").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("Les vacances")
+            assertThat(it.getInt(1)).isEqualTo(0)
+        }
+        db.query("SELECT text FROM idea").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("Pivoines")
+        }
+    }
+
     private companion object {
         val UUID_V4 = Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
         const val DB_NAME = "migration-test"

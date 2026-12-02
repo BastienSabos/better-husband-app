@@ -7,6 +7,7 @@ import com.bastiensabos.betterhusband.data.local.DatabaseKeyProvider
 import com.bastiensabos.betterhusband.data.local.KeystoreDatabaseKeyProvider
 import com.bastiensabos.betterhusband.data.local.MIGRATION_10_11
 import com.bastiensabos.betterhusband.data.local.MIGRATION_11_12
+import com.bastiensabos.betterhusband.data.local.MIGRATION_12_13
 import com.bastiensabos.betterhusband.data.local.MIGRATION_1_2
 import com.bastiensabos.betterhusband.data.local.MIGRATION_2_3
 import com.bastiensabos.betterhusband.data.local.MIGRATION_3_4
@@ -23,6 +24,7 @@ import com.bastiensabos.betterhusband.data.local.dao.HouseholdTaskDao
 import com.bastiensabos.betterhusband.data.local.dao.IdeaDao
 import com.bastiensabos.betterhusband.data.local.dao.ImportantDateDao
 import com.bastiensabos.betterhusband.data.local.dao.PartnerDao
+import com.bastiensabos.betterhusband.data.local.dao.TalkPrepDao
 import com.bastiensabos.betterhusband.data.local.dao.WishDao
 import dagger.Binds
 import dagger.Module
@@ -66,6 +68,7 @@ object DatabaseModule {
                 MIGRATION_9_10,
                 MIGRATION_10_11,
                 MIGRATION_11_12,
+                MIGRATION_12_13,
             ).build()
     }
 
@@ -92,4 +95,7 @@ object DatabaseModule {
 
     @Provides
     fun provideCoupleProfileDao(database: AppDatabase): CoupleProfileDao = database.coupleProfileDao()
+
+    @Provides
+    fun provideTalkPrepDao(database: AppDatabase): TalkPrepDao = database.talkPrepDao()
 }
