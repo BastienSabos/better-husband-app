@@ -8,6 +8,7 @@ import com.bastiensabos.betterhusband.data.repository.FakeDuoRepository
 import com.bastiensabos.betterhusband.data.repository.FakeHouseholdTaskRepository
 import com.bastiensabos.betterhusband.data.repository.FakeIdeaRepository
 import com.bastiensabos.betterhusband.data.repository.FakeImportantDateRepository
+import com.bastiensabos.betterhusband.data.repository.FakeLetterRepository
 import com.bastiensabos.betterhusband.data.repository.FakePaperRepository
 import com.bastiensabos.betterhusband.data.repository.FakePartnerRepository
 import com.bastiensabos.betterhusband.data.repository.FakeRitualRepository
@@ -23,6 +24,7 @@ import com.bastiensabos.betterhusband.domain.model.Idea
 import com.bastiensabos.betterhusband.domain.model.IdeaCategory
 import com.bastiensabos.betterhusband.domain.model.ImportantDate
 import com.bastiensabos.betterhusband.domain.model.KidsAtHome
+import com.bastiensabos.betterhusband.domain.model.Letter
 import com.bastiensabos.betterhusband.domain.model.Paper
 import com.bastiensabos.betterhusband.domain.model.Partner
 import com.bastiensabos.betterhusband.domain.model.Ritual
@@ -53,6 +55,7 @@ class UserDataUseCasesTest {
     private val papers = FakePaperRepository(listOf(Paper(1, "Contrôle technique", LocalDate.of(2027, 3, 1))))
     private val together = FakeTogetherRepository(listOf(TogetherItem(1, "Voir la mer en hiver", LocalDate.of(2027, 1, 4))))
     private val care = FakeCareRepository(LocalDate.of(2027, 1, 18))
+    private val letters = FakeLetterRepository(listOf(Letter(1, "Pour nos dix ans", today, LocalDate.of(2028, 1, 20))))
     private val scheduler = FakeReminderScheduler()
     private val duo = FakeDuoRepository(DuoSession("duo-1", "me", ended = false))
 
@@ -72,6 +75,7 @@ class UserDataUseCasesTest {
                     together,
                     papers,
                     care,
+                    letters,
                     clock,
                 )()
 
@@ -87,6 +91,7 @@ class UserDataUseCasesTest {
             assertThat(json).contains("\"text\": \"Voir la mer en hiver\"")
             assertThat(json).contains("\"dueOn\": \"2027-03-01\"")
             assertThat(json).contains("\"careModeSince\": \"2027-01-18\"")
+            assertThat(json).contains("\"body\": \"Pour nos dix ans\"")
         }
 
     @Test
@@ -107,6 +112,7 @@ class UserDataUseCasesTest {
                     together,
                     papers,
                     care,
+                    letters,
                     clock,
                 )()
 
@@ -130,6 +136,7 @@ class UserDataUseCasesTest {
                 together,
                 papers,
                 care,
+                letters,
             )()
 
             assertThat(partners.state.value).isNull()
@@ -144,6 +151,7 @@ class UserDataUseCasesTest {
             assertThat(together.state.value).isEmpty()
             assertThat(papers.state.value).isEmpty()
             assertThat(care.state.value).isNull()
+            assertThat(letters.state.value).isEmpty()
             assertThat(scheduler.calls).containsExactly(emptyList<PlannedReminder>())
             assertThat(scheduler.cleared).isTrue()
         }

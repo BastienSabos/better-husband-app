@@ -7,6 +7,7 @@ import com.bastiensabos.betterhusband.data.repository.DuoRepository
 import com.bastiensabos.betterhusband.data.repository.HouseholdTaskRepository
 import com.bastiensabos.betterhusband.data.repository.IdeaRepository
 import com.bastiensabos.betterhusband.data.repository.ImportantDateRepository
+import com.bastiensabos.betterhusband.data.repository.LetterRepository
 import com.bastiensabos.betterhusband.data.repository.PaperRepository
 import com.bastiensabos.betterhusband.data.repository.PartnerRepository
 import com.bastiensabos.betterhusband.data.repository.RitualRepository
@@ -34,6 +35,7 @@ class ExportUserDataUseCase
         private val together: TogetherRepository,
         private val papers: PaperRepository,
         private val care: CareRepository,
+        private val letters: LetterRepository,
         private val clock: Clock,
     ) {
         suspend operator fun invoke(): String =
@@ -52,6 +54,7 @@ class ExportUserDataUseCase
                     papers = papers.observeAll().first(),
                     // Un mode terminé de lui-même ne sort pas : sa date ne sert plus à rien.
                     careModeSince = care.observeSince().first()?.takeIf { CareMath.isActive(it, LocalDate.now(clock)) },
+                    letters = letters.observeAll().first(),
                 ),
             )
     }
@@ -76,6 +79,7 @@ class DeleteAllUserDataUseCase
         private val together: TogetherRepository,
         private val papers: PaperRepository,
         private val care: CareRepository,
+        private val letters: LetterRepository,
     ) {
         suspend operator fun invoke() {
             dates.deleteAll()
@@ -88,6 +92,7 @@ class DeleteAllUserDataUseCase
             together.deleteAll()
             papers.deleteAll()
             care.stop()
+            letters.deleteAll()
             duo.deleteAll()
             reminders.reschedule(emptyList())
             reminders.clearShown()

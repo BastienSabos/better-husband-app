@@ -47,6 +47,7 @@ import com.bastiensabos.betterhusband.feature.dates.DatesRoute
 import com.bastiensabos.betterhusband.feature.duo.DuoInviteRoute
 import com.bastiensabos.betterhusband.feature.help.HelpRoute
 import com.bastiensabos.betterhusband.feature.ideas.IdeasRoute
+import com.bastiensabos.betterhusband.feature.letters.LettersRoute
 import com.bastiensabos.betterhusband.feature.mydata.MyDataRoute
 import com.bastiensabos.betterhusband.feature.mydata.PrivacyPolicyScreen
 import com.bastiensabos.betterhusband.feature.papers.PapersRoute
@@ -82,6 +83,7 @@ object Routes {
     const val TOGETHER = "together"
     const val PAPERS = "papers"
     const val CARE = "care"
+    const val LETTERS = "letters"
 }
 
 /** Un onglet de premier niveau : icône pleine quand il est sélectionné, en contour sinon (Material 3). */
@@ -221,7 +223,11 @@ private fun AppNavHost(nav: NavHostController) {
         }
         composable(Routes.DATES) { DatesRoute(onOpenIdeas = { nav.openTopLevel(Routes.IDEAS) }) }
         composable(Routes.IDEAS) {
-            IdeasRoute(onOpenWishes = { nav.navigate(Routes.WISHES) }, onOpenTogether = { nav.navigate(Routes.TOGETHER) })
+            IdeasRoute(
+                onOpenWishes = { nav.navigate(Routes.WISHES) },
+                onOpenTogether = { nav.navigate(Routes.TOGETHER) },
+                onOpenLetters = { nav.navigate(Routes.LETTERS) },
+            )
         }
         composable(Routes.TASKS) { TasksRoute(onOpenPapers = { nav.navigate(Routes.PAPERS) }) }
         composable(Routes.PARTNER) { PartnerProfileRoute(onFinish = back) }
@@ -246,6 +252,7 @@ private fun AppNavHost(nav: NavHostController) {
         composable(Routes.RITUALS) { RitualsRoute(onBack = back) }
         composable(Routes.TOGETHER) { TogetherRoute(onBack = back) }
         composable(Routes.PAPERS) { PapersRoute(onBack = back) }
+        composable(Routes.LETTERS) { LettersRoute(onBack = back) }
         composable(Routes.CARE) { CareRoute(onBack = back, onOpenTasks = { nav.openTopLevel(Routes.TASKS) }) }
         composable(Routes.REPAIR) { RepairRoute(onBack = back, onOpenHelp = { nav.navigate(Routes.HELP) }) }
     }

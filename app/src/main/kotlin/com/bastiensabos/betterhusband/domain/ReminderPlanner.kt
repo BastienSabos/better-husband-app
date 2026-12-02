@@ -1,5 +1,6 @@
 package com.bastiensabos.betterhusband.domain
 
+import com.bastiensabos.betterhusband.domain.model.Letter
 import com.bastiensabos.betterhusband.domain.model.Paper
 import com.bastiensabos.betterhusband.domain.model.UpcomingDate
 import java.time.Clock
@@ -66,6 +67,17 @@ class ReminderPlanner
                 .sortedBy { it.triggerAt }
         }
 
+        /** Une lettre pour plus tard : un seul rappel, le jour où elle peut s'ouvrir, à la même heure. */
+        fun planLetters(letters: List<Letter>): List<PlannedReminder> {
+            val now = ZonedDateTime.now(clock)
+            val horizon = now.plusDays(HORIZON_DAYS)
+            return letters
+                .filter { it.openedOn == null }
+                .map { PlannedReminder(letterKey(it), 0, it.openOn.atTime(REMINDER_HOUR, 0).atZone(clock.zone)) }
+                .filter { it.triggerAt.isAfter(now) && it.triggerAt.isBefore(horizon) }
+                .sortedBy { it.triggerAt }
+        }
+
         companion object {
             val REMINDER_OFFSETS_DAYS = listOf(14, 3, 0)
             const val REMINDER_HOUR = 9
@@ -75,6 +87,18 @@ class ReminderPlanner
             const val PAPER_KEY_PREFIX = "paper-"
 
             fun paperKey(paper: Paper): String = "$PAPER_KEY_PREFIX${paper.id}"
+
+            /** Préfixe des rappels de lettres pour plus tard. */
+            const val LETTER_KEY_PREFIX = "letter-"
+
+            fun letterKey(letter: Letter): String = "$LETTER_KEY_PREFIX${letter.id}"
+
+            /** Au déclenchement, la lettre visée si elle est toujours fermée et à sa date ; `null` sinon. */
+            fun selectDueLetter(
+                letters: List<Letter>,
+                key: String,
+                today: LocalDate,
+            ): Letter? = letters.firstOrNull { letterKey(it) == key && it.openedOn == null && it.openOn == today }
 
             /** Au déclenchement, retrouve le papier visé ; `null` s'il a changé ou disparu depuis. */
             fun selectDuePaper(

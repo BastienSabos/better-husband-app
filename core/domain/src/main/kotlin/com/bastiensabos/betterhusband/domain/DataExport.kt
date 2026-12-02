@@ -5,6 +5,7 @@ import com.bastiensabos.betterhusband.domain.model.CoupleProfile
 import com.bastiensabos.betterhusband.domain.model.HouseholdTask
 import com.bastiensabos.betterhusband.domain.model.Idea
 import com.bastiensabos.betterhusband.domain.model.ImportantDate
+import com.bastiensabos.betterhusband.domain.model.Letter
 import com.bastiensabos.betterhusband.domain.model.Paper
 import com.bastiensabos.betterhusband.domain.model.Partner
 import com.bastiensabos.betterhusband.domain.model.Ritual
@@ -27,6 +28,7 @@ data class UserDataSnapshot(
     val together: List<TogetherItem> = emptyList(),
     val papers: List<Paper> = emptyList(),
     val careModeSince: LocalDate? = null,
+    val letters: List<Letter> = emptyList(),
 )
 
 /**
@@ -87,6 +89,7 @@ object DataExport {
             "together" to together.map { it.toTree() },
             "papers" to papers.map { it.toTree() },
             "careModeSince" to careModeSince?.toString(),
+            "letters" to letters.map { it.toTree() },
         )
 
     private fun CoupleProfile.toTree(): Map<String, Any?> =
@@ -209,6 +212,14 @@ private fun Paper.toTree(): Map<String, Any?> =
         "dueOn" to dueOn.toString(),
         "yearly" to yearly,
         "note" to note,
+    )
+
+private fun Letter.toTree(): Map<String, Any?> =
+    linkedMapOf(
+        "body" to body,
+        "writtenOn" to writtenOn.toString(),
+        "openOn" to openOn.toString(),
+        "openedOn" to openedOn?.toString(),
     )
 
 private fun TogetherItem.toTree(): Map<String, Any?> =

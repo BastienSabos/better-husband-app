@@ -302,6 +302,20 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate18To19AddsLetters() {
+        helper.createDatabase(DB_NAME, 18).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 19, true, MIGRATION_18_19)
+
+        db.execSQL("INSERT INTO letter (body, written_on, open_on, opened_on) VALUES ('Pour plus tard', '2027-01-20', '2028-01-20', NULL)")
+        db.query("SELECT open_on, opened_on FROM letter").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("2028-01-20")
+            assertThat(it.isNull(1)).isTrue()
+        }
+    }
+
     private companion object {
         val UUID_V4 = Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
         const val DB_NAME = "migration-test"

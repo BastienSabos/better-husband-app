@@ -209,7 +209,13 @@ class ConventionsTest {
     @Test
     fun `les gestes apres une dispute, les rituels et les choses a faire ensemble sont neutres et sans doublon`() {
         val resource =
-            listOf("repair", "rituals", "together", "care").joinToString("") { File(root, "app/src/main/res/values/$it.xml").readText() }
+            listOf(
+                "repair",
+                "rituals",
+                "together",
+                "care",
+                "letters",
+            ).joinToString("") { File(root, "app/src/main/res/values/$it.xml").readText() }
         val items = Regex("""<item>(.*?)</item>""").findAll(resource).map { it.groupValues[1] }.toList()
         // « désolé », « fâché », « vexé »… s'accorderaient au genre de qui parle ou de l'autre.
         val gendered =

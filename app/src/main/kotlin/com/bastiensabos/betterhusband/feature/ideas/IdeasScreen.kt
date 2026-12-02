@@ -80,12 +80,14 @@ data class IdeasActions(
     val onEditorBoughtChange: (Boolean) -> Unit = {},
     val onEditorHidingPlaceChange: (String) -> Unit = {},
     val onOpenTogether: () -> Unit = {},
+    val onOpenLetters: () -> Unit = {},
 )
 
 @Composable
 fun IdeasRoute(
     onOpenWishes: () -> Unit,
     onOpenTogether: () -> Unit,
+    onOpenLetters: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: IdeasViewModel = hiltViewModel(),
 ) {
@@ -112,6 +114,7 @@ fun IdeasRoute(
                 onEditorBoughtChange = viewModel::onEditorBoughtChange,
                 onEditorHidingPlaceChange = viewModel::onEditorHidingPlaceChange,
                 onOpenTogether = onOpenTogether,
+                onOpenLetters = onOpenLetters,
             ),
         modifier = modifier,
     )
@@ -137,6 +140,11 @@ fun IdeasScreen(
             item {
                 OutlinedButton(onClick = actions.onOpenTogether, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {
                     Text(stringResource(R.string.together_open))
+                }
+            }
+            item {
+                OutlinedButton(onClick = actions.onOpenLetters, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {
+                    Text(stringResource(R.string.letters_open_screen))
                 }
             }
             if (uiState.wishesAvailable) {

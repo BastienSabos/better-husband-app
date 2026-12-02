@@ -222,6 +222,18 @@ val MIGRATION_17_18 =
         }
     }
 
+/** v19 : les lettres pour plus tard, locales, jamais synchronisées. */
+val MIGRATION_18_19 =
+    object : Migration(18, 19) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `letter` " +
+                    "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `body` TEXT NOT NULL, `written_on` TEXT NOT NULL, " +
+                    "`open_on` TEXT NOT NULL, `opened_on` TEXT)",
+            )
+        }
+    }
+
 private const val UUID_V4_SQL =
     "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || " +
         "substr('89ab', abs(random()) % 4 + 1, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))"

@@ -11,6 +11,7 @@ import com.bastiensabos.betterhusband.domain.model.IdeaCategory
 import com.bastiensabos.betterhusband.domain.model.ImportantDate
 import com.bastiensabos.betterhusband.domain.model.Interest
 import com.bastiensabos.betterhusband.domain.model.KidsAtHome
+import com.bastiensabos.betterhusband.domain.model.Letter
 import com.bastiensabos.betterhusband.domain.model.Paper
 import com.bastiensabos.betterhusband.domain.model.Partner
 import com.bastiensabos.betterhusband.domain.model.Relative
@@ -55,6 +56,7 @@ class DataExportTest {
         assertThat(json).contains("\"together\": []")
         assertThat(json).contains("\"papers\": []")
         assertThat(json).contains("\"careModeSince\": null")
+        assertThat(json).contains("\"letters\": []")
     }
 
     @Test
@@ -180,6 +182,17 @@ class DataExportTest {
         assertThat(json).contains("\"dueOn\": \"2027-02-28\"")
         assertThat(json).contains("\"yearly\": true")
         assertThat(json).contains("\"note\": \"Comparer avant\"")
+    }
+
+    @Test
+    fun `a letter keeps its text, even while sealed, and its dates`() {
+        val letter = Letter(body = "Pour nos dix ans", writtenOn = LocalDate.of(2027, 1, 20), openOn = LocalDate.of(2028, 1, 20))
+
+        val json = DataExport.toJson(snapshot().copy(letters = listOf(letter)))
+
+        assertThat(json).contains("\"body\": \"Pour nos dix ans\"")
+        assertThat(json).contains("\"openOn\": \"2028-01-20\"")
+        assertThat(json).contains("\"openedOn\": null")
     }
 
     @Test

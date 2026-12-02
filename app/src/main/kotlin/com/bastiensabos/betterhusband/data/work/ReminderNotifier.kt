@@ -16,6 +16,7 @@ import com.bastiensabos.betterhusband.MainActivity
 import com.bastiensabos.betterhusband.R
 import com.bastiensabos.betterhusband.domain.ReminderPlanner
 import com.bastiensabos.betterhusband.domain.model.DateLabel
+import com.bastiensabos.betterhusband.domain.model.Letter
 import com.bastiensabos.betterhusband.domain.model.Paper
 import com.bastiensabos.betterhusband.domain.model.UpcomingDate
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -42,6 +43,14 @@ class ReminderNotifier
             paper: Paper,
             offsetDays: Int,
         ) = post("${ReminderPlanner.paperKey(paper)}-j$offsetDays", paper.title, paperWhenText(offsetDays))
+
+        /** Rien de la lettre n'apparaît, même déverrouillé : seulement qu'elle peut s'ouvrir. */
+        fun notifyLetter(letter: Letter) =
+            post(
+                ReminderPlanner.letterKey(letter),
+                context.getString(R.string.letters_notif_title),
+                context.getString(R.string.letters_notif_text),
+            )
 
         // La permission est vérifiée par canPostNotifications() avant l'envoi.
         @SuppressLint("MissingPermission")

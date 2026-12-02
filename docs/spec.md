@@ -147,7 +147,8 @@ choses à faire ensemble (une liste depuis le carnet d'idées, cochée avec la d
 papiers et échéances (depuis les tâches du foyer : date limite, rappel un mois, une semaine et le jour même, annuel ou
 ponctuel, notification neutre sur l'écran verrouillé), quand l'autre est malade (trois gestes simples par jour sur
 un écran dédié et un geste sur l'accueil, pendant 14 jours au plus ; seul le jour de début est noté, sans détail sur la maladie, et effacé à l'arrêt ou après 14 jours ;
-renvoi vers le médecin, le 15 ou le 112), lettre pour plus tard, mode pause.
+renvoi vers le médecin, le 15 ou le 112), lettre pour plus tard (écrite aujourd'hui, scellée jusqu'à une date
+choisie, un rappel neutre le jour venu qui ne dit rien du contenu, jamais envoyée par l'appli ; depuis le carnet d'idées), mode pause.
 
 Repoussés à une v2.x : module enfants, planificateur de soirées, mode charge mentale complet.
 

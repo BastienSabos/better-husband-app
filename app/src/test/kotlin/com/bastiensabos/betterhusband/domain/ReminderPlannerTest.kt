@@ -2,6 +2,7 @@ package com.bastiensabos.betterhusband.domain
 
 import com.bastiensabos.betterhusband.domain.model.DateKind
 import com.bastiensabos.betterhusband.domain.model.DateLabel
+import com.bastiensabos.betterhusband.domain.model.Letter
 import com.bastiensabos.betterhusband.domain.model.Paper
 import com.bastiensabos.betterhusband.domain.model.UpcomingDate
 import com.google.common.truth.Truth.assertThat
@@ -94,6 +95,19 @@ class ReminderPlannerTest {
         assertThat(ReminderPlanner.selectDuePaper(listOf(paper), "paper-7", 7, today)).isEqualTo(paper)
         assertThat(ReminderPlanner.selectDuePaper(listOf(paper.copy(dueOn = paper.dueOn.plusYears(1))), "paper-7", 7, today)).isNull()
         assertThat(ReminderPlanner.selectDuePaper(emptyList(), "paper-7", 7, today)).isNull()
+    }
+
+    @Test
+    fun `a letter is reminded once, on its opening day, unless already opened`() {
+        val letter = Letter(4, "Pour plus tard", LocalDate.of(2027, 1, 1), openOn = LocalDate.of(2027, 3, 20))
+
+        val plan = planner.planLetters(listOf(letter, letter.copy(id = 5, openedOn = LocalDate.of(2027, 3, 1))))
+
+        assertThat(plan.map { it.workName }).containsExactly("reminder-letter-4-j0")
+        assertThat(plan.single().triggerAt.toLocalDate()).isEqualTo(LocalDate.of(2027, 3, 20))
+        assertThat(ReminderPlanner.selectDueLetter(listOf(letter), "letter-4", LocalDate.of(2027, 3, 20))).isEqualTo(letter)
+        assertThat(ReminderPlanner.selectDueLetter(listOf(letter), "letter-4", LocalDate.of(2027, 3, 21))).isNull()
+        assertThat(ReminderPlanner.selectDueLetter(emptyList(), "letter-4", LocalDate.of(2027, 3, 20))).isNull()
     }
 
     @Test

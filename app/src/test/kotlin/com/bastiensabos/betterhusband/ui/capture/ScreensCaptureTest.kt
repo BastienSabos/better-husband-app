@@ -29,6 +29,10 @@ import com.bastiensabos.betterhusband.feature.ideas.IdeasActions
 import com.bastiensabos.betterhusband.feature.ideas.IdeasListState
 import com.bastiensabos.betterhusband.feature.ideas.IdeasScreen
 import com.bastiensabos.betterhusband.feature.ideas.IdeasUiState
+import com.bastiensabos.betterhusband.feature.letters.LettersScreen
+import com.bastiensabos.betterhusband.feature.letters.previewDraftState
+import com.bastiensabos.betterhusband.feature.letters.previewLettersActions
+import com.bastiensabos.betterhusband.feature.letters.previewLettersState
 import com.bastiensabos.betterhusband.feature.lock.LockScreen
 import com.bastiensabos.betterhusband.feature.mydata.MyDataActions
 import com.bastiensabos.betterhusband.feature.mydata.MyDataScreen
@@ -153,6 +157,12 @@ class ScreensCaptureTest {
 
     @Test
     fun papers() = compose.captureScreen("papiers") { PapersScreen(previewPapersState, previewPapersActions) }
+
+    @Test
+    fun letters() = compose.captureScreen("lettres") { LettersScreen(previewLettersState, previewLettersActions) }
+
+    @Test
+    fun letterDraft() = compose.captureScreen("lettre_brouillon") { LettersScreen(previewDraftState, previewLettersActions) }
 
     @Test
     fun care() = compose.captureScreen("malade") { CareScreen(previewCareActive, previewCareActions) }
