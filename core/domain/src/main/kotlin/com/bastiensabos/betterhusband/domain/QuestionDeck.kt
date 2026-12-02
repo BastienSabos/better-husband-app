@@ -28,6 +28,6 @@ object QuestionDeck {
         position: Int,
     ): Int? {
         if (size <= 0) return null
-        return order(size, seed)[Math.floorMod(position, size)]
+        return order(size, seed)[position.mod(size)]
     }
 }

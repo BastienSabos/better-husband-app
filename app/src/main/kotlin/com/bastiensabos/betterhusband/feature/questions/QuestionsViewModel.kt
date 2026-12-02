@@ -36,28 +36,32 @@ class QuestionsViewModel
 
         private val state =
             MutableStateFlow(
-                build(
-                    theme =
-                        savedState.get<String>(KEY_THEME)?.let { name -> QuestionTheme.entries.firstOrNull { it.name == name } }
-                            ?: QuestionTheme.LIGHT,
-                    position = savedState[KEY_POSITION] ?: 0,
-                ),
+                (
+                    savedState.get<String>(KEY_THEME)?.let { name -> QuestionTheme.entries.firstOrNull { it.name == name } }
+                        ?: QuestionTheme.LIGHT
+                ).let { theme -> build(theme, positionOf(theme)) },
             )
 
         val uiState: StateFlow<QuestionsUiState> = state.asStateFlow()
 
-        fun onThemeChange(theme: QuestionTheme) = show(theme, position = 0)
+        /** Revenir à un thème reprend là où on l'avait laissé : on ne revoit pas sa première question. */
+        fun onThemeChange(theme: QuestionTheme) = show(theme, positionOf(theme))
 
         fun onNext() = show(state.value.theme, position = state.value.number)
 
-        fun onPrevious() = show(state.value.theme, position = state.value.number - 2)
+        /** Sans effet sur la première question : rien ne précède. */
+        fun onPrevious() {
+            if (state.value.number > 1) show(state.value.theme, position = state.value.number - 2)
+        }
+
+        private fun positionOf(theme: QuestionTheme): Int = savedState[KEY_POSITION + theme.name] ?: 0
 
         private fun show(
             theme: QuestionTheme,
             position: Int,
         ) {
             savedState[KEY_THEME] = theme.name
-            savedState[KEY_POSITION] = position
+            savedState[KEY_POSITION + theme.name] = position
             state.value = build(theme, position)
         }
 
@@ -67,7 +71,7 @@ class QuestionsViewModel
         ): QuestionsUiState {
             val questions = bank.questions(theme)
             if (questions.isEmpty()) return QuestionsUiState(theme = theme)
-            val wrapped = Math.floorMod(position, questions.size)
+            val wrapped = position.mod(questions.size)
             // Chaque thème a son propre mélange, dérivé du même tirage.
             val index = QuestionDeck.indexAt(questions.size, seed + theme.ordinal, wrapped) ?: 0
             return QuestionsUiState(theme = theme, question = questions[index], number = wrapped + 1, total = questions.size)
@@ -76,6 +80,6 @@ class QuestionsViewModel
         private companion object {
             const val KEY_SEED = "questions_seed"
             const val KEY_THEME = "questions_theme"
-            const val KEY_POSITION = "questions_position"
+            const val KEY_POSITION = "questions_position_"
         }
     }

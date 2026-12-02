@@ -122,7 +122,7 @@ fun QuestionsScreen(
             ) { Text(stringResource(R.string.questions_next)) }
             OutlinedButton(
                 onClick = actions.onPrevious,
-                enabled = uiState.total > 1,
+                enabled = uiState.number > 1,
                 modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget),
             ) { Text(stringResource(R.string.questions_previous)) }
             Text(stringResource(R.string.questions_tip), style = MaterialTheme.typography.bodyMedium)

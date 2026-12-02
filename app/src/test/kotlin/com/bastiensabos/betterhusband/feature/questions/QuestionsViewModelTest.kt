@@ -56,14 +56,26 @@ class QuestionsViewModelTest {
     }
 
     @Test
-    fun `changing theme starts at its first question`() {
+    fun `a new theme starts at its first question, a known one where it was left`() {
         val viewModel = QuestionsViewModel(bank, savedState)
         viewModel.onNext()
 
         viewModel.onThemeChange(QuestionTheme.US)
-
         assertThat(viewModel.uiState.value.question).startsWith("US")
         assertThat(viewModel.uiState.value.number).isEqualTo(1)
+
+        viewModel.onThemeChange(QuestionTheme.LIGHT)
+        assertThat(viewModel.uiState.value.number).isEqualTo(2)
+    }
+
+    @Test
+    fun `previous does nothing on the first question`() {
+        val viewModel = QuestionsViewModel(bank, savedState)
+        val first = viewModel.uiState.value
+
+        viewModel.onPrevious()
+
+        assertThat(viewModel.uiState.value).isEqualTo(first)
     }
 
     @Test

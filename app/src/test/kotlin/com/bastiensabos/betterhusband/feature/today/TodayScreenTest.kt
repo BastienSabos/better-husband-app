@@ -1,0 +1,39 @@
+package com.bastiensabos.betterhusband.feature.today
+
+import android.app.Application
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.bastiensabos.betterhusband.ui.theme.BetterHusbandTheme
+import com.google.common.truth.Truth.assertThat
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+@RunWith(AndroidJUnit4::class)
+// Application nue : celle de l'appli charge SQLCipher, absent de la JVM.
+@Config(application = Application::class)
+class TodayScreenTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun `the question card opens the questions`() {
+        var opened = false
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                TodayScreen(
+                    uiState = previewReady,
+                    actions = TodayActions({}, {}, {}, {}, {}, {}, {}, {}, onOpenQuestions = { opened = true }),
+                )
+            }
+        }
+
+        compose.onNodeWithText("Piocher une question").performScrollTo().performClick()
+
+        assertThat(opened).isTrue()
+    }
+}
