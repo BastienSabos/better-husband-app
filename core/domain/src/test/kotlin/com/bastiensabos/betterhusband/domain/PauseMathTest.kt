@@ -1,5 +1,6 @@
 package com.bastiensabos.betterhusband.domain
 
+import com.bastiensabos.betterhusband.domain.model.AttentionLogEntry
 import com.bastiensabos.betterhusband.domain.model.PausePeriod
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
@@ -35,13 +36,22 @@ class PauseMathTest {
     }
 
     @Test
-    fun `paused days neither count in the streak nor break it`() {
+    fun `a pause before the day the streak broke is no longer needed`() {
+        val old = PausePeriod(1, today.minusDays(20), today.minusDays(15))
+        val bridging = PausePeriod(2, today.minusDays(3), today.minusDays(2))
         val done = setOf(today.minusDays(5), today.minusDays(4), today.minusDays(1))
-        val paused = setOf(today.minusDays(3), today.minusDays(2))
 
-        assertThat(StreakMath.current(done, today)).isEqualTo(1)
-        assertThat(StreakMath.current(done, today, paused)).isEqualTo(3)
-        // En pause aujourd'hui : la série d'avant reste affichée telle quelle.
-        assertThat(StreakMath.current(done - today.minusDays(1), today, paused + today.minusDays(1) + today)).isEqualTo(2)
+        assertThat(PauseMath.obsolete(listOf(old, bridging), done, today)).containsExactly(old)
+    }
+
+    @Test
+    fun `attentions drawn but never done during a pause do not count as seen`() {
+        val pause = PausePeriod(1, today.minusDays(3), today.minusDays(1))
+        val unseen = AttentionLogEntry(today.minusDays(2), attentionId = 4)
+        val doneAnyway = AttentionLogEntry(today.minusDays(1), attentionId = 5, done = true)
+        val before = AttentionLogEntry(today.minusDays(5), attentionId = 6)
+
+        assertThat(PauseMath.withoutUnseen(listOf(before, unseen, doneAnyway), listOf(pause), today))
+            .containsExactly(before, doneAnyway)
     }
 }

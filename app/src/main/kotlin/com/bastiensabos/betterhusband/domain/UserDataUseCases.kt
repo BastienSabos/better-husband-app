@@ -40,14 +40,17 @@ class ExportUserDataUseCase
         private val pauses: PauseRepository,
         private val clock: Clock,
     ) {
-        suspend operator fun invoke(): String =
-            DataExport.toJson(
+        suspend operator fun invoke(): String {
+            val log = attentions.observeAll().first()
+            val periods = pauses.observeAll().first()
+            val today = LocalDate.now(clock)
+            return DataExport.toJson(
                 UserDataSnapshot(
                     partner = partners.observePartner().first(),
                     dates = dates.observeAll().first(),
                     ideas = ideas.observeAll().first(),
                     tasks = tasks.observeAll().first(),
-                    attentions = attentions.observeAll().first(),
+                    attentions = log,
                     exportedAt = Instant.now(clock),
                     coupleProfile = coupleProfile.observe().first(),
                     talks = talks.observeAll().first(),
@@ -57,9 +60,11 @@ class ExportUserDataUseCase
                     // Un mode terminé de lui-même ne sort pas : sa date ne sert plus à rien.
                     careModeSince = care.observeSince().first()?.takeIf { CareMath.isActive(it, LocalDate.now(clock)) },
                     letters = letters.observeAll().first(),
-                    pauses = pauses.observeAll().first(),
+                    // Seules les pauses qui servent encore à la série : les autres sont effacées au prochain jour.
+                    pauses = periods - PauseMath.obsolete(periods, log.filter { it.done }.map { it.date }.toSet(), today).toSet(),
                 ),
             )
+        }
     }
 
 /**

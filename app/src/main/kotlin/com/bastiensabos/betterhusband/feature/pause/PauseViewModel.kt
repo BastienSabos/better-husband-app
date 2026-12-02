@@ -5,9 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.bastiensabos.betterhusband.data.repository.PauseRepository
 import com.bastiensabos.betterhusband.domain.PauseMath
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
@@ -29,11 +30,19 @@ class PauseViewModel
         private val repository: PauseRepository,
         private val clock: Clock,
     ) : ViewModel() {
+        /** Le jour affiché : il change au retour au premier plan ([refreshDay]). */
+        private val day = MutableStateFlow(LocalDate.now(clock))
+
         val uiState: StateFlow<PauseUiState> =
-            repository
-                .observeAll()
-                .map { PauseUiState(loaded = true, pausedUntil = PauseMath.active(it, LocalDate.now(clock))?.until) }
+            combine(
+                repository.observeAll(),
+                day,
+            ) { periods, today -> PauseUiState(loaded = true, pausedUntil = PauseMath.active(periods, today)?.until) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PauseUiState())
+
+        fun refreshDay() {
+            day.value = LocalDate.now(clock)
+        }
 
         fun onStart(days: Long) {
             viewModelScope.launch { repository.start(LocalDate.now(clock), days) }

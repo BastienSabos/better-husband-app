@@ -171,6 +171,12 @@ class ScreensCaptureTest {
     fun pause() = compose.captureScreen("pause") { PauseScreen(PauseUiState(loaded = true), previewPauseActions) }
 
     @Test
+    fun pauseActive() =
+        compose.captureScreen("pause_active") {
+            PauseScreen(PauseUiState(loaded = true, pausedUntil = LocalDate.of(2027, 1, 26)), previewPauseActions)
+        }
+
+    @Test
     fun letters() = compose.captureScreen("lettres") { LettersScreen(previewLettersState, previewLettersActions) }
 
     @Test

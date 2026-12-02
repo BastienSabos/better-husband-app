@@ -17,9 +17,9 @@ l'application n'y ajoute rien.
 
 ## Vos données restent sur votre téléphone
 
-La fiche de votre partenaire (prénom, dates, goûts, tailles, proches), vos dates, vos idées, vos tâches, vos rituels, vos choses à faire ensemble, vos papiers et échéances, vos lettres pour plus tard, vos pauses, vos discussions
+La fiche de votre partenaire (prénom, dates, goûts, tailles, proches), vos dates, vos idées, vos tâches, vos rituels, vos choses à faire ensemble, vos papiers et échéances, vos lettres pour plus tard, les dates de vos pauses (effacées quand elles ne servent plus à votre série), vos discussions
 préparées, l'historique des attentions et, si vous activez « Quand l'autre est malade », le jour où vous l'avez fait (sans aucun détail
-sur la maladie, effacé à l'arrêt du mode ou au plus tard après 14 jours) sont rangés dans une base chiffrée. Les discussions préparées, les rituels, les choses à faire ensemble, les papiers, les lettres et ce mode ne sont
+sur la maladie, effacé à l'arrêt du mode ou au plus tard après 14 jours) sont rangés dans une base chiffrée. Les discussions préparées, les rituels, les choses à faire ensemble, les papiers, les lettres, les pauses et ce mode ne sont
 jamais partagés, même en mode duo. Sa clé est protégée par le magasin de clés d'Android et n'est ni
 sauvegardée ni transférée : `allowBackup` est désactivé, rien ne part dans Google Drive ni vers un autre téléphone.
 Les rappels (dates, papiers, lettres) sont des notifications locales ; sur l'écran verrouillé, leur texte est neutre et ne

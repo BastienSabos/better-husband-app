@@ -57,7 +57,7 @@ class UserDataUseCasesTest {
     private val papers = FakePaperRepository(listOf(Paper(1, "Contrôle technique", LocalDate.of(2027, 3, 1))))
     private val together = FakeTogetherRepository(listOf(TogetherItem(1, "Voir la mer en hiver", LocalDate.of(2027, 1, 4))))
     private val care = FakeCareRepository(LocalDate.of(2027, 1, 18))
-    private val pauses = FakePauseRepository(listOf(PausePeriod(1, LocalDate.of(2027, 1, 2), LocalDate.of(2027, 1, 8))))
+    private val pauses = FakePauseRepository(listOf(PausePeriod(1, LocalDate.of(2027, 1, 15), LocalDate.of(2027, 1, 19))))
     private val letters = FakeLetterRepository(listOf(Letter(1, "Pour nos dix ans", today, LocalDate.of(2028, 1, 20))))
     private val scheduler = FakeReminderScheduler()
     private val duo = FakeDuoRepository(DuoSession("duo-1", "me", ended = false))
@@ -96,7 +96,7 @@ class UserDataUseCasesTest {
             assertThat(json).contains("\"dueOn\": \"2027-03-01\"")
             assertThat(json).contains("\"careModeSince\": \"2027-01-18\"")
             assertThat(json).contains("\"body\": \"Pour nos dix ans\"")
-            assertThat(json).contains("\"until\": \"2027-01-08\"")
+            assertThat(json).contains("\"until\": \"2027-01-19\"")
         }
 
     @Test

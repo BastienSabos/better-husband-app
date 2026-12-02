@@ -98,6 +98,8 @@ class TodayViewModel
                 day.collectLatest { today ->
                     care.clearIfExpired(today)
                     val log = attentionLog.observeAll().first()
+                    val periods = pauses.observeAll().first()
+                    pauses.delete(PauseMath.obsolete(periods, log.filter { it.done }.map { it.date }.toSet(), today))
                     if (log.none { it.date == today }) {
                         swapped.value = emptySet()
                         attentionLog.save(AttentionLogEntry(today, pickFor(today, log, emptySet())))
@@ -240,9 +242,10 @@ class TodayViewModel
 
         private suspend fun pickFor(
             today: LocalDate,
-            log: List<AttentionLogEntry>,
+            allLog: List<AttentionLogEntry>,
             skipped: Set<Int>,
         ): Int {
+            val log = PauseMath.withoutUnseen(allLog, pauses.observeAll().first(), today)
             val recent = AttentionPicker.recentIds(log, today)
             // Celles au retour mitigé ces six derniers mois : écartées tant qu'il reste mieux.
             val lukewarm = AttentionPicker.lukewarmIds(log, today)

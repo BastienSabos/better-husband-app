@@ -57,4 +57,15 @@ class StreakMathTest {
             .containsExactly(true, false, false, false, false, false, true)
             .inOrder()
     }
+
+    @Test
+    fun `paused days are stepped over, but a streak broken before the pause stays broken`() {
+        val today = LocalDate.of(2027, 1, 20)
+        val done = setOf(today.minusDays(5), today.minusDays(4), today.minusDays(1))
+        val paused = setOf(today.minusDays(3), today.minusDays(2))
+
+        assertThat(StreakMath.current(done, today, paused)).isEqualTo(3)
+        // Un jour ni fait ni en pause avant la pause : la série d'avant ne revient pas.
+        assertThat(StreakMath.current(setOf(today.minusDays(6)), today, paused + today.minusDays(1) + today)).isEqualTo(0)
+    }
 }

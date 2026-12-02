@@ -10,8 +10,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,8 +20,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bastiensabos.betterhusband.R
 import com.bastiensabos.betterhusband.domain.PauseMath
@@ -46,6 +49,10 @@ fun PauseRoute(
     viewModel: PauseViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshDay()
+        onPauseOrDispose {}
+    }
     PauseScreen(uiState, PauseActions(onBack, viewModel::onStart, viewModel::onResume), modifier)
 }
 
@@ -70,7 +77,6 @@ fun PauseScreen(
                     .padding(spacing.screen),
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
-            Text(stringResource(R.string.pause_intro))
             val until = uiState.pausedUntil
             when {
                 !uiState.loaded -> CircularProgressIndicator()
@@ -100,10 +106,17 @@ private fun Paused(
 private fun Choices(onStart: (Long) -> Unit) {
     val spacing = AppTheme.spacing
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+        // L'explication ne sert qu'avant de choisir : en pause, l'écran va droit à la date et à la reprise.
+        Text(stringResource(R.string.pause_intro))
         Heading(text = stringResource(R.string.pause_choose), style = MaterialTheme.typography.titleLarge)
         PauseMath.PRESET_DAYS.forEach { days ->
-            OutlinedButton(onClick = { onStart(days) }, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {
-                Text(stringResource(durationLabel(days)))
+            val label = stringResource(durationLabel(days))
+            val description = stringResource(R.string.pause_start_description, label)
+            FilledTonalButton(
+                onClick = { onStart(days) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget).semantics { contentDescription = description },
+            ) {
+                Text(label)
             }
         }
     }

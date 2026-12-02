@@ -32,6 +32,19 @@ class RoomPauseRepositoryTest {
         }
 
     @Test
+    fun `a new pause cuts the one begun earlier at yesterday instead of erasing it`() =
+        runTest {
+            repository.start(today.minusDays(3), 7)
+
+            repository.start(today, 14)
+
+            val pauses = repository.observeAll().first().sortedBy { it.startedOn }
+            assertThat(pauses.map { it.startedOn to it.until })
+                .containsExactly(today.minusDays(3) to today.minusDays(1), today to today.plusDays(13))
+                .inOrder()
+        }
+
+    @Test
     fun `resuming keeps the days already paused, and everything can be erased`() =
         runTest {
             repository.start(today.minusDays(3), 7)

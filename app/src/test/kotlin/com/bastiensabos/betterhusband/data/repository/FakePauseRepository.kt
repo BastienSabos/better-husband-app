@@ -28,6 +28,11 @@ class FakePauseRepository(
         state.value = state.value.filterNot { it.id == active.id } + listOfNotNull(resumed)
     }
 
+    override suspend fun delete(periods: List<PausePeriod>) {
+        val ids = periods.map { it.id }.toSet()
+        state.value = state.value.filterNot { it.id in ids }
+    }
+
     override suspend fun deleteAll() {
         state.value = emptyList()
     }

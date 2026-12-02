@@ -30,6 +30,9 @@ interface PauseRepository {
     /** Reprend aujourd'hui : la pause en cours s'arrête hier, ou disparaît si elle commençait aujourd'hui. */
     suspend fun resume(today: LocalDate)
 
+    /** Efface des pauses qui ne servent plus (voir [PauseMath.obsolete]). */
+    suspend fun delete(periods: List<PausePeriod>)
+
     suspend fun deleteAll()
 }
 
@@ -56,6 +59,8 @@ class RoomPauseRepository
         }
 
         override suspend fun resume(today: LocalDate) = lock.withLock { endActive(today) }
+
+        override suspend fun delete(periods: List<PausePeriod>) = periods.forEach { dao.delete(it.id) }
 
         override suspend fun deleteAll() = dao.deleteAll()
 
