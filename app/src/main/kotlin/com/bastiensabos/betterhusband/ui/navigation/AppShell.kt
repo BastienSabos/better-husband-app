@@ -41,6 +41,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.bastiensabos.betterhusband.BuildConfig
 import com.bastiensabos.betterhusband.R
+import com.bastiensabos.betterhusband.feature.care.CareRoute
 import com.bastiensabos.betterhusband.feature.couple.CoupleProfileRoute
 import com.bastiensabos.betterhusband.feature.dates.DatesRoute
 import com.bastiensabos.betterhusband.feature.duo.DuoInviteRoute
@@ -80,6 +81,7 @@ object Routes {
     const val RITUALS = "rituals"
     const val TOGETHER = "together"
     const val PAPERS = "papers"
+    const val CARE = "care"
 }
 
 /** Un onglet de premier niveau : icône pleine quand il est sélectionné, en contour sinon (Material 3). */
@@ -214,6 +216,7 @@ private fun AppNavHost(nav: NavHostController) {
                 onOpenTalks = { nav.navigate(Routes.TALKS) },
                 onOpenRepair = { nav.navigate(Routes.REPAIR) },
                 onOpenRituals = { nav.navigate(Routes.RITUALS) },
+                onOpenCare = { nav.navigate(Routes.CARE) },
             )
         }
         composable(Routes.DATES) { DatesRoute(onOpenIdeas = { nav.openTopLevel(Routes.IDEAS) }) }
@@ -243,6 +246,7 @@ private fun AppNavHost(nav: NavHostController) {
         composable(Routes.RITUALS) { RitualsRoute(onBack = back) }
         composable(Routes.TOGETHER) { TogetherRoute(onBack = back) }
         composable(Routes.PAPERS) { PapersRoute(onBack = back) }
+        composable(Routes.CARE) { CareRoute(onBack = back, onOpenTasks = { nav.openTopLevel(Routes.TASKS) }) }
         composable(Routes.REPAIR) { RepairRoute(onBack = back, onOpenHelp = { nav.navigate(Routes.HELP) }) }
     }
 }

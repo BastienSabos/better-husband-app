@@ -11,6 +11,7 @@ import com.bastiensabos.betterhusband.domain.model.Ritual
 import com.bastiensabos.betterhusband.domain.model.TalkPrep
 import com.bastiensabos.betterhusband.domain.model.TogetherItem
 import java.time.Instant
+import java.time.LocalDate
 
 /** Tout ce que l'application sait de l'utilisateur, au moment de l'export (droit d'accès et de portabilité, RGPD). */
 data class UserDataSnapshot(
@@ -25,6 +26,7 @@ data class UserDataSnapshot(
     val rituals: List<Ritual> = emptyList(),
     val together: List<TogetherItem> = emptyList(),
     val papers: List<Paper> = emptyList(),
+    val careModeSince: LocalDate? = null,
 )
 
 /**
@@ -84,6 +86,7 @@ object DataExport {
             "rituals" to rituals.map { it.toTree() },
             "together" to together.map { it.toTree() },
             "papers" to papers.map { it.toTree() },
+            "careModeSince" to careModeSince?.toString(),
         )
 
     private fun CoupleProfile.toTree(): Map<String, Any?> =

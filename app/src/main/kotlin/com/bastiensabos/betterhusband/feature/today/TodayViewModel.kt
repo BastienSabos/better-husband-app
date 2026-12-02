@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.bastiensabos.betterhusband.R
 import com.bastiensabos.betterhusband.data.repository.AttentionBank
 import com.bastiensabos.betterhusband.data.repository.AttentionLogRepository
+import com.bastiensabos.betterhusband.data.repository.CareGestures
+import com.bastiensabos.betterhusband.data.repository.CareRepository
 import com.bastiensabos.betterhusband.data.repository.CoupleProfileRepository
 import com.bastiensabos.betterhusband.data.repository.HouseholdTaskRepository
 import com.bastiensabos.betterhusband.data.repository.IdeaRepository
@@ -14,6 +16,7 @@ import com.bastiensabos.betterhusband.domain.AttentionCatalog
 import com.bastiensabos.betterhusband.domain.AttentionContext
 import com.bastiensabos.betterhusband.domain.AttentionGroup
 import com.bastiensabos.betterhusband.domain.AttentionPicker
+import com.bastiensabos.betterhusband.domain.CareMath
 import com.bastiensabos.betterhusband.domain.IdeaSuggestions
 import com.bastiensabos.betterhusband.domain.MomentCalendar
 import com.bastiensabos.betterhusband.domain.ObserveUpcomingDatesUseCase
@@ -63,6 +66,8 @@ class TodayViewModel
         private val ideaRepository: IdeaRepository,
         private val coupleProfile: CoupleProfileRepository,
         private val rituals: RitualRepository,
+        private val care: CareRepository,
+        private val careGestures: CareGestures,
         private val observeUpcomingDates: ObserveUpcomingDatesUseCase,
         private val bank: AttentionBank,
         private val clock: Clock,
@@ -77,6 +82,9 @@ class TodayViewModel
         private val day = MutableStateFlow(LocalDate.now(clock))
 
         private val undo = MutableStateFlow<UndoNotice?>(null)
+
+        /** Les gestes du mode « malade », lus une fois. */
+        private val careBank by lazy { careGestures.all() }
 
         /** La tâche telle qu'elle était avant d'être cochée, tant que « Annuler » est proposé. */
         private var checkedTask: HouseholdTask? = null
@@ -105,10 +113,13 @@ class TodayViewModel
                     coupleProfile.observe(),
                     partnerRepository.observePartner(),
                     ideaRepository.observeAll(),
-                    undo,
+                    combine(undo, care.observeSince(), ::Pair),
                     rituals.observeAll(),
-                ) { profile, partner, ideas, undoNotice, ritualList -> Extras(profile, partner, ideas, undoNotice, ritualList) },
-            ) { today, log, tasks, dates, (profile, partner, ideas, undoNotice, ritualList) ->
+                ) { profile, partner, ideas, (undoNotice, careSince), ritualList ->
+                    Extras(profile, partner, ideas, undoNotice, ritualList, careSince)
+                },
+            ) { today, log, tasks, dates, extras ->
+                val (profile, partner, ideas, undoNotice, ritualList) = extras
                 val entry = log.lastOrNull { it.date == today }
                 if (entry == null) {
                     TodayUiState.Loading
@@ -131,6 +142,12 @@ class TodayViewModel
                         rituals =
                             RitualMath.sorted(ritualList).map {
                                 TodayRitual(it.id, it.title, it.rhythm == RitualRhythm.WEEKLY, RitualMath.isDoneFor(it, today))
+                            },
+                        careGesture =
+                            if (CareMath.isActive(extras.careSince, today)) {
+                                CareMath.gestures(careBank, today, page = 0, count = 1).firstOrNull()
+                            } else {
+                                null
                             },
                     )
                 }
@@ -247,6 +264,7 @@ class TodayViewModel
             val ideas: List<Idea>,
             val undo: UndoNotice?,
             val rituals: List<Ritual>,
+            val careSince: LocalDate?,
         )
 
         private companion object {

@@ -289,6 +289,19 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate17To18AddsCareMode() {
+        helper.createDatabase(DB_NAME, 17).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 18, true, MIGRATION_17_18)
+
+        db.execSQL("INSERT INTO care_mode (id, started_on) VALUES (1, '2027-01-20')")
+        db.query("SELECT started_on FROM care_mode WHERE id = 1").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("2027-01-20")
+        }
+    }
+
     private companion object {
         val UUID_V4 = Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
         const val DB_NAME = "migration-test"

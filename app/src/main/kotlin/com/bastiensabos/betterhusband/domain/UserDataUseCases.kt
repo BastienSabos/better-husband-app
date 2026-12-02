@@ -1,6 +1,7 @@
 package com.bastiensabos.betterhusband.domain
 
 import com.bastiensabos.betterhusband.data.repository.AttentionLogRepository
+import com.bastiensabos.betterhusband.data.repository.CareRepository
 import com.bastiensabos.betterhusband.data.repository.CoupleProfileRepository
 import com.bastiensabos.betterhusband.data.repository.DuoRepository
 import com.bastiensabos.betterhusband.data.repository.HouseholdTaskRepository
@@ -31,6 +32,7 @@ class ExportUserDataUseCase
         private val rituals: RitualRepository,
         private val together: TogetherRepository,
         private val papers: PaperRepository,
+        private val care: CareRepository,
         private val clock: Clock,
     ) {
         suspend operator fun invoke(): String =
@@ -47,6 +49,7 @@ class ExportUserDataUseCase
                     rituals = rituals.observeAll().first(),
                     together = together.observeAll().first(),
                     papers = papers.observeAll().first(),
+                    careModeSince = care.observeSince().first(),
                 ),
             )
     }
@@ -70,6 +73,7 @@ class DeleteAllUserDataUseCase
         private val rituals: RitualRepository,
         private val together: TogetherRepository,
         private val papers: PaperRepository,
+        private val care: CareRepository,
     ) {
         suspend operator fun invoke() {
             dates.deleteAll()
@@ -81,6 +85,7 @@ class DeleteAllUserDataUseCase
             rituals.deleteAll()
             together.deleteAll()
             papers.deleteAll()
+            care.stop()
             duo.deleteAll()
             reminders.reschedule(emptyList())
             reminders.clearShown()

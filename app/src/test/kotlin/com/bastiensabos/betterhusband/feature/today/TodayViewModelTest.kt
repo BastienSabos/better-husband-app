@@ -2,6 +2,8 @@ package com.bastiensabos.betterhusband.feature.today
 
 import com.bastiensabos.betterhusband.data.repository.FakeAttentionBank
 import com.bastiensabos.betterhusband.data.repository.FakeAttentionLogRepository
+import com.bastiensabos.betterhusband.data.repository.FakeCareGestures
+import com.bastiensabos.betterhusband.data.repository.FakeCareRepository
 import com.bastiensabos.betterhusband.data.repository.FakeCoupleProfileRepository
 import com.bastiensabos.betterhusband.data.repository.FakeHouseholdTaskRepository
 import com.bastiensabos.betterhusband.data.repository.FakeIdeaRepository
@@ -9,6 +11,7 @@ import com.bastiensabos.betterhusband.data.repository.FakeImportantDateRepositor
 import com.bastiensabos.betterhusband.data.repository.FakePartnerRepository
 import com.bastiensabos.betterhusband.data.repository.FakeRitualRepository
 import com.bastiensabos.betterhusband.domain.AttentionGroup
+import com.bastiensabos.betterhusband.domain.CareMath
 import com.bastiensabos.betterhusband.domain.ObserveUpcomingDatesUseCase
 import com.bastiensabos.betterhusband.domain.model.AddressForm
 import com.bastiensabos.betterhusband.domain.model.AttentionLogEntry
@@ -49,6 +52,7 @@ class TodayViewModelTest {
     private val coupleProfile = FakeCoupleProfileRepository()
     private val ideas = FakeIdeaRepository()
     private val rituals = FakeRitualRepository()
+    private val care = FakeCareRepository()
 
     private fun viewModel(
         bank: FakeAttentionBank = FakeAttentionBank(),
@@ -61,6 +65,8 @@ class TodayViewModelTest {
         ideaRepository = ideas,
         coupleProfile = coupleProfile,
         rituals = rituals,
+        care = care,
+        careGestures = FakeCareGestures(),
         observeUpcomingDates = ObserveUpcomingDatesUseCase(FakePartnerRepository(), dates, clock),
         bank = bank,
         clock = clock,
@@ -463,5 +469,21 @@ class TodayViewModelTest {
             ).isNull()
             assertThat(viewModel.ready().tasks.map { it.id }).containsExactly(id)
             assertThat(viewModel.ready().undo).isNull()
+        }
+
+    @Test
+    fun `care mode shows a gesture of the day, and only while it lasts`() =
+        runTest {
+            val viewModel = viewModel()
+            collectState(viewModel)
+            assertThat(viewModel.ready().careGesture).isNull()
+
+            care.start(today.minusDays(2))
+            advanceUntilIdle()
+            assertThat(viewModel.ready().careGesture).isIn(FakeCareGestures().all())
+
+            care.start(today.minusDays(CareMath.MAX_DAYS))
+            advanceUntilIdle()
+            assertThat(viewModel.ready().careGesture).isNull()
         }
 }

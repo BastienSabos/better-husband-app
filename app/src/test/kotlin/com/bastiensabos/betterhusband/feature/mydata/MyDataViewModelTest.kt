@@ -2,6 +2,7 @@ package com.bastiensabos.betterhusband.feature.mydata
 
 import com.bastiensabos.betterhusband.data.export.FakeDocumentWriter
 import com.bastiensabos.betterhusband.data.repository.FakeAttentionLogRepository
+import com.bastiensabos.betterhusband.data.repository.FakeCareRepository
 import com.bastiensabos.betterhusband.data.repository.FakeCoupleProfileRepository
 import com.bastiensabos.betterhusband.data.repository.FakeDuoRepository
 import com.bastiensabos.betterhusband.data.repository.FakeHouseholdTaskRepository
@@ -56,6 +57,7 @@ class MyDataViewModelTest {
                 FakeRitualRepository(),
                 FakeTogetherRepository(),
                 FakePaperRepository(),
+                FakeCareRepository(),
                 clock,
             ),
             DeleteAllUserDataUseCase(
@@ -71,6 +73,7 @@ class MyDataViewModelTest {
                 FakeRitualRepository(),
                 FakeTogetherRepository(),
                 FakePaperRepository(),
+                FakeCareRepository(),
             ),
             writer,
             lockSettings,

@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -54,6 +55,42 @@ class TodayScreenTest {
         }
 
         compose.onNodeWithText("Préparer une discussion").performScrollTo().performClick()
+
+        assertThat(opened).isTrue()
+    }
+
+    @Test
+    fun `the care prompt opens the care mode`() {
+        var opened = false
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                TodayScreen(
+                    uiState = previewReady,
+                    actions = TodayActions({}, {}, {}, {}, {}, {}, {}, {}, onOpenCare = { opened = true }),
+                )
+            }
+        }
+
+        compose.onNodeWithText("Voir les gestes").performScrollTo().performClick()
+
+        assertThat(opened).isTrue()
+    }
+
+    @Test
+    fun `while the partner is ill, a gesture of the day shows and the prompt hides`() {
+        var opened = false
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                TodayScreen(
+                    uiState = previewReady.copy(careGesture = "Préparer une bouillotte"),
+                    actions = TodayActions({}, {}, {}, {}, {}, {}, {}, {}, onOpenCare = { opened = true }),
+                )
+            }
+        }
+
+        compose.onNodeWithText("Préparer une bouillotte").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Voir les gestes").assertDoesNotExist()
+        compose.onNodeWithText("Voir d'autres gestes").performScrollTo().performClick()
 
         assertThat(opened).isTrue()
     }

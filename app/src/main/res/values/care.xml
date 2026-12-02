@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quand l'autre est malade : des gestes simples, concrets, sans présupposer le genre ni la maladie. -->
+<resources>
+    <string-array name="care_gestures">
+        <item>Préparer une soupe ou un bouillon chaud</item>
+        <item>Apporter une tisane ou un grand verre d\'eau sans attendre qu\'on le demande</item>
+        <item>Passer à la pharmacie avec l\'ordonnance</item>
+        <item>Prendre en charge les repas de la journée</item>
+        <item>Reprendre les tâches du jour sans en faire une liste à voix haute</item>
+        <item>Emmener les enfants à l\'école et aller les chercher</item>
+        <item>Garder la maison calme : télé moins fort, téléphone en silencieux</item>
+        <item>Changer les draps et aérer la chambre</item>
+        <item>Mettre un plaid et un oreiller en plus sur le canapé</item>
+        <item>Laisser dormir le matin et gérer le réveil des autres</item>
+        <item>Prévenir l\'entourage pour qu\'on ne dérange pas</item>
+        <item>Décaler ou annuler les sorties prévues, sans culpabiliser personne</item>
+        <item>Faire les courses en prenant ce qui fait du bien</item>
+        <item>Proposer un film ou une série à regarder sans effort</item>
+        <item>Demander simplement : « Qu\'est-ce qui te ferait du bien, là ? »</item>
+        <item>Prendre la température et noter les heures des médicaments</item>
+        <item>Prendre rendez-vous chez le médecin si besoin</item>
+        <item>Gérer les appels et les messages urgents à sa place, avec son accord</item>
+        <item>Sortir le chien, nourrir le chat, arroser les plantes</item>
+        <item>Laver et ranger la vaisselle avant le coucher</item>
+        <item>Préparer une bouillotte</item>
+        <item>Lire à voix haute quelques pages d\'un livre</item>
+        <item>Rester à côté sans rien dire, juste là</item>
+        <item>Rapporter des mouchoirs doux et un baume pour les lèvres</item>
+        <item>Faire une lessive pour que le linge propre ne manque pas</item>
+        <item>Prendre une demi-journée si le travail le permet</item>
+        <item>Prendre des nouvelles par message dans la journée, sans attendre de réponse</item>
+        <item>Mettre de côté les sujets qui fâchent jusqu\'au rétablissement</item>
+        <item>Recharger son téléphone et le mettre à portée de main</item>
+        <item>Fêter le premier jour où ça va mieux, même avec un simple chocolat chaud</item>
+    </string-array>
+</resources>

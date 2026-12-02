@@ -212,6 +212,16 @@ val MIGRATION_16_17 =
         }
     }
 
+/** v18 : le mode « quand l'autre est malade », une seule ligne avec le jour de début, sans détail de santé. */
+val MIGRATION_17_18 =
+    object : Migration(17, 18) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `care_mode` (`id` INTEGER PRIMARY KEY NOT NULL, `started_on` TEXT NOT NULL)",
+            )
+        }
+    }
+
 private const val UUID_V4_SQL =
     "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || " +
         "substr('89ab', abs(random()) % 4 + 1, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))"

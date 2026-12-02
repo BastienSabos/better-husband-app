@@ -12,6 +12,7 @@ import com.bastiensabos.betterhusband.data.local.MIGRATION_13_14
 import com.bastiensabos.betterhusband.data.local.MIGRATION_14_15
 import com.bastiensabos.betterhusband.data.local.MIGRATION_15_16
 import com.bastiensabos.betterhusband.data.local.MIGRATION_16_17
+import com.bastiensabos.betterhusband.data.local.MIGRATION_17_18
 import com.bastiensabos.betterhusband.data.local.MIGRATION_1_2
 import com.bastiensabos.betterhusband.data.local.MIGRATION_2_3
 import com.bastiensabos.betterhusband.data.local.MIGRATION_3_4
@@ -22,6 +23,7 @@ import com.bastiensabos.betterhusband.data.local.MIGRATION_7_8
 import com.bastiensabos.betterhusband.data.local.MIGRATION_8_9
 import com.bastiensabos.betterhusband.data.local.MIGRATION_9_10
 import com.bastiensabos.betterhusband.data.local.dao.AttentionLogDao
+import com.bastiensabos.betterhusband.data.local.dao.CareModeDao
 import com.bastiensabos.betterhusband.data.local.dao.CoupleProfileDao
 import com.bastiensabos.betterhusband.data.local.dao.DuoDao
 import com.bastiensabos.betterhusband.data.local.dao.HouseholdTaskDao
@@ -80,6 +82,7 @@ object DatabaseModule {
                 MIGRATION_14_15,
                 MIGRATION_15_16,
                 MIGRATION_16_17,
+                MIGRATION_17_18,
             ).build()
     }
 
@@ -118,4 +121,7 @@ object DatabaseModule {
 
     @Provides
     fun providePaperDao(database: AppDatabase): PaperDao = database.paperDao()
+
+    @Provides
+    fun provideCareModeDao(database: AppDatabase): CareModeDao = database.careModeDao()
 }

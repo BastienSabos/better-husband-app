@@ -2,6 +2,7 @@ package com.bastiensabos.betterhusband.domain
 
 import com.bastiensabos.betterhusband.data.repository.DuoSession
 import com.bastiensabos.betterhusband.data.repository.FakeAttentionLogRepository
+import com.bastiensabos.betterhusband.data.repository.FakeCareRepository
 import com.bastiensabos.betterhusband.data.repository.FakeCoupleProfileRepository
 import com.bastiensabos.betterhusband.data.repository.FakeDuoRepository
 import com.bastiensabos.betterhusband.data.repository.FakeHouseholdTaskRepository
@@ -51,6 +52,7 @@ class UserDataUseCasesTest {
     private val rituals = FakeRitualRepository(listOf(Ritual(1, "Un café ensemble", RitualRhythm.DAILY, LocalDate.of(2027, 1, 4))))
     private val papers = FakePaperRepository(listOf(Paper(1, "Contrôle technique", LocalDate.of(2027, 3, 1))))
     private val together = FakeTogetherRepository(listOf(TogetherItem(1, "Voir la mer en hiver", LocalDate.of(2027, 1, 4))))
+    private val care = FakeCareRepository(LocalDate.of(2027, 1, 18))
     private val scheduler = FakeReminderScheduler()
     private val duo = FakeDuoRepository(DuoSession("duo-1", "me", ended = false))
 
@@ -58,7 +60,20 @@ class UserDataUseCasesTest {
     fun `export gathers every repository and stamps the current time`() =
         runTest {
             val json =
-                ExportUserDataUseCase(partners, dates, ideas, tasks, attentions, coupleProfile, talks, rituals, together, papers, clock)()
+                ExportUserDataUseCase(
+                    partners,
+                    dates,
+                    ideas,
+                    tasks,
+                    attentions,
+                    coupleProfile,
+                    talks,
+                    rituals,
+                    together,
+                    papers,
+                    care,
+                    clock,
+                )()
 
             assertThat(json).contains("\"exportedAt\": \"2027-01-20T09:00:00Z\"")
             assertThat(json).contains("\"firstName\": \"Camille\"")
@@ -71,6 +86,7 @@ class UserDataUseCasesTest {
             assertThat(json).contains("\"rhythm\": \"DAILY\"")
             assertThat(json).contains("\"text\": \"Voir la mer en hiver\"")
             assertThat(json).contains("\"dueOn\": \"2027-03-01\"")
+            assertThat(json).contains("\"careModeSince\": \"2027-01-18\"")
         }
 
     @Test
@@ -89,6 +105,7 @@ class UserDataUseCasesTest {
                 rituals,
                 together,
                 papers,
+                care,
             )()
 
             assertThat(partners.state.value).isNull()
@@ -102,6 +119,7 @@ class UserDataUseCasesTest {
             assertThat(rituals.state.value).isEmpty()
             assertThat(together.state.value).isEmpty()
             assertThat(papers.state.value).isEmpty()
+            assertThat(care.state.value).isNull()
             assertThat(scheduler.calls).containsExactly(emptyList<PlannedReminder>())
             assertThat(scheduler.cleared).isTrue()
         }

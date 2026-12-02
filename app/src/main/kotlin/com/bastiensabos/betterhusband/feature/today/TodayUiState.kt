@@ -33,6 +33,8 @@ sealed interface TodayUiState {
         val undo: UndoNotice? = null,
         /** Les rituels du couple, ceux du jour d'abord ; vide : l'accueil propose d'en choisir. */
         val rituals: List<TodayRitual> = emptyList(),
+        /** Le mode « quand l'autre est malade » est allumé : un geste du jour, `null` sinon. */
+        val careGesture: String? = null,
     ) : TodayUiState
 }
 

@@ -107,6 +107,7 @@ data class TodayActions(
     val onAttentionReaction: (AttentionReaction?) -> Unit = {},
     val onRitualDone: (Long, Boolean) -> Unit = { _, _ -> },
     val onOpenRituals: () -> Unit = {},
+    val onOpenCare: () -> Unit = {},
 )
 
 /** Point d'entrée « stateful » : branche le ViewModel. */
@@ -121,6 +122,7 @@ fun TodayRoute(
     onOpenTalks: () -> Unit,
     onOpenRepair: () -> Unit,
     onOpenRituals: () -> Unit,
+    onOpenCare: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel(),
 ) {
@@ -156,6 +158,7 @@ fun TodayRoute(
                 onAttentionReaction = viewModel::onAttentionReaction,
                 onRitualDone = viewModel::onRitualDone,
                 onOpenRituals = onOpenRituals,
+                onOpenCare = onOpenCare,
             ),
         modifier = modifier,
     )
@@ -204,6 +207,7 @@ fun TodayScreen(
                     } else {
                         AttentionCardView(uiState.attention, actions)
                     }
+                    uiState.careGesture?.let { CareCard(uiState.partnerName, it, actions.onOpenCare) }
                     StreakCard(uiState.streak, uiState.week, uiState.date)
                     if (uiState.suggestCoupleProfile) {
                         PromptCard(
@@ -234,6 +238,14 @@ fun TodayScreen(
                     )
                     PromptCard(R.string.today_talks_title, R.string.today_talks_body, R.string.today_talks_action, actions.onOpenTalks)
                     PromptCard(R.string.today_repair_title, R.string.today_repair_body, R.string.today_repair_action, actions.onOpenRepair)
+                    if (uiState.careGesture == null) {
+                        PromptCard(
+                            R.string.today_care_prompt_title,
+                            R.string.today_care_prompt_body,
+                            R.string.today_care_prompt_action,
+                            actions.onOpenCare,
+                        )
+                    }
                 }
             }
         }
@@ -514,6 +526,26 @@ private fun PromptCard(
             Text(text = stringResource(body), style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
                 Text(stringResource(action))
+            }
+        }
+    }
+}
+
+/** Mode « quand l'autre est malade » allumé : le geste du jour, juste sous l'attention. */
+@Composable
+private fun CareCard(
+    partnerName: String?,
+    gesture: String,
+    onOpen: () -> Unit,
+) {
+    val spacing = AppTheme.spacing
+    val name = partnerName ?: stringResource(R.string.care_partner_fallback)
+    OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+        Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            Heading(text = stringResource(R.string.today_care_title, name), style = MaterialTheme.typography.titleMedium)
+            Text(text = gesture, style = MaterialTheme.typography.bodyLarge)
+            TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
+                Text(stringResource(R.string.today_care_action))
             }
         }
     }

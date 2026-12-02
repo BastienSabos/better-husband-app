@@ -13,6 +13,10 @@ import com.bastiensabos.betterhusband.domain.model.Idea
 import com.bastiensabos.betterhusband.domain.model.IdeaCategory
 import com.bastiensabos.betterhusband.domain.model.TaskRepeat
 import com.bastiensabos.betterhusband.domain.model.UpcomingDate
+import com.bastiensabos.betterhusband.feature.care.CareScreen
+import com.bastiensabos.betterhusband.feature.care.CareUiState
+import com.bastiensabos.betterhusband.feature.care.previewCareActions
+import com.bastiensabos.betterhusband.feature.care.previewCareActive
 import com.bastiensabos.betterhusband.feature.couple.CoupleProfileActions
 import com.bastiensabos.betterhusband.feature.couple.CoupleProfileScreen
 import com.bastiensabos.betterhusband.feature.couple.CoupleProfileUiState
@@ -149,6 +153,15 @@ class ScreensCaptureTest {
 
     @Test
     fun papers() = compose.captureScreen("papiers") { PapersScreen(previewPapersState, previewPapersActions) }
+
+    @Test
+    fun care() = compose.captureScreen("malade") { CareScreen(previewCareActive, previewCareActions) }
+
+    @Test
+    fun careOff() =
+        compose.captureScreen("malade_inactif") {
+            CareScreen(CareUiState(loaded = true, partnerName = "Camille"), previewCareActions)
+        }
 
     @Test
     fun repairPause() = compose.captureScreen("dispute_pause") { RepairScreen(RepairUiState(), previewRepairActions) }

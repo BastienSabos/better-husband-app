@@ -54,6 +54,7 @@ class DataExportTest {
         assertThat(json).contains("\"rituals\": []")
         assertThat(json).contains("\"together\": []")
         assertThat(json).contains("\"papers\": []")
+        assertThat(json).contains("\"careModeSince\": null")
     }
 
     @Test
@@ -179,6 +180,13 @@ class DataExportTest {
         assertThat(json).contains("\"dueOn\": \"2027-02-28\"")
         assertThat(json).contains("\"yearly\": true")
         assertThat(json).contains("\"note\": \"Comparer avant\"")
+    }
+
+    @Test
+    fun `care mode exports only the day it started`() {
+        val json = DataExport.toJson(snapshot().copy(careModeSince = LocalDate.of(2027, 1, 18)))
+
+        assertThat(json).contains("\"careModeSince\": \"2027-01-18\"")
     }
 
     @Test

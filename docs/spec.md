@@ -145,7 +145,9 @@ mitigé ne revient pas avant six mois), rituels du quotidien (choisis parmi des 
 chaque semaine, cochés depuis l'accueil, sans série ni compteur),
 choses à faire ensemble (une liste depuis le carnet d'idées, cochée avec la date et un mot pour s'en souvenir, locale),
 papiers et échéances (depuis les tâches du foyer : date limite, rappel un mois, une semaine et le jour même, annuel ou
-ponctuel, notification neutre sur l'écran verrouillé), quand l'autre est malade, lettre pour plus tard, mode pause.
+ponctuel, notification neutre sur l'écran verrouillé), quand l'autre est malade (trois gestes simples par jour sur
+un écran dédié et un geste sur l'accueil, pendant 14 jours au plus ; seul le jour de début est noté, rien sur la santé ;
+renvoi vers le médecin, le 15 ou le 112), lettre pour plus tard, mode pause.
 
 Repoussés à une v2.x : module enfants, planificateur de soirées, mode charge mentale complet.
 

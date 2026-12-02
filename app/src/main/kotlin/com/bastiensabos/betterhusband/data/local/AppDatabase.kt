@@ -4,6 +4,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.bastiensabos.betterhusband.data.local.dao.AttentionLogDao
+import com.bastiensabos.betterhusband.data.local.dao.CareModeDao
 import com.bastiensabos.betterhusband.data.local.dao.CoupleProfileDao
 import com.bastiensabos.betterhusband.data.local.dao.DuoDao
 import com.bastiensabos.betterhusband.data.local.dao.HouseholdTaskDao
@@ -16,6 +17,7 @@ import com.bastiensabos.betterhusband.data.local.dao.TalkPrepDao
 import com.bastiensabos.betterhusband.data.local.dao.TogetherItemDao
 import com.bastiensabos.betterhusband.data.local.dao.WishDao
 import com.bastiensabos.betterhusband.data.local.entity.AttentionLogEntity
+import com.bastiensabos.betterhusband.data.local.entity.CareModeEntity
 import com.bastiensabos.betterhusband.data.local.entity.CoupleProfileEntity
 import com.bastiensabos.betterhusband.data.local.entity.DuoMemberEntity
 import com.bastiensabos.betterhusband.data.local.entity.DuoStateEntity
@@ -54,8 +56,9 @@ import com.bastiensabos.betterhusband.data.local.entity.WishEntity
         RitualEntity::class,
         TogetherItemEntity::class,
         PaperEntity::class,
+        CareModeEntity::class,
     ],
-    version = 17,
+    version = 18,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -83,6 +86,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun togetherItemDao(): TogetherItemDao
 
     abstract fun paperDao(): PaperDao
+
+    abstract fun careModeDao(): CareModeDao
 
     companion object {
         const val NAME = "better_husband.db"
