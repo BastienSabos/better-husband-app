@@ -213,7 +213,7 @@ class ConventionsTest {
         // « désolé », « fâché », « vexé »… s'accorderaient au genre de qui parle ou de l'autre.
         val gendered =
             Regex(
-                """(?<![\p{L}])(mari|femme|désolée?|fâchée?s?|vexée?|blessée?|seule?|prête?|il|elle)(?![\p{L}])""",
+                """(?<![\p{L}'])(mari|femme|désolée?|fâchée?s?|vexée?|blessée?|heurtée?|seule?|prête?|il|elle)(?![\p{L}])""",
                 RegexOption.IGNORE_CASE,
             )
 

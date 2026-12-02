@@ -1,6 +1,7 @@
 package com.bastiensabos.betterhusband.feature.repair
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -19,12 +21,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bastiensabos.betterhusband.R
@@ -37,8 +41,7 @@ data class RepairActions(
     /** Quitte l'écran. */
     val onBack: () -> Unit,
     val onNext: () -> Unit,
-    /** Étape précédente ; `false` à la première. */
-    val onPrevious: () -> Boolean,
+    val onPrevious: () -> Unit,
     val onOtherGesture: () -> Unit,
     val onOpenHelp: () -> Unit,
 )
@@ -73,15 +76,19 @@ fun RepairScreen(
     modifier: Modifier = Modifier,
 ) {
     val spacing = AppTheme.spacing
-    val back = { if (!actions.onPrevious()) actions.onBack() }
-    BackHandler(enabled = uiState.step != RepairStep.PAUSE) { back() }
+    // Depuis la première étape, ou une fois le parcours fini, le retour quitte l'écran ; sinon il revient d'une étape.
+    val stepsBack = uiState.step != RepairStep.PAUSE && uiState.step != RepairStep.DONE
+    val back = if (stepsBack) actions.onPrevious else actions.onBack
+    BackHandler(enabled = stepsBack, onBack = actions.onPrevious)
+    // Un défilement par étape : la suivante s'ouvre en haut, sur son titre, même en police agrandie.
+    val scroll = key(uiState.step) { rememberScrollState() }
     Scaffold(modifier = modifier, topBar = { BackTopBar(title = stringResource(R.string.repair_title), onBack = back) }) { padding ->
         Column(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scroll)
                     .padding(spacing.screen),
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
@@ -90,15 +97,18 @@ fun RepairScreen(
                     text = stringResource(R.string.repair_progress, uiState.step.ordinal + 1, STEP_COUNT),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // TalkBack annonce l'étape quand elle change : le bouton qui avait le focus vient de disparaître.
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
+            // Avant le parcours : qui a peur doit voir l'aide avant d'être guidé vers la réconciliation.
+            HelpHint(actions.onOpenHelp)
             when (uiState.step) {
                 RepairStep.PAUSE -> PauseStep(actions.onNext)
                 RepairStep.REFLECT -> ReflectStep(actions.onNext)
                 RepairStep.GESTURE -> GestureStep(uiState.gesture, actions)
                 RepairStep.DONE -> DoneStep(actions.onBack)
             }
-            HelpHint(actions.onOpenHelp)
         }
     }
 }
@@ -108,7 +118,7 @@ private fun PauseStep(onNext: () -> Unit) {
     StepColumn {
         Heading(text = stringResource(R.string.repair_pause_title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.repair_pause_body))
-        QuoteCard(stringResource(R.string.repair_pause_quote))
+        PromptCard(stringResource(R.string.repair_pause_quote))
         PrimaryButton(R.string.repair_pause_action, onNext)
     }
 }
@@ -123,7 +133,7 @@ private fun ReflectStep(onNext: () -> Unit) {
             R.string.repair_reflect_question_mine,
             R.string.repair_reflect_question_other,
         ).forEach {
-            QuoteCard(stringResource(it))
+            PromptCard(stringResource(it))
         }
         PrimaryButton(R.string.repair_reflect_action, onNext)
     }
@@ -138,8 +148,14 @@ private fun GestureStep(
     StepColumn {
         Heading(text = stringResource(R.string.repair_gesture_title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.repair_gesture_body))
-        gesture?.let { QuoteCard(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
-        OutlinedButton(onClick = actions.onOtherGesture, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {
+        gesture?.let { PromptCard(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+        OutlinedButton(
+            onClick = actions.onOtherGesture,
+            // Bordure et texte plus marqués que par défaut : le bouton ne doit pas avoir l'air désactivé.
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget),
+        ) {
             Text(stringResource(R.string.repair_gesture_other))
         }
         PrimaryButton(R.string.repair_gesture_action, actions.onNext)
@@ -162,7 +178,7 @@ private fun StepColumn(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun QuoteCard(
+private fun PromptCard(
     text: String,
     modifier: Modifier = Modifier,
 ) {
@@ -188,7 +204,7 @@ private fun PrimaryButton(
 /** Coach, pas thérapeute : quand les disputes se répètent ou font peur, l'écran oriente vers des pros. */
 @Composable
 private fun HelpHint(onOpenHelp: () -> Unit) {
-    Column(modifier = Modifier.padding(top = AppTheme.spacing.sm)) {
+    Column {
         Text(text = stringResource(R.string.repair_help), style = MaterialTheme.typography.bodyMedium)
         TextButton(onClick = onOpenHelp, modifier = Modifier.heightIn(min = AppTheme.spacing.touchTarget)) {
             Text(stringResource(R.string.repair_help_action))
@@ -196,9 +212,10 @@ private fun HelpHint(onOpenHelp: () -> Unit) {
     }
 }
 
-private const val STEP_COUNT = 3
+/** Les étapes comptées : toutes sauf le mot de la fin. */
+private val STEP_COUNT = RepairStep.DONE.ordinal
 
-internal val previewRepairActions = RepairActions({}, {}, { true }, {}, {})
+internal val previewRepairActions = RepairActions({}, {}, {}, {}, {})
 
 internal const val PREVIEW_GESTURE = "Propose une marche de dix minutes, côte à côte, sans reparler de la dispute."
 
@@ -214,6 +231,12 @@ private fun RepairGesturePreview() {
     BetterHusbandTheme(dynamicColor = false) {
         RepairScreen(RepairUiState(RepairStep.GESTURE, PREVIEW_GESTURE), previewRepairActions)
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RepairDonePreview() {
+    BetterHusbandTheme(dynamicColor = false) { RepairScreen(RepairUiState(RepairStep.DONE), previewRepairActions) }
 }
 
 @Preview(showBackground = true, fontScale = 2f)

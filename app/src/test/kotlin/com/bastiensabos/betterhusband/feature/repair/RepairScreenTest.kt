@@ -52,27 +52,57 @@ class RepairScreenTest {
             }
         }
 
-        compose.onNodeWithText("Trouver de l'aide").performScrollTo().performClick()
+        compose.onNodeWithText("Voir qui contacter").performScrollTo().performClick()
 
         assertThat(help).isTrue()
     }
 
     @Test
-    fun `the back arrow steps back first, then leaves`() {
-        var canStepBack = true
+    fun `back steps back in the middle of the path`() {
+        var previous = 0
         var left = false
         compose.setContent {
             BetterHusbandTheme(dynamicColor = false) {
                 RepairScreen(
                     RepairUiState(RepairStep.REFLECT),
-                    previewRepairActions.copy(onPrevious = { canStepBack.also { canStepBack = false } }, onBack = { left = true }),
+                    previewRepairActions.copy(onPrevious = { previous++ }, onBack = { left = true }),
                 )
             }
         }
 
         compose.onNodeWithContentDescription("Retour").performClick()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+
+        assertThat(previous).isEqualTo(2)
         assertThat(left).isFalse()
+    }
+
+    @Test
+    fun `on the first step, back leaves the screen`() {
+        var previous = false
+        var left = false
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                RepairScreen(RepairUiState(), previewRepairActions.copy(onPrevious = { previous = true }, onBack = { left = true }))
+            }
+        }
+
         compose.onNodeWithContentDescription("Retour").performClick()
+
+        assertThat(left).isTrue()
+        assertThat(previous).isFalse()
+    }
+
+    @Test
+    fun `once done, finish leaves the screen`() {
+        var left = false
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                RepairScreen(RepairUiState(RepairStep.DONE), previewRepairActions.copy(onBack = { left = true }))
+            }
+        }
+
+        compose.onNodeWithText("Terminer").performScrollTo().performClick()
 
         assertThat(left).isTrue()
     }

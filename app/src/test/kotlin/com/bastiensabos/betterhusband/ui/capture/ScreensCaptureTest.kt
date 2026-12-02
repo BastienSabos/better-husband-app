@@ -126,6 +126,12 @@ class ScreensCaptureTest {
     fun repairPause() = compose.captureScreen("dispute_pause") { RepairScreen(RepairUiState(), previewRepairActions) }
 
     @Test
+    fun repairReflect() = compose.captureScreen("dispute_recul") { RepairScreen(RepairUiState(RepairStep.REFLECT), previewRepairActions) }
+
+    @Test
+    fun repairDone() = compose.captureScreen("dispute_fin") { RepairScreen(RepairUiState(RepairStep.DONE), previewRepairActions) }
+
+    @Test
     fun repairGesture() =
         compose.captureScreen("dispute_geste") {
             RepairScreen(RepairUiState(RepairStep.GESTURE, PREVIEW_GESTURE), previewRepairActions)

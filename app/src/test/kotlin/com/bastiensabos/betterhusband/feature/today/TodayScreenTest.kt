@@ -66,7 +66,7 @@ class TodayScreenTest {
             }
         }
 
-        compose.onNodeWithText("Réparer après une dispute").performScrollTo().performClick()
+        compose.onNodeWithText("Souffler après une dispute").performScrollTo().performClick()
 
         assertThat(opened).isTrue()
     }

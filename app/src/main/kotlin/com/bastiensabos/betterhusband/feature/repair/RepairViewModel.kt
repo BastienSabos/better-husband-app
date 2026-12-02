@@ -40,6 +40,9 @@ class RepairViewModel
 
         private var position: Int = savedState[KEY_POSITION] ?: 0
 
+        // Lue une fois : la liste ne change pas pendant la vie de l'écran.
+        private val gestures by lazy { bank.gestures() }
+
         private val state =
             MutableStateFlow(
                 build(
@@ -57,11 +60,9 @@ class RepairViewModel
             show(next)
         }
 
-        /** Retour à l'étape d'avant ; `false` à la première, pour laisser le retour quitter l'écran. */
-        fun onPrevious(): Boolean {
-            val previous = RepairStep.entries.getOrNull(state.value.step.ordinal - 1) ?: return false
-            show(previous)
-            return true
+        /** Retour à l'étape d'avant ; sans effet à la première. */
+        fun onPrevious() {
+            RepairStep.entries.getOrNull(state.value.step.ordinal - 1)?.let(::show)
         }
 
         fun onOtherGesture() {
@@ -79,7 +80,6 @@ class RepairViewModel
             step: RepairStep,
             position: Int,
         ): RepairUiState {
-            val gestures = bank.gestures()
             // Même mélange que les questions : chaque geste revient une fois que tous ont été proposés.
             val index = QuestionDeck.indexAt(gestures.size, seed, position)
             return RepairUiState(step = step, gesture = index?.let { gestures[it] })

@@ -28,13 +28,17 @@ class RepairViewModelTest {
     }
 
     @Test
-    fun `previous steps back, and says so only while there is a step before`() {
+    fun `previous steps back, and next stops at the end`() {
         val viewModel = RepairViewModel(bank, savedState)
         viewModel.onNext()
 
-        assertThat(viewModel.onPrevious()).isTrue()
+        viewModel.onPrevious()
         assertThat(viewModel.uiState.value.step).isEqualTo(RepairStep.PAUSE)
-        assertThat(viewModel.onPrevious()).isFalse()
+        viewModel.onPrevious()
+        assertThat(viewModel.uiState.value.step).isEqualTo(RepairStep.PAUSE)
+
+        repeat(5) { viewModel.onNext() }
+        assertThat(viewModel.uiState.value.step).isEqualTo(RepairStep.DONE)
     }
 
     @Test
@@ -59,7 +63,9 @@ class RepairViewModelTest {
         viewModel.onNext()
         viewModel.onOtherGesture()
 
-        val restored = RepairViewModel(bank, savedState).uiState.value
+        // Un nouvel état, rebâti depuis ce qui a été sauvegardé, comme après la mort du processus.
+        val copy = SavedStateHandle(savedState.keys().associateWith { savedState.get<Any>(it) })
+        val restored = RepairViewModel(bank, copy).uiState.value
 
         assertThat(restored.step).isEqualTo(RepairStep.GESTURE)
         assertThat(restored.gesture).isEqualTo(viewModel.uiState.value.gesture)
