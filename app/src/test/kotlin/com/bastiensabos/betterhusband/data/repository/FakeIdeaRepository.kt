@@ -35,7 +35,7 @@ class FakeIdeaRepository(
         id: Long,
         done: Boolean,
     ) {
-        state.value = state.value.map { if (it.id == id) it.copy(done = done) else it }
+        state.value = state.value.map { if (it.id == id) it.copy(done = done, hidingPlace = if (done) null else it.hidingPlace) else it }
     }
 
     override suspend fun setGift(

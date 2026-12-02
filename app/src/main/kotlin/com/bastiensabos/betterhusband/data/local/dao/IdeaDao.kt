@@ -29,7 +29,8 @@ interface IdeaDao {
         category: String,
     )
 
-    @Query("UPDATE idea SET done = :done WHERE id = :id")
+    /** Un cadeau offert n'a plus de cachette : on ne garde pas ce qui ne sert plus. */
+    @Query("UPDATE idea SET done = :done, hiding_place = CASE WHEN :done THEN NULL ELSE hiding_place END WHERE id = :id")
     suspend fun setDone(
         id: Long,
         done: Boolean,

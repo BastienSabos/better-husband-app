@@ -31,6 +31,7 @@ interface IdeaRepository {
         category: IdeaCategory,
     )
 
+    /** Fait, offert ou écarté. Un cadeau offert perd sa cachette, qui ne sert plus. */
     suspend fun setDone(
         id: Long,
         done: Boolean,

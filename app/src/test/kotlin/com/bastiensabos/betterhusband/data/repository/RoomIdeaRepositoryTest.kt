@@ -131,7 +131,10 @@ class RoomIdeaRepositoryTest {
             id: Long,
             done: Boolean,
         ) {
-            state.value = state.value.map { if (it.id == id) it.copy(done = done) else it }
+            state.value =
+                state.value.map {
+                    if (it.id == id) it.copy(done = done, hidingPlace = if (done) null else it.hidingPlace) else it
+                }
         }
 
         override suspend fun delete(id: Long) {
@@ -193,5 +196,22 @@ class RoomIdeaRepositoryTest {
             repository.restore(idea)
 
             assertThat(repository.observeAll().first()).containsExactly(idea)
+        }
+
+    @Test
+    fun `a given gift forgets where it was hidden`() =
+        runTest {
+            val id = repository.add("Montre", IdeaCategory.GIFT)
+            repository.setGift(id, bought = true, hidingPlace = "Garage")
+
+            repository.setDone(id, true)
+
+            assertThat(
+                repository
+                    .observeAll()
+                    .first()
+                    .single()
+                    .hidingPlace,
+            ).isNull()
         }
 }

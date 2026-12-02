@@ -76,7 +76,7 @@ data class IdeasActions(
     val onUndo: () -> Unit = {},
     val onUndoDismissed: () -> Unit = {},
     val onOpenWishes: () -> Unit = {},
-    val onToggleBought: (Idea) -> Unit = {},
+    val onMarkBought: (Idea) -> Unit = {},
     val onEditorBoughtChange: (Boolean) -> Unit = {},
     val onEditorHidingPlaceChange: (String) -> Unit = {},
 )
@@ -106,7 +106,7 @@ fun IdeasRoute(
                 onUndo = viewModel::onUndo,
                 onUndoDismissed = viewModel::onUndoDismissed,
                 onOpenWishes = onOpenWishes,
-                onToggleBought = viewModel::onToggleBought,
+                onMarkBought = viewModel::onMarkBought,
                 onEditorBoughtChange = viewModel::onEditorBoughtChange,
                 onEditorHidingPlaceChange = viewModel::onEditorHidingPlaceChange,
             ),
@@ -238,48 +238,39 @@ private fun IdeaRow(
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing().xxs)) {
                 ToneTag(text = stringResource(idea.category.labelRes()), tone = idea.category.tone())
-                stage?.let { GiftProgress(it, idea.hidingPlace) }
-            }
-        },
-        trailingContent =
-            if (stage == GiftStage.TO_BUY) {
-                {
+                stage?.let { GiftProgress(it, hasHidingPlace = idea.hidingPlace != null) }
+                // Sous le texte plutôt qu'à droite : en police agrandie, le titre garde toute la largeur.
+                if (stage == GiftStage.TO_BUY) {
                     val boughtDescription = stringResource(R.string.ideas_gift_mark_bought_description, idea.text)
-                    TextButton(
-                        onClick = { actions.onToggleBought(idea) },
+                    OutlinedButton(
+                        onClick = { actions.onMarkBought(idea) },
                         modifier =
                             Modifier
                                 .heightIn(min = Spacing().touchTarget)
                                 .semantics { contentDescription = boughtDescription },
                     ) { Text(stringResource(R.string.ideas_gift_mark_bought)) }
                 }
-            } else {
-                null
-            },
+            }
+        },
     )
 }
 
-/** Où en est le cadeau, et où il attend : de quoi le retrouver le jour J. */
+/**
+ * Où en est le cadeau. La cachette elle-même n'apparaît que dans l'éditeur : la liste peut être vue par-dessus
+ * l'épaule, justement par la personne à qui le cadeau est destiné.
+ */
 @Composable
 private fun GiftProgress(
     stage: GiftStage,
-    hidingPlace: String?,
+    hasHidingPlace: Boolean,
 ) {
     val label =
         when (stage) {
-            GiftStage.TO_BUY -> {
-                stringResource(R.string.ideas_gift_to_buy)
-            }
-
-            GiftStage.BOUGHT -> {
-                hidingPlace?.let { stringResource(R.string.ideas_gift_hidden, it) } ?: stringResource(R.string.ideas_gift_bought)
-            }
-
-            GiftStage.GIVEN -> {
-                stringResource(R.string.ideas_gift_given)
-            }
+            GiftStage.TO_BUY -> R.string.ideas_gift_to_buy
+            GiftStage.BOUGHT -> if (hasHidingPlace) R.string.ideas_gift_hidden else R.string.ideas_gift_bought
+            GiftStage.GIVEN -> R.string.ideas_gift_given
         }
-    Text(label, style = MaterialTheme.typography.bodyMedium)
+    Text(stringResource(label), style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable
@@ -303,7 +294,7 @@ private fun IdeaEditorDialog(
                     onSelect = { it?.let(actions.onEditorCategoryChange) },
                     withAll = false,
                 )
-                if (state.category == IdeaCategory.GIFT) {
+                if (state.category == IdeaCategory.GIFT && !state.given) {
                     Row(
                         modifier =
                             Modifier

@@ -203,27 +203,19 @@ class IdeasViewModelTest {
         }
 
     @Test
-    fun `marking a gift bought keeps its hiding place, a second tap undoes it`() =
+    fun `marking a gift bought from the list keeps its hiding place`() =
         runTest {
             val id = repository.add("Montre", IdeaCategory.GIFT)
-            repository.setGift(id, bought = false, hidingPlace = null)
             collectState()
 
-            viewModel.onToggleBought(repository.state.value.single())
+            viewModel.onMarkBought(repository.state.value.single { it.id == id })
             advanceUntilIdle()
+
             assertThat(
                 repository.state.value
                     .single()
                     .giftStage,
             ).isEqualTo(GiftStage.BOUGHT)
-
-            viewModel.onToggleBought(repository.state.value.single())
-            advanceUntilIdle()
-            assertThat(
-                repository.state.value
-                    .single()
-                    .giftStage,
-            ).isEqualTo(GiftStage.TO_BUY)
         }
 
     @Test

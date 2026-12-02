@@ -157,12 +157,12 @@
     <string name="ideas_given_description">Marquer comme offert : %1$s</string>
     <string name="ideas_gift_to_buy">À acheter</string>
     <string name="ideas_gift_bought">Acheté, pas encore offert</string>
-    <string name="ideas_gift_hidden">Acheté, caché : %1$s</string>
+    <string name="ideas_gift_hidden">Acheté et caché</string>
     <string name="ideas_gift_given">Offert</string>
     <string name="ideas_gift_mark_bought">C\'est acheté</string>
-    <string name="ideas_gift_mark_bought_description">Marquer comme acheté : %1$s</string>
+    <string name="ideas_gift_mark_bought_description">C\'est acheté : %1$s</string>
     <string name="ideas_editor_bought">Déjà acheté</string>
-    <string name="ideas_editor_hiding_place">Où il est caché (facultatif)</string>
+    <string name="ideas_editor_hiding_place">Où tu l\'as caché (facultatif)</string>
     <string name="tasks_title">Tâches du foyer</string>
     <string name="tasks_input_label">Une tâche à répéter</string>
     <string name="tasks_add">Ajouter</string>

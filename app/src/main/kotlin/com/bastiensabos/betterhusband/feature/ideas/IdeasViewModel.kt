@@ -63,9 +63,9 @@ class IdeasViewModel
             viewModelScope.launch { ideaRepository.setDone(id, done) }
         }
 
-        /** Un appui sur « Acheté » : la cachette déjà notée est gardée. */
-        fun onToggleBought(idea: Idea) {
-            viewModelScope.launch { ideaRepository.setGift(idea.id, bought = idea.boughtAt == null, hidingPlace = idea.hidingPlace) }
+        /** « C'est acheté » depuis la liste : la cachette se note ensuite dans l'éditeur. */
+        fun onMarkBought(idea: Idea) {
+            viewModelScope.launch { ideaRepository.setGift(idea.id, bought = true, hidingPlace = idea.hidingPlace) }
         }
 
         fun onEdit(idea: Idea) =
@@ -78,6 +78,7 @@ class IdeasViewModel
                             category = idea.category,
                             bought = idea.boughtAt != null,
                             hidingPlace = idea.hidingPlace.orEmpty(),
+                            given = idea.done,
                         ),
                 )
             }
@@ -98,9 +99,13 @@ class IdeasViewModel
             if (!editor.canSave) return
             viewModelScope.launch {
                 ideaRepository.updateContent(editor.id, editor.text, editor.category)
-                // Une idée qui n'est plus un cadeau, ou un cadeau remis « à acheter », perd sa cachette.
-                val bought = editor.category == IdeaCategory.GIFT && editor.bought
-                ideaRepository.setGift(editor.id, bought, editor.hidingPlace.takeIf { bought })
+                val isGift = editor.category == IdeaCategory.GIFT
+                // Un cadeau offert garde ce qui était noté : l'éditeur n'en montre plus le suivi.
+                if (!(isGift && editor.given)) {
+                    // Une idée qui n'est plus un cadeau, ou un cadeau remis « à acheter », perd sa cachette.
+                    val bought = isGift && editor.bought
+                    ideaRepository.setGift(editor.id, bought, editor.hidingPlace.takeIf { bought })
+                }
                 local.update { it.copy(editor = null) }
             }
         }

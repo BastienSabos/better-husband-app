@@ -23,6 +23,8 @@ data class IdeaEditorState(
     /** Suivi du cadeau, proposé seulement quand [category] est un cadeau. */
     val bought: Boolean = false,
     val hidingPlace: String = "",
+    /** Un cadeau déjà offert ne propose plus « Déjà acheté ». */
+    val given: Boolean = false,
 ) {
     val canSave: Boolean get() = text.isNotBlank()
 }
