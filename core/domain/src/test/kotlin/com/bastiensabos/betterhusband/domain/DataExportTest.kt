@@ -2,6 +2,7 @@ package com.bastiensabos.betterhusband.domain
 
 import com.bastiensabos.betterhusband.domain.model.AddressForm
 import com.bastiensabos.betterhusband.domain.model.AttentionLogEntry
+import com.bastiensabos.betterhusband.domain.model.AttentionReaction
 import com.bastiensabos.betterhusband.domain.model.CoupleProfile
 import com.bastiensabos.betterhusband.domain.model.DateKind
 import com.bastiensabos.betterhusband.domain.model.HouseholdTask
@@ -134,7 +135,10 @@ class DataExportTest {
                 dates = listOf(ImportantDate(title = "Voyage", kind = DateKind.OTHER, date = LocalDate.of(2027, 8, 1), recurring = false)),
                 ideas = emptyList(),
                 tasks = listOf(HouseholdTask(title = "Courses", repeat = TaskRepeat.WEEKLY, createdOn = LocalDate.of(2027, 1, 4))),
-                attentions = listOf(AttentionLogEntry(LocalDate.of(2027, 1, 19), attentionId = 12, done = true)),
+                attentions =
+                    listOf(
+                        AttentionLogEntry(LocalDate.of(2027, 1, 19), attentionId = 12, done = true, reaction = AttentionReaction.MEH),
+                    ),
                 exportedAt = exportedAt,
             )
 
@@ -145,7 +149,7 @@ class DataExportTest {
         assertThat(json).contains("\"repeat\": \"WEEKLY\"")
         assertThat(json).contains("\"lastDoneOn\": null")
         assertThat(json).contains("\"attentionId\": 12")
-        assertThat(json).contains("\"reaction\": null")
+        assertThat(json).contains("\"reaction\": \"MEH\"")
     }
 
     @Test

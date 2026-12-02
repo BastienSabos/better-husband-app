@@ -144,7 +144,7 @@ class TodayViewModel
         }
 
         /** « Et de son côté ? » : le retour sur l'attention faite aujourd'hui, qui oriente les prochains tirages. */
-        fun onAttentionReaction(reaction: AttentionReaction) {
+        fun onAttentionReaction(reaction: AttentionReaction?) {
             refreshDay()
             viewModelScope.launch { attentionLog.setReaction(day.value, reaction) }
         }
@@ -190,8 +190,9 @@ class TodayViewModel
             log: List<AttentionLogEntry>,
             skipped: Set<Int>,
         ): Int {
-            // Celles du dernier mois, et celles qui n'ont pas touché ces six derniers mois.
             val recent = AttentionPicker.recentIds(log, today)
+            // Celles au retour mitigé ces six derniers mois : écartées tant qu'il reste mieux.
+            val lukewarm = AttentionPicker.lukewarmIds(log, today)
             val profile = coupleProfile.observe().first()
             val moments = MomentCalendar.priorityGroups(observeUpcomingDates().first(), profile.kids, today)
             // Un temps fort passe devant le tirage ; une fois toutes ses idées écartées, on revient au tirage habituel.
@@ -200,7 +201,7 @@ class TodayViewModel
                     .priorityIds(bank.groupSizes, moments)
                     .filterNot { it in skipped }
                     .ifEmpty { eligibleIds(today, profile) }
-            return AttentionPicker.pick(today, pool, recent, skipped)
+            return AttentionPicker.pick(today, pool, recent, skipped, lukewarm)
         }
 
         /** Les attentions qui conviennent aujourd'hui ; si aucune ne convient, toute la banque commune. */

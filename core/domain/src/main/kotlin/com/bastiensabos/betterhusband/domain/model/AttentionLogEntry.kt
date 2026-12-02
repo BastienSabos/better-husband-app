@@ -22,6 +22,6 @@ enum class AttentionReaction {
     /** Bof : l'idée ne revient pas avant longtemps. */
     MEH,
 
-    /** Pas remarqué : l'idée ne revient pas avant longtemps non plus. */
+    /** Passé inaperçu : ça ne dit rien du goût de l'autre, l'idée reste dans le tirage habituel. */
     UNNOTICED,
 }

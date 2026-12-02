@@ -72,7 +72,7 @@ class AttentionPickerTest {
     }
 
     @Test
-    fun `an attention that did not land stays away six months, one that did comes back after a month`() {
+    fun `a lukewarm attention stays away six months, others come back after a month`() {
         val log =
             listOf(
                 AttentionLogEntry(day.minusDays(40), attentionId = 1, done = true, reaction = AttentionReaction.TOUCHED),
@@ -83,6 +83,17 @@ class AttentionPickerTest {
                 AttentionLogEntry(day, attentionId = 6),
             )
 
-        assertThat(AttentionPicker.recentIds(log, day)).containsExactly(2, 3, 5)
+        assertThat(AttentionPicker.recentIds(log, day)).containsExactly(5)
+        assertThat(AttentionPicker.lukewarmIds(log, day)).containsExactly(2)
+    }
+
+    @Test
+    fun `a lukewarm attention comes back only when nothing else is left`() {
+        val small = listOf(10, 11)
+        val first = AttentionPicker.pick(day, small, emptyList())
+        val other = small.single { it != first }
+
+        assertThat(AttentionPicker.pick(day, small, emptyList(), avoid = listOf(first))).isEqualTo(other)
+        assertThat(AttentionPicker.pick(day, small, listOf(other), avoid = listOf(first))).isEqualTo(first)
     }
 }

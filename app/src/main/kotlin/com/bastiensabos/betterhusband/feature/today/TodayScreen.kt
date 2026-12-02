@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -36,6 +37,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +63,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
@@ -100,7 +103,8 @@ data class TodayActions(
     val onOpenQuestions: () -> Unit = {},
     val onOpenTalks: () -> Unit = {},
     val onOpenRepair: () -> Unit = {},
-    val onAttentionReaction: (AttentionReaction) -> Unit = {},
+    /** `null` : la réponse est retirée (second appui sur la puce choisie). */
+    val onAttentionReaction: (AttentionReaction?) -> Unit = {},
 )
 
 /** Point d'entrée « stateful » : branche le ViewModel. */
@@ -322,7 +326,7 @@ private fun AttentionCardView(
 private fun AttentionDoneCard(
     streak: Int,
     reaction: AttentionReaction?,
-    onReaction: (AttentionReaction) -> Unit,
+    onReaction: (AttentionReaction?) -> Unit,
     onUndo: () -> Unit,
 ) {
     val spacing = AppTheme.spacing
@@ -430,39 +434,47 @@ private fun WeekDots(
 @Composable
 private fun ReactionPicker(
     reaction: AttentionReaction?,
-    onReaction: (AttentionReaction) -> Unit,
+    onReaction: (AttentionReaction?) -> Unit,
 ) {
     val spacing = AppTheme.spacing
     Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs), modifier = Modifier.padding(top = spacing.xs)) {
-        Text(text = stringResource(R.string.today_reaction_question), style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+        Heading(text = stringResource(R.string.today_reaction_question), style = MaterialTheme.typography.titleSmall)
+        // Un seul choix possible : TalkBack l'annonce comme un groupe de boutons radio.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.xs), modifier = Modifier.selectableGroup()) {
             AttentionReaction.entries.forEach { option ->
                 FilterChip(
                     selected = reaction == option,
-                    onClick = { onReaction(option) },
+                    onClick = { onReaction(if (reaction == option) null else option) },
                     label = { Text(stringResource(option.label)) },
-                    modifier = Modifier.heightIn(min = spacing.touchTarget),
+                    // Contour et texte marqués : sur le fond de la carte, les choix ne doivent pas avoir l'air désactivés.
+                    colors = FilterChipDefaults.filterChipColors(labelColor = MaterialTheme.colorScheme.onSurface),
+                    border =
+                        FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = reaction == option,
+                            borderColor = MaterialTheme.colorScheme.outline,
+                        ),
+                    modifier = Modifier.heightIn(min = spacing.touchTarget).semantics { role = Role.RadioButton },
                 )
             }
         }
         reaction?.let {
             Text(
-                text =
-                    stringResource(
-                        if (it ==
-                            AttentionReaction.TOUCHED
-                        ) {
-                            R.string.today_reaction_touched_note
-                        } else {
-                            R.string.today_reaction_missed_note
-                        },
-                    ),
+                text = stringResource(it.note),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
     }
 }
+
+private val AttentionReaction.note: Int
+    get() =
+        when (this) {
+            AttentionReaction.TOUCHED -> R.string.today_reaction_touched_note
+            AttentionReaction.MEH -> R.string.today_reaction_meh_note
+            AttentionReaction.UNNOTICED -> R.string.today_reaction_unnoticed_note
+        }
 
 private val AttentionReaction.label: Int
     get() =
@@ -654,7 +666,7 @@ private fun TodayScreenDonePreview() {
         TodayScreen(
             uiState =
                 previewReady.copy(
-                    attention = previewReady.attention.copy(done = true),
+                    attention = previewReady.attention.copy(done = true, reaction = AttentionReaction.TOUCHED),
                     streak = 6,
                     week = listOf(true, true, true, true, true, false, false),
                     nextDateIdeas = emptyList(),

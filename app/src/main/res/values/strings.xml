@@ -443,8 +443,9 @@
     <!-- « Et de son côté ? » après une attention -->
     <string name="today_reaction_question">Comment ça a été reçu ?</string>
     <string name="today_reaction_touched">Ça a touché</string>
-    <string name="today_reaction_meh">Bof</string>
-    <string name="today_reaction_unnoticed">Pas remarqué</string>
-    <string name="today_reaction_touched_note">Noté. Cette idée reviendra de temps en temps.</string>
-    <string name="today_reaction_missed_note">Noté : elle ne reviendra pas avant six mois. Le geste compte quand même.</string>
+    <string name="today_reaction_meh">Mitigé</string>
+    <string name="today_reaction_unnoticed">Passé inaperçu</string>
+    <string name="today_reaction_touched_note">On te la proposera encore de temps en temps.</string>
+    <string name="today_reaction_meh_note">Cette idée ne reviendra pas avant six mois.</string>
+    <string name="today_reaction_unnoticed_note">Ça arrive : un geste discret passe parfois inaperçu. Cette idée pourra revenir.</string>
 </resources>

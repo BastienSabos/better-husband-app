@@ -74,7 +74,7 @@ class TodayScreenTest {
 
     @Test
     fun `once the attention is done, the reaction can be given in one tap`() {
-        var reaction: AttentionReaction? = null
+        var reaction: AttentionReaction? = AttentionReaction.TOUCHED
         compose.setContent {
             BetterHusbandTheme(dynamicColor = false) {
                 TodayScreen(
@@ -84,8 +84,26 @@ class TodayScreenTest {
             }
         }
 
-        compose.onNodeWithText("Pas remarqué").performScrollTo().performClick()
+        compose.onNodeWithText("Passé inaperçu").performScrollTo().performClick()
 
         assertThat(reaction).isEqualTo(AttentionReaction.UNNOTICED)
+    }
+
+    @Test
+    fun `a chosen reaction shows what the app does with it, and a second tap takes it back`() {
+        var reaction: AttentionReaction? = AttentionReaction.MEH
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                TodayScreen(
+                    uiState = previewReady.copy(attention = previewReady.attention.copy(done = true, reaction = AttentionReaction.MEH)),
+                    actions = TodayActions({}, {}, {}, {}, {}, {}, {}, {}, onAttentionReaction = { reaction = it }),
+                )
+            }
+        }
+
+        compose.onNodeWithText("Cette idée ne reviendra pas avant six mois.").assertExists()
+        compose.onNodeWithText("Mitigé").performScrollTo().performClick()
+
+        assertThat(reaction).isNull()
     }
 }

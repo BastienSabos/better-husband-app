@@ -141,7 +141,7 @@ class TodayViewModelTest {
         }
 
     @Test
-    fun `an attention that went unnoticed two months ago is not proposed again`() =
+    fun `a lukewarm attention two months ago is not proposed again`() =
         runTest {
             val usual = viewModel()
             collectState(usual)
@@ -150,7 +150,7 @@ class TodayViewModelTest {
                     .single()
                     .attentionId
             log.deleteAll()
-            log.save(AttentionLogEntry(today.minusDays(60), wouldPick, done = true, reaction = AttentionReaction.UNNOTICED))
+            log.save(AttentionLogEntry(today.minusDays(60), wouldPick, done = true, reaction = AttentionReaction.MEH))
 
             val viewModel = viewModel()
             collectState(viewModel)
