@@ -221,13 +221,13 @@
     <string name="privacy_collect_title">Rien n\'est collecté</string>
     <string name="privacy_collect_body">Pas de compte, pas de pub, pas de mesure d\'audience, pas de rapport de plantage tiers. L\'appli n\'envoie rien à personne : ni la fiche de ton ou ta partenaire, ni tes idées, ni tes tâches, ni ton usage. Si tu as autorisé Android à envoyer des diagnostics à Google, le système peut lui transmettre des rapports de plantage ; l\'appli n\'y ajoute rien.</string>
     <string name="privacy_local_title">Tes données restent sur ton téléphone</string>
-    <string name="privacy_local_body">La fiche de ton ou ta partenaire, tes dates, tes idées, tes tâches, tes rituels, tes choses à faire ensemble, tes papiers et échéances, tes lettres pour plus tard, tes discussions préparées, l\'historique des attentions et, si tu actives « Quand l\'autre est malade », le jour où tu l\'as fait (sans aucun détail sur la maladie, effacé à l\'arrêt du mode ou au plus tard après 14 jours) sont rangés dans une base chiffrée. Les discussions préparées, les rituels, les choses à faire ensemble, les papiers, les lettres et ce mode ne sont jamais partagés, même en duo. Sa clé est protégée par le magasin de clés d\'Android et n\'est ni sauvegardée ni transférée : rien ne part dans Google Drive ni vers un autre téléphone. Les rappels sont des notifications locales, avec un texte neutre : celui d\'une lettre ne dit jamais ce qu\'elle contient.</string>
+    <string name="privacy_local_body">La fiche de ton ou ta partenaire, tes dates, tes idées, tes tâches, tes rituels, tes choses à faire ensemble, tes papiers et échéances, tes lettres pour plus tard, tes pauses, tes discussions préparées, l\'historique des attentions et, si tu actives « Quand l\'autre est malade », le jour où tu l\'as fait (sans aucun détail sur la maladie, effacé à l\'arrêt du mode ou au plus tard après 14 jours) sont rangés dans une base chiffrée. Les discussions préparées, les rituels, les choses à faire ensemble, les papiers, les lettres et ce mode ne sont jamais partagés, même en duo. Sa clé est protégée par le magasin de clés d\'Android et n\'est ni sauvegardée ni transférée : rien ne part dans Google Drive ni vers un autre téléphone. Les rappels sont des notifications locales, avec un texte neutre : celui d\'une lettre ne dit jamais ce qu\'elle contient.</string>
     <string name="privacy_export_title">Ce qui sort, seulement si tu le décides</string>
     <string name="privacy_export_body">L\'export de tes données (Mes données › Exporter) écrit un fichier JSON à l\'endroit que tu choisis. Ce fichier n\'est pas chiffré et contient le texte de tes lettres, même scellées. Il ne quitte l\'appli que par ton geste ; ce qu\'en fait ensuite le dossier ou l\'appli choisi relève de leurs propres règles.</string>
     <string name="privacy_lock_title">Le verrouillage</string>
     <string name="privacy_lock_body">Si tu l\'actives, l\'appli s\'ouvre avec l\'empreinte, le visage ou le code de ton téléphone, au lancement puis après une minute en arrière-plan. L\'aperçu des applis récentes et les captures d\'écran sont alors bloqués. Quelqu\'un qui connaît le code de ton téléphone peut ouvrir l\'appli.</string>
     <string name="privacy_erase_title">Effacer tes données</string>
-    <string name="privacy_erase_body">Mes données › Supprimer toutes mes données efface la fiche, les dates, les idées, les tâches, les rituels, les choses à faire ensemble, les papiers, les lettres, le mode « Quand l\'autre est malade », les discussions préparées, l\'historique et les rappels, puis ramène l\'appli à son premier lancement. Désinstaller l\'appli a le même effet. Les fichiers que tu as exportés restent où tu les as enregistrés : c\'est à toi de les supprimer.</string>
+    <string name="privacy_erase_body">Mes données › Supprimer toutes mes données efface la fiche, les dates, les idées, les tâches, les rituels, les choses à faire ensemble, les papiers, les lettres, les pauses, le mode « Quand l\'autre est malade », les discussions préparées, l\'historique et les rappels, puis ramène l\'appli à son premier lancement. Désinstaller l\'appli a le même effet. Les fichiers que tu as exportés restent où tu les as enregistrés : c\'est à toi de les supprimer.</string>
     <string name="privacy_third_title">Une donnée sur un tiers</string>
     <string name="privacy_third_body">La fiche de ton ou ta partenaire concerne une autre personne. Elle reste chez toi, dans ton téléphone, et n\'est montrée à personne. Ne note que ce que tu serais à l\'aise de lui montrer.</string>
     <string name="today_open_couple">Notre couple</string>
@@ -577,4 +577,15 @@
     <string name="letters_deleted">Lettre supprimée</string>
     <string name="letters_notif_title">Une lettre est prête</string>
     <string name="letters_notif_text">Ouvre l\'appli pour la lire.</string>
+    <string name="pause_title">Faire une pause</string>
+    <string name="settings_pause_body">Une semaine à un mois sans attention du jour, sans briser ta série</string>
+    <string name="pause_intro">Vacances, grosse période, besoin de souffler : l\'appli se met en retrait. Plus d\'attention du jour ni d\'invitations, et ta série t\'attend sans se briser. Les tâches du foyer restent là, et les rappels de dates, d\'échéances et de lettres continuent.</string>
+    <string name="pause_choose">Pour combien de temps ?</string>
+    <string name="pause_one_week">Une semaine</string>
+    <string name="pause_two_weeks">Deux semaines</string>
+    <string name="pause_one_month">Un mois</string>
+    <string name="pause_active">En pause jusqu\'au %1$s inclus</string>
+    <string name="pause_resume">Reprendre maintenant</string>
+    <string name="today_pause_title">Tu es en pause</string>
+    <string name="today_pause_body">Jusqu\'au %1$s inclus. Rien à faire ici en attendant : ta série reprendra là où tu l\'as laissée.</string>
 </resources>

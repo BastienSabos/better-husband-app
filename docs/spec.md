@@ -148,7 +148,9 @@ papiers et échéances (depuis les tâches du foyer : date limite, rappel un moi
 ponctuel, notification neutre sur l'écran verrouillé), quand l'autre est malade (trois gestes simples par jour sur
 un écran dédié et un geste sur l'accueil, pendant 14 jours au plus ; seul le jour de début est noté, sans détail sur la maladie, et effacé à l'arrêt ou après 14 jours ;
 renvoi vers le médecin, le 15 ou le 112), lettre pour plus tard (écrite aujourd'hui, scellée jusqu'à une date
-choisie, un rappel neutre le jour venu qui ne dit rien du contenu, jamais envoyée par l'appli ; depuis le carnet d'idées), mode pause.
+choisie, un rappel neutre le jour venu qui ne dit rien du contenu, jamais envoyée par l'appli ; depuis le carnet d'idées), mode pause (depuis les réglages : une semaine, deux ou un mois, fin automatique ou
+« Reprendre maintenant » ; plus d'attention du jour ni d'invitations, la série enjambe ces jours sans les compter ;
+les tâches, la prochaine date et les rappels restent).
 
 Repoussés à une v2.x : module enfants, planificateur de soirées, mode charge mentale complet.
 

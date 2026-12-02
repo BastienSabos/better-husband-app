@@ -8,16 +8,18 @@ import java.time.temporal.TemporalAdjusters
 object StreakMath {
     /**
      * Longueur de la série en cours. Elle ne se brise qu'à la fin de la journée : tant qu'[today] n'est pas fait, on
-     * compte à partir d'hier. Une série qui ne touche ni aujourd'hui ni hier est terminée (0).
+     * compte à partir d'hier. Une série qui ne touche ni aujourd'hui ni hier est terminée (0). Les jours de [paused]
+     * (mode pause) sont enjambés : ils ne comptent pas, mais ne brisent rien.
      */
     fun current(
         doneDays: Set<LocalDate>,
         today: LocalDate,
+        paused: Set<LocalDate> = emptySet(),
     ): Int {
-        var day = if (today in doneDays) today else today.minusDays(1)
+        var day = if (today in doneDays || today in paused) today else today.minusDays(1)
         var length = 0
-        while (day in doneDays) {
-            length++
+        while (day in doneDays || day in paused) {
+            if (day in doneDays) length++
             day = day.minusDays(1)
         }
         return length

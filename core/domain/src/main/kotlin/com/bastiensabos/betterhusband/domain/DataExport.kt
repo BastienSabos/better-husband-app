@@ -8,6 +8,7 @@ import com.bastiensabos.betterhusband.domain.model.ImportantDate
 import com.bastiensabos.betterhusband.domain.model.Letter
 import com.bastiensabos.betterhusband.domain.model.Paper
 import com.bastiensabos.betterhusband.domain.model.Partner
+import com.bastiensabos.betterhusband.domain.model.PausePeriod
 import com.bastiensabos.betterhusband.domain.model.Ritual
 import com.bastiensabos.betterhusband.domain.model.TalkPrep
 import com.bastiensabos.betterhusband.domain.model.TogetherItem
@@ -29,6 +30,7 @@ data class UserDataSnapshot(
     val papers: List<Paper> = emptyList(),
     val careModeSince: LocalDate? = null,
     val letters: List<Letter> = emptyList(),
+    val pauses: List<PausePeriod> = emptyList(),
 )
 
 /**
@@ -90,6 +92,7 @@ object DataExport {
             "papers" to papers.map { it.toTree() },
             "careModeSince" to careModeSince?.toString(),
             "letters" to letters.map { it.toTree() },
+            "pauses" to pauses.map { linkedMapOf("startedOn" to it.startedOn.toString(), "until" to it.until.toString()) },
         )
 
     private fun CoupleProfile.toTree(): Map<String, Any?> =

@@ -13,6 +13,7 @@ import com.bastiensabos.betterhusband.data.local.dao.ImportantDateDao
 import com.bastiensabos.betterhusband.data.local.dao.LetterDao
 import com.bastiensabos.betterhusband.data.local.dao.PaperDao
 import com.bastiensabos.betterhusband.data.local.dao.PartnerDao
+import com.bastiensabos.betterhusband.data.local.dao.PausePeriodDao
 import com.bastiensabos.betterhusband.data.local.dao.RitualDao
 import com.bastiensabos.betterhusband.data.local.dao.TalkPrepDao
 import com.bastiensabos.betterhusband.data.local.dao.TogetherItemDao
@@ -28,6 +29,7 @@ import com.bastiensabos.betterhusband.data.local.entity.ImportantDateEntity
 import com.bastiensabos.betterhusband.data.local.entity.LetterEntity
 import com.bastiensabos.betterhusband.data.local.entity.PaperEntity
 import com.bastiensabos.betterhusband.data.local.entity.PartnerEntity
+import com.bastiensabos.betterhusband.data.local.entity.PausePeriodEntity
 import com.bastiensabos.betterhusband.data.local.entity.RelativeEntity
 import com.bastiensabos.betterhusband.data.local.entity.RitualEntity
 import com.bastiensabos.betterhusband.data.local.entity.SizeEntity
@@ -60,8 +62,9 @@ import com.bastiensabos.betterhusband.data.local.entity.WishEntity
         PaperEntity::class,
         CareModeEntity::class,
         LetterEntity::class,
+        PausePeriodEntity::class,
     ],
-    version = 19,
+    version = 20,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -93,6 +96,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun careModeDao(): CareModeDao
 
     abstract fun letterDao(): LetterDao
+
+    abstract fun pausePeriodDao(): PausePeriodDao
 
     companion object {
         const val NAME = "better_husband.db"

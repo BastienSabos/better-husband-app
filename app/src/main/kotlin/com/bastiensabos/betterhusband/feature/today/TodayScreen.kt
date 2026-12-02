@@ -88,6 +88,7 @@ import kotlinx.coroutines.delay
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.format.TextStyle
 
 data class TodayActions(
@@ -109,6 +110,7 @@ data class TodayActions(
     val onRitualDone: (Long, Boolean) -> Unit = { _, _ -> },
     val onOpenRituals: () -> Unit = {},
     val onOpenCare: () -> Unit = {},
+    val onResumePause: () -> Unit = {},
 )
 
 /** Point d'entrée « stateful » : branche le ViewModel. */
@@ -160,6 +162,7 @@ fun TodayRoute(
                 onRitualDone = viewModel::onRitualDone,
                 onOpenRituals = onOpenRituals,
                 onOpenCare = onOpenCare,
+                onResumePause = viewModel::onResumePause,
             ),
         modifier = modifier,
     )
@@ -198,54 +201,67 @@ fun TodayScreen(
                 }
 
                 is TodayUiState.Ready -> {
-                    if (uiState.attention.done) {
-                        AttentionDoneCard(
-                            uiState.streak,
-                            uiState.attention.reaction,
-                            onReaction = actions.onAttentionReaction,
-                            onUndo = { actions.onAttentionDone(false) },
-                        )
+                    val pausedUntil = uiState.pausedUntil
+                    if (pausedUntil != null) {
+                        // En pause : ni attention ni série ni invitation ; restent les tâches et la prochaine date.
+                        PauseCard(pausedUntil, actions.onResumePause)
+                        uiState.nextDate?.let { PrepareCard(it, uiState.nextDateIdeas, actions.onOpenIdeas) }
+                        TasksSection(uiState, actions)
                     } else {
-                        AttentionCardView(uiState.attention, actions)
-                    }
-                    uiState.careGesture?.let { CareCard(it, actions.onOpenCare) }
-                    StreakCard(uiState.streak, uiState.week, uiState.date)
-                    if (uiState.suggestCoupleProfile) {
+                        if (uiState.attention.done) {
+                            AttentionDoneCard(
+                                uiState.streak,
+                                uiState.attention.reaction,
+                                onReaction = actions.onAttentionReaction,
+                                onUndo = { actions.onAttentionDone(false) },
+                            )
+                        } else {
+                            AttentionCardView(uiState.attention, actions)
+                        }
+                        uiState.careGesture?.let { CareCard(it, actions.onOpenCare) }
+                        StreakCard(uiState.streak, uiState.week, uiState.date)
+                        if (uiState.suggestCoupleProfile) {
+                            PromptCard(
+                                R.string.today_couple_prompt_title,
+                                R.string.today_couple_prompt_body,
+                                R.string.today_couple_prompt_action,
+                                actions.onOpenCoupleProfile,
+                            )
+                        }
+                        uiState.nextDate?.let { PrepareCard(it, uiState.nextDateIdeas, actions.onOpenIdeas) }
+                        TasksSection(uiState, actions)
+                        if (uiState.rituals.isEmpty()) {
+                            PromptCard(
+                                R.string.today_rituals_prompt_title,
+                                R.string.today_rituals_prompt_body,
+                                R.string.today_rituals_prompt_action,
+                                actions.onOpenRituals,
+                            )
+                        } else {
+                            RitualsSection(uiState.rituals, actions)
+                        }
+                        // Portes vers « parler à deux » : une question pour se découvrir, une discussion à préparer, une dispute à réparer.
                         PromptCard(
-                            R.string.today_couple_prompt_title,
-                            R.string.today_couple_prompt_body,
-                            R.string.today_couple_prompt_action,
-                            actions.onOpenCoupleProfile,
+                            R.string.today_questions_title,
+                            R.string.today_questions_body,
+                            R.string.today_questions_action,
+                            actions.onOpenQuestions,
                         )
-                    }
-                    uiState.nextDate?.let { PrepareCard(it, uiState.nextDateIdeas, actions.onOpenIdeas) }
-                    TasksSection(uiState, actions)
-                    if (uiState.rituals.isEmpty()) {
+                        PromptCard(R.string.today_talks_title, R.string.today_talks_body, R.string.today_talks_action, actions.onOpenTalks)
                         PromptCard(
-                            R.string.today_rituals_prompt_title,
-                            R.string.today_rituals_prompt_body,
-                            R.string.today_rituals_prompt_action,
-                            actions.onOpenRituals,
+                            R.string.today_repair_title,
+                            R.string.today_repair_body,
+                            R.string.today_repair_action,
+                            actions.onOpenRepair,
                         )
-                    } else {
-                        RitualsSection(uiState.rituals, actions)
-                    }
-                    // Portes vers « parler à deux » : une question pour se découvrir, une discussion à préparer, une dispute à réparer.
-                    PromptCard(
-                        R.string.today_questions_title,
-                        R.string.today_questions_body,
-                        R.string.today_questions_action,
-                        actions.onOpenQuestions,
-                    )
-                    PromptCard(R.string.today_talks_title, R.string.today_talks_body, R.string.today_talks_action, actions.onOpenTalks)
-                    PromptCard(R.string.today_repair_title, R.string.today_repair_body, R.string.today_repair_action, actions.onOpenRepair)
-                    if (uiState.careGesture == null) {
-                        PromptCard(
-                            R.string.today_care_prompt_title,
-                            R.string.today_care_prompt_body,
-                            R.string.today_care_prompt_action,
-                            actions.onOpenCare,
-                        )
+                        if (uiState.careGesture == null) {
+                            PromptCard(
+                                R.string.today_care_prompt_title,
+                                R.string.today_care_prompt_body,
+                                R.string.today_care_prompt_action,
+                                actions.onOpenCare,
+                            )
+                        }
                     }
                 }
             }
@@ -527,6 +543,26 @@ private fun PromptCard(
             Text(text = stringResource(body), style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
                 Text(stringResource(action))
+            }
+        }
+    }
+}
+
+/** Mode pause : jusqu'à quand, ce qui continue, et de quoi reprendre tout de suite. */
+@Composable
+private fun PauseCard(
+    until: LocalDate,
+    onResume: () -> Unit,
+) {
+    val spacing = AppTheme.spacing
+    val locale = LocalConfiguration.current.locales[0]
+    val untilText = remember(until, locale) { until.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale)) }
+    OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+        Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            Heading(text = stringResource(R.string.today_pause_title), style = MaterialTheme.typography.titleMedium)
+            Text(text = stringResource(R.string.today_pause_body, untilText), style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onResume, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
+                Text(stringResource(R.string.pause_resume))
             }
         }
     }

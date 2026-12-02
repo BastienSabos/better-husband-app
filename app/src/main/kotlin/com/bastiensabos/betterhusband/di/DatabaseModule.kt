@@ -14,6 +14,7 @@ import com.bastiensabos.betterhusband.data.local.MIGRATION_15_16
 import com.bastiensabos.betterhusband.data.local.MIGRATION_16_17
 import com.bastiensabos.betterhusband.data.local.MIGRATION_17_18
 import com.bastiensabos.betterhusband.data.local.MIGRATION_18_19
+import com.bastiensabos.betterhusband.data.local.MIGRATION_19_20
 import com.bastiensabos.betterhusband.data.local.MIGRATION_1_2
 import com.bastiensabos.betterhusband.data.local.MIGRATION_2_3
 import com.bastiensabos.betterhusband.data.local.MIGRATION_3_4
@@ -33,6 +34,7 @@ import com.bastiensabos.betterhusband.data.local.dao.ImportantDateDao
 import com.bastiensabos.betterhusband.data.local.dao.LetterDao
 import com.bastiensabos.betterhusband.data.local.dao.PaperDao
 import com.bastiensabos.betterhusband.data.local.dao.PartnerDao
+import com.bastiensabos.betterhusband.data.local.dao.PausePeriodDao
 import com.bastiensabos.betterhusband.data.local.dao.RitualDao
 import com.bastiensabos.betterhusband.data.local.dao.TalkPrepDao
 import com.bastiensabos.betterhusband.data.local.dao.TogetherItemDao
@@ -86,6 +88,7 @@ object DatabaseModule {
                 MIGRATION_16_17,
                 MIGRATION_17_18,
                 MIGRATION_18_19,
+                MIGRATION_19_20,
             ).build()
     }
 
@@ -130,4 +133,7 @@ object DatabaseModule {
 
     @Provides
     fun provideLetterDao(database: AppDatabase): LetterDao = database.letterDao()
+
+    @Provides
+    fun providePausePeriodDao(database: AppDatabase): PausePeriodDao = database.pausePeriodDao()
 }

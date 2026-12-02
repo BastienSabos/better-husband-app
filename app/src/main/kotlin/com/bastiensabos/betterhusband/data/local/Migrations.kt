@@ -234,6 +234,17 @@ val MIGRATION_18_19 =
         }
     }
 
+/** v20 : les périodes du mode pause, locales, pour que la série enjambe ces jours-là. */
+val MIGRATION_19_20 =
+    object : Migration(19, 20) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `pause_period` " +
+                    "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `started_on` TEXT NOT NULL, `until` TEXT NOT NULL)",
+            )
+        }
+    }
+
 private const val UUID_V4_SQL =
     "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || " +
         "substr('89ab', abs(random()) % 4 + 1, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))"

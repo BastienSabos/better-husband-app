@@ -17,7 +17,7 @@ l'application n'y ajoute rien.
 
 ## Vos données restent sur votre téléphone
 
-La fiche de votre partenaire (prénom, dates, goûts, tailles, proches), vos dates, vos idées, vos tâches, vos rituels, vos choses à faire ensemble, vos papiers et échéances, vos lettres pour plus tard, vos discussions
+La fiche de votre partenaire (prénom, dates, goûts, tailles, proches), vos dates, vos idées, vos tâches, vos rituels, vos choses à faire ensemble, vos papiers et échéances, vos lettres pour plus tard, vos pauses, vos discussions
 préparées, l'historique des attentions et, si vous activez « Quand l'autre est malade », le jour où vous l'avez fait (sans aucun détail
 sur la maladie, effacé à l'arrêt du mode ou au plus tard après 14 jours) sont rangés dans une base chiffrée. Les discussions préparées, les rituels, les choses à faire ensemble, les papiers, les lettres et ce mode ne sont
 jamais partagés, même en mode duo. Sa clé est protégée par le magasin de clés d'Android et n'est ni
@@ -40,7 +40,7 @@ peut ouvrir l'application.
 
 ## Effacer vos données
 
-Mes données › « Supprimer toutes mes données » efface la fiche, les dates, les idées, les tâches, les rituels, les choses à faire ensemble, les papiers, les lettres, le mode « Quand l'autre est malade », les discussions
+Mes données › « Supprimer toutes mes données » efface la fiche, les dates, les idées, les tâches, les rituels, les choses à faire ensemble, les papiers, les lettres, les pauses, le mode « Quand l'autre est malade », les discussions
 préparées, l'historique et les rappels, puis ramène l'application à son premier lancement. Désinstaller l'application a le même effet. Les fichiers
 que vous avez exportés restent où vous les avez enregistrés : c'est à vous de les supprimer.
 

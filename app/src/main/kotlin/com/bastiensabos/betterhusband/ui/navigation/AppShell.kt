@@ -52,6 +52,7 @@ import com.bastiensabos.betterhusband.feature.mydata.MyDataRoute
 import com.bastiensabos.betterhusband.feature.mydata.PrivacyPolicyScreen
 import com.bastiensabos.betterhusband.feature.papers.PapersRoute
 import com.bastiensabos.betterhusband.feature.partner.PartnerProfileRoute
+import com.bastiensabos.betterhusband.feature.pause.PauseRoute
 import com.bastiensabos.betterhusband.feature.questions.QuestionsRoute
 import com.bastiensabos.betterhusband.feature.repair.RepairRoute
 import com.bastiensabos.betterhusband.feature.rituals.RitualsRoute
@@ -84,6 +85,7 @@ object Routes {
     const val PAPERS = "papers"
     const val CARE = "care"
     const val LETTERS = "letters"
+    const val PAUSE = "pause"
 }
 
 /** Un onglet de premier niveau : icône pleine quand il est sélectionné, en contour sinon (Material 3). */
@@ -239,6 +241,7 @@ private fun AppNavHost(nav: NavHostController) {
                 // Version d'essai : le duo n'a pas encore de serveur, il n'apparaît donc pas dans l'APK publié.
                 onOpenDuo = if (BuildConfig.DEBUG) ({ nav.navigate(Routes.DUO) }) else null,
                 onOpenHelp = { nav.navigate(Routes.HELP) },
+                onOpenPause = { nav.navigate(Routes.PAUSE) },
             )
         }
         composable(Routes.COUPLE) { CoupleProfileRoute(onFinish = back) }
@@ -252,6 +255,7 @@ private fun AppNavHost(nav: NavHostController) {
         composable(Routes.RITUALS) { RitualsRoute(onBack = back) }
         composable(Routes.TOGETHER) { TogetherRoute(onBack = back) }
         composable(Routes.PAPERS) { PapersRoute(onBack = back) }
+        composable(Routes.PAUSE) { PauseRoute(onBack = back) }
         composable(Routes.LETTERS) { LettersRoute(onBack = back) }
         composable(Routes.CARE) { CareRoute(onBack = back, onOpenTasks = { nav.openTopLevel(Routes.TASKS) }) }
         composable(Routes.REPAIR) { RepairRoute(onBack = back, onOpenHelp = { nav.navigate(Routes.HELP) }) }

@@ -60,6 +60,26 @@ class TodayScreenTest {
     }
 
     @Test
+    fun `during a pause, the attention and invitations step aside and the pause can end`() {
+        var resumed = false
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                TodayScreen(
+                    uiState = previewReady.copy(pausedUntil = previewReady.date.plusDays(6)),
+                    actions = TodayActions({}, {}, {}, {}, {}, {}, {}, {}, onResumePause = { resumed = true }),
+                )
+            }
+        }
+
+        compose.onNodeWithText("Tu es en pause").assertIsDisplayed()
+        compose.onNodeWithText(previewReady.attention.text).assertDoesNotExist()
+        compose.onNodeWithText("Piocher une question").assertDoesNotExist()
+        compose.onNodeWithText("Reprendre maintenant").performScrollTo().performClick()
+
+        assertThat(resumed).isTrue()
+    }
+
+    @Test
     fun `the care prompt opens the care mode`() {
         var opened = false
         compose.setContent {

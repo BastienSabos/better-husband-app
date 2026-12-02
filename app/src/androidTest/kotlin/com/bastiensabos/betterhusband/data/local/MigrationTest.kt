@@ -316,6 +316,20 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate19To20AddsPausePeriods() {
+        helper.createDatabase(DB_NAME, 19).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 20, true, MIGRATION_19_20)
+
+        db.execSQL("INSERT INTO pause_period (started_on, until) VALUES ('2027-01-20', '2027-01-26')")
+        db.query("SELECT started_on, until FROM pause_period").use {
+            it.moveToFirst()
+            assertThat(it.getString(0)).isEqualTo("2027-01-20")
+            assertThat(it.getString(1)).isEqualTo("2027-01-26")
+        }
+    }
+
     private companion object {
         val UUID_V4 = Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
         const val DB_NAME = "migration-test"

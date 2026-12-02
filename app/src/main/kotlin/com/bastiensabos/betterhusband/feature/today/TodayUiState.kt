@@ -35,6 +35,8 @@ sealed interface TodayUiState {
         val rituals: List<TodayRitual> = emptyList(),
         /** Le mode « quand l'autre est malade » est allumé : un geste du jour, `null` sinon. */
         val careGesture: String? = null,
+        /** Mode pause : le dernier jour de la pause en cours, `null` hors pause. */
+        val pausedUntil: LocalDate? = null,
     ) : TodayUiState
 }
 

@@ -57,6 +57,7 @@ class DataExportTest {
         assertThat(json).contains("\"papers\": []")
         assertThat(json).contains("\"careModeSince\": null")
         assertThat(json).contains("\"letters\": []")
+        assertThat(json).contains("\"pauses\": []")
     }
 
     @Test

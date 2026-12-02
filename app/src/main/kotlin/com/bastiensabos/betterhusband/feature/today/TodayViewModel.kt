@@ -11,6 +11,7 @@ import com.bastiensabos.betterhusband.data.repository.CoupleProfileRepository
 import com.bastiensabos.betterhusband.data.repository.HouseholdTaskRepository
 import com.bastiensabos.betterhusband.data.repository.IdeaRepository
 import com.bastiensabos.betterhusband.data.repository.PartnerRepository
+import com.bastiensabos.betterhusband.data.repository.PauseRepository
 import com.bastiensabos.betterhusband.data.repository.RitualRepository
 import com.bastiensabos.betterhusband.domain.AttentionCatalog
 import com.bastiensabos.betterhusband.domain.AttentionContext
@@ -20,6 +21,7 @@ import com.bastiensabos.betterhusband.domain.CareMath
 import com.bastiensabos.betterhusband.domain.IdeaSuggestions
 import com.bastiensabos.betterhusband.domain.MomentCalendar
 import com.bastiensabos.betterhusband.domain.ObserveUpcomingDatesUseCase
+import com.bastiensabos.betterhusband.domain.PauseMath
 import com.bastiensabos.betterhusband.domain.RitualMath
 import com.bastiensabos.betterhusband.domain.StreakMath
 import com.bastiensabos.betterhusband.domain.TaskMath
@@ -29,6 +31,7 @@ import com.bastiensabos.betterhusband.domain.model.CoupleProfile
 import com.bastiensabos.betterhusband.domain.model.HouseholdTask
 import com.bastiensabos.betterhusband.domain.model.Idea
 import com.bastiensabos.betterhusband.domain.model.Partner
+import com.bastiensabos.betterhusband.domain.model.PausePeriod
 import com.bastiensabos.betterhusband.domain.model.Ritual
 import com.bastiensabos.betterhusband.domain.model.RitualRhythm
 import com.bastiensabos.betterhusband.ui.component.UndoNotice
@@ -68,6 +71,7 @@ class TodayViewModel
         private val rituals: RitualRepository,
         private val care: CareRepository,
         private val careGestures: CareGestures,
+        private val pauses: PauseRepository,
         private val observeUpcomingDates: ObserveUpcomingDatesUseCase,
         private val bank: AttentionBank,
         private val clock: Clock,
@@ -114,11 +118,11 @@ class TodayViewModel
                     coupleProfile.observe(),
                     partnerRepository.observePartner(),
                     ideaRepository.observeAll(),
-                    // Plus de cinq flux : l'annulation et le mode « malade » arrivent ensemble.
-                    combine(undo, care.observeSince()) { undoNotice, careSince -> UndoAndCare(undoNotice, careSince) },
+                    // Plus de cinq flux : l'annulation, le mode « malade » et les pauses arrivent ensemble.
+                    combine(undo, care.observeSince(), pauses.observeAll(), ::UndoAndCare),
                     rituals.observeAll(),
                 ) { profile, partner, ideas, undoAndCare, ritualList ->
-                    Extras(profile, partner, ideas, undoAndCare.undo, ritualList, undoAndCare.careSince)
+                    Extras(profile, partner, ideas, undoAndCare.undo, ritualList, undoAndCare.careSince, undoAndCare.pauses)
                 },
             ) { today, log, tasks, dates, extras ->
                 val profile = extras.profile
@@ -140,7 +144,8 @@ class TodayViewModel
                         moreTasks = (due.size - MAX_TASKS).coerceAtLeast(0),
                         nextDate = nextDate,
                         nextDateIdeas = nextDate?.let { IdeaSuggestions.forDate(ideas, it.kind).map { idea -> idea.text } }.orEmpty(),
-                        streak = StreakMath.current(doneDays, today),
+                        streak = StreakMath.current(doneDays, today, PauseMath.pausedDays(extras.pauses, today)),
+                        pausedUntil = PauseMath.active(extras.pauses, today)?.until,
                         week = StreakMath.week(doneDays, today),
                         suggestCoupleProfile = profile == CoupleProfile(),
                         partnerName = partner?.firstName,
@@ -194,6 +199,12 @@ class TodayViewModel
                 swapped.value = skipped
                 attentionLog.save(AttentionLogEntry(today, pickFor(today, log, skipped)))
             }
+        }
+
+        /** Sortir du mode pause avant la date prévue. */
+        fun onResumePause() {
+            refreshDay()
+            viewModelScope.launch { pauses.resume(day.value) }
         }
 
         /** Coche ou décoche un rituel pour aujourd'hui (ou cette semaine). */
@@ -267,6 +278,7 @@ class TodayViewModel
         private data class UndoAndCare(
             val undo: UndoNotice?,
             val careSince: LocalDate?,
+            val pauses: List<PausePeriod>,
         )
 
         private data class Extras(
@@ -276,6 +288,7 @@ class TodayViewModel
             val undo: UndoNotice?,
             val rituals: List<Ritual>,
             val careSince: LocalDate?,
+            val pauses: List<PausePeriod>,
         )
 
         private companion object {

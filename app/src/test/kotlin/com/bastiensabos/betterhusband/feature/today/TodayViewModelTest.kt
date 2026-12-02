@@ -9,6 +9,7 @@ import com.bastiensabos.betterhusband.data.repository.FakeHouseholdTaskRepositor
 import com.bastiensabos.betterhusband.data.repository.FakeIdeaRepository
 import com.bastiensabos.betterhusband.data.repository.FakeImportantDateRepository
 import com.bastiensabos.betterhusband.data.repository.FakePartnerRepository
+import com.bastiensabos.betterhusband.data.repository.FakePauseRepository
 import com.bastiensabos.betterhusband.data.repository.FakeRitualRepository
 import com.bastiensabos.betterhusband.domain.AttentionGroup
 import com.bastiensabos.betterhusband.domain.CareMath
@@ -53,6 +54,7 @@ class TodayViewModelTest {
     private val ideas = FakeIdeaRepository()
     private val rituals = FakeRitualRepository()
     private val care = FakeCareRepository()
+    private val pauses = FakePauseRepository()
 
     private fun viewModel(
         bank: FakeAttentionBank = FakeAttentionBank(),
@@ -67,6 +69,7 @@ class TodayViewModelTest {
         rituals = rituals,
         care = care,
         careGestures = FakeCareGestures(),
+        pauses = pauses,
         observeUpcomingDates = ObserveUpcomingDatesUseCase(FakePartnerRepository(), dates, clock),
         bank = bank,
         clock = clock,
@@ -495,5 +498,24 @@ class TodayViewModelTest {
             collectState(viewModel())
 
             assertThat(care.state.value).isNull()
+        }
+
+    @Test
+    fun `a pause shows until when, keeps the streak, and can end now`() =
+        runTest {
+            log.save(AttentionLogEntry(today.minusDays(3), attentionId = 1, done = true))
+            pauses.start(today.minusDays(2), 7)
+            val viewModel = viewModel()
+            collectState(viewModel)
+
+            assertThat(viewModel.ready().pausedUntil).isEqualTo(today.plusDays(4))
+            assertThat(viewModel.ready().streak).isEqualTo(1)
+
+            viewModel.onResumePause()
+            advanceUntilIdle()
+
+            assertThat(viewModel.ready().pausedUntil).isNull()
+            // Reprise aujourd'hui : hier et avant-hier restent des jours de pause, la série tient jusqu'à ce soir.
+            assertThat(viewModel.ready().streak).isEqualTo(1)
         }
 }

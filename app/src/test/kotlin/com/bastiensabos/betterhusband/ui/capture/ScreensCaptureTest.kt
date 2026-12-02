@@ -49,6 +49,9 @@ import com.bastiensabos.betterhusband.feature.partner.PartnerProfileUiState
 import com.bastiensabos.betterhusband.feature.partner.PartnerSection
 import com.bastiensabos.betterhusband.feature.partner.previewActions
 import com.bastiensabos.betterhusband.feature.partner.previewProfile
+import com.bastiensabos.betterhusband.feature.pause.PauseScreen
+import com.bastiensabos.betterhusband.feature.pause.PauseUiState
+import com.bastiensabos.betterhusband.feature.pause.previewPauseActions
 import com.bastiensabos.betterhusband.feature.questions.QuestionsScreen
 import com.bastiensabos.betterhusband.feature.questions.previewQuestions
 import com.bastiensabos.betterhusband.feature.questions.previewQuestionsActions
@@ -111,6 +114,12 @@ class ScreensCaptureTest {
         }
 
     @Test
+    fun todayPaused() =
+        compose.captureScreen("aujourdhui_pause") {
+            TodayScreen(previewReady.copy(pausedUntil = previewReady.date.plusDays(6)), todayActions)
+        }
+
+    @Test
     fun todayDone() =
         compose.captureScreen("aujourdhui_fait") {
             TodayScreen(
@@ -157,6 +166,9 @@ class ScreensCaptureTest {
 
     @Test
     fun papers() = compose.captureScreen("papiers") { PapersScreen(previewPapersState, previewPapersActions) }
+
+    @Test
+    fun pause() = compose.captureScreen("pause") { PauseScreen(PauseUiState(loaded = true), previewPauseActions) }
 
     @Test
     fun letters() = compose.captureScreen("lettres") { LettersScreen(previewLettersState, previewLettersActions) }

@@ -31,6 +31,7 @@ class AppShellTest {
             Routes.PAPERS,
             Routes.CARE,
             Routes.LETTERS,
+            Routes.PAUSE,
             null,
         ).forEach {
             assertThat(selectedTab(it)).isNull()
