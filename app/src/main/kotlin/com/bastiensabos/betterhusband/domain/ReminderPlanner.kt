@@ -93,12 +93,21 @@ class ReminderPlanner
 
             fun letterKey(letter: Letter): String = "$LETTER_KEY_PREFIX${letter.id}"
 
-            /** Au déclenchement, la lettre visée si elle est toujours fermée et à sa date ; `null` sinon. */
+            /** Retard toléré au déclenchement : un téléphone éteint le jour J ne doit pas faire perdre l'unique rappel. */
+            const val LETTER_LATE_DAYS = 2L
+
+            /** Au déclenchement, la lettre visée si elle est toujours fermée et à sa date (ou un peu après) ; `null` sinon. */
             fun selectDueLetter(
                 letters: List<Letter>,
                 key: String,
                 today: LocalDate,
-            ): Letter? = letters.firstOrNull { letterKey(it) == key && it.openedOn == null && it.openOn == today }
+            ): Letter? =
+                letters.firstOrNull {
+                    letterKey(it) == key &&
+                        it.openedOn == null &&
+                        !today.isBefore(it.openOn) &&
+                        !today.isAfter(it.openOn.plusDays(LETTER_LATE_DAYS))
+                }
 
             /** Au déclenchement, retrouve le papier visé ; `null` s'il a changé ou disparu depuis. */
             fun selectDuePaper(

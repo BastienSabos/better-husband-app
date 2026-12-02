@@ -23,12 +23,12 @@ sur la maladie, effacé à l'arrêt du mode ou au plus tard après 14 jours) son
 jamais partagés, même en mode duo. Sa clé est protégée par le magasin de clés d'Android et n'est ni
 sauvegardée ni transférée : `allowBackup` est désactivé, rien ne part dans Google Drive ni vers un autre téléphone.
 Les rappels (dates, papiers, lettres) sont des notifications locales ; sur l'écran verrouillé, leur texte est neutre et ne
-contient aucune information intime.
+contient aucune information intime ; celui d'une lettre ne dit jamais ce qu'elle contient, même téléphone déverrouillé.
 
 ## Ce qui sort, seulement si vous le décidez
 
 L'export de vos données (Mes données › « Exporter mes données ») écrit un fichier JSON à l'endroit que vous choisissez.
-Ce fichier n'est pas chiffré : l'application vous prévient. Il ne quitte l'application que par votre geste ; ce qu'en
+Ce fichier n'est pas chiffré, et contient le texte de vos lettres, même scellées : l'application vous prévient. Il ne quitte l'application que par votre geste ; ce qu'en
 fait ensuite le dossier ou l'application que vous avez choisi relève de leurs propres règles.
 
 ## Le verrouillage

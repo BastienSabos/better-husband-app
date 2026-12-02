@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -28,6 +29,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -163,16 +170,28 @@ private fun DraftEditor(
             value = draft.openOn,
             onValueChange = actions.onOpenOnChange,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+        if (draft.openOn != null && !LetterMath.isValidOpenOn(draft.openOn, draft.today)) {
+            Text(
+                text = stringResource(R.string.letters_open_on_invalid),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.xs), modifier = Modifier.selectableGroup()) {
             LetterMath.PRESET_MONTHS.forEach { months ->
                 FilterChip(
                     selected = draft.openOn == draft.today.plusMonths(months),
                     onClick = { actions.onPreset(months) },
                     label = { Text(stringResource(presetLabel(months))) },
-                    modifier = Modifier.heightIn(min = spacing.touchTarget),
+                    modifier = Modifier.heightIn(min = spacing.touchTarget).semantics { role = Role.RadioButton },
                 )
             }
         }
+        Text(
+            text = stringResource(R.string.letters_draft_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Button(
             onClick = actions.onSeal,
             enabled = draft.canSeal,
@@ -209,7 +228,11 @@ private fun LetterCard(
                 LetterStatus.READY -> {
                     Heading(text = stringResource(R.string.letters_ready), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.letters_written_on, letter.writtenOn.format(formatter)))
-                    Button(onClick = { actions.onOpen(letter) }, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
+                    val openDescription = stringResource(R.string.letters_open_description, letter.writtenOn.format(formatter))
+                    Button(
+                        onClick = { actions.onOpen(letter) },
+                        modifier = Modifier.heightIn(min = spacing.touchTarget).semantics { contentDescription = openDescription },
+                    ) {
                         Text(stringResource(R.string.letters_open))
                     }
                 }
@@ -222,7 +245,11 @@ private fun LetterCard(
                     Text(letter.body, style = MaterialTheme.typography.bodyLarge)
                 }
             }
-            TextButton(onClick = { actions.onDelete(letter) }, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
+            val deleteDescription = stringResource(R.string.letters_delete_description, letter.writtenOn.format(formatter))
+            TextButton(
+                onClick = { actions.onDelete(letter) },
+                modifier = Modifier.heightIn(min = spacing.touchTarget).semantics { contentDescription = deleteDescription },
+            ) {
                 Text(stringResource(R.string.letters_delete))
             }
         }

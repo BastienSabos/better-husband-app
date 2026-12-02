@@ -106,8 +106,30 @@ class ReminderPlannerTest {
         assertThat(plan.map { it.workName }).containsExactly("reminder-letter-4-j0")
         assertThat(plan.single().triggerAt.toLocalDate()).isEqualTo(LocalDate.of(2027, 3, 20))
         assertThat(ReminderPlanner.selectDueLetter(listOf(letter), "letter-4", LocalDate.of(2027, 3, 20))).isEqualTo(letter)
-        assertThat(ReminderPlanner.selectDueLetter(listOf(letter), "letter-4", LocalDate.of(2027, 3, 21))).isNull()
+        assertThat(ReminderPlanner.selectDueLetter(listOf(letter), "letter-4", LocalDate.of(2027, 3, 19))).isNull()
+        // Travail lancé en retard (téléphone éteint le jour J) : le rappel part quand même, dans une limite.
+        assertThat(ReminderPlanner.selectDueLetter(listOf(letter), "letter-4", LocalDate.of(2027, 3, 22))).isEqualTo(letter)
+        assertThat(ReminderPlanner.selectDueLetter(listOf(letter), "letter-4", LocalDate.of(2027, 3, 23))).isNull()
+        assertThat(
+            ReminderPlanner.selectDueLetter(
+                listOf(letter.copy(openedOn = LocalDate.of(2027, 3, 20))),
+                "letter-4",
+                LocalDate.of(2027, 3, 20),
+            ),
+        ).isNull()
         assertThat(ReminderPlanner.selectDueLetter(emptyList(), "letter-4", LocalDate.of(2027, 3, 20))).isNull()
+    }
+
+    @Test
+    fun `a letter a year away is planned only once the horizon reaches it, and not after nine on its day`() {
+        val letter = Letter(4, "Pour plus tard", LocalDate.of(2027, 3, 10), openOn = LocalDate.of(2028, 3, 10))
+        assertThat(planner.planLetters(listOf(letter))).isEmpty()
+
+        val later = ReminderPlanner(Clock.fixed(Instant.parse("2028-02-20T09:00:00Z"), ZoneOffset.UTC))
+        assertThat(later.planLetters(listOf(letter)).map { it.workName }).containsExactly("reminder-letter-4-j0")
+
+        val sameDayAfterNine = ReminderPlanner(Clock.fixed(Instant.parse("2028-03-10T10:00:00Z"), ZoneOffset.UTC))
+        assertThat(sameDayAfterNine.planLetters(listOf(letter))).isEmpty()
     }
 
     @Test

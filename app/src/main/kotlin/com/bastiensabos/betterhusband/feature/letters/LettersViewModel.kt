@@ -128,9 +128,13 @@ class LettersViewModel
             val text = body.value
             val today = LocalDate.now(clock)
             if (text.isBlank() || !LetterMath.isValidOpenOn(openOn, today)) return
-            body.value = ""
-            savedState[KEY_COMPOSING] = false
-            viewModelScope.launch { repository.add(text, today, openOn) }
+            // L'éditeur ne se ferme qu'une fois la lettre écrite en base : rien ne se perd si l'écriture échoue.
+            viewModelScope.launch {
+                if (repository.add(text, today, openOn) != null) {
+                    body.value = ""
+                    savedState[KEY_COMPOSING] = false
+                }
+            }
         }
 
         /** N'ouvre qu'une lettre arrivée à sa date. */

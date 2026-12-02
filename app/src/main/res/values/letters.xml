@@ -4,17 +4,17 @@
     <string-array name="letter_prompts">
         <item>Ce que j\'aime chez toi en ce moment, et que je ne te dis pas assez</item>
         <item>Un souvenir récent qui me fait sourire</item>
-        <item>Ce que j\'espère pour nous d\'ici l\'ouverture de cette lettre</item>
+        <item>Ce que j\'espère pour nous d\'ici là</item>
         <item>Ce que tu m\'as appris sans le savoir</item>
         <item>Le moment où j\'ai su que je tenais à toi</item>
-        <item>Ce qui est difficile pour nous en ce moment, et pourquoi je reste</item>
-        <item>Une chose que je voudrais qu\'on fasse ensemble avant cette date</item>
-        <item>Merci pour…</item>
+        <item>Ce qui est difficile pour nous en ce moment, et ce qui compte pour moi malgré tout</item>
+        <item>Une chose que je voudrais qu\'on fasse ensemble d\'ici là</item>
+        <item>Un merci que je ne t\'ai pas encore dit</item>
         <item>Ce que je veux que tu te rappelles si on traverse une mauvaise passe</item>
         <item>À quoi ressemble une journée parfaite avec toi</item>
         <item>Ce qui a changé entre nous depuis le début, en mieux</item>
         <item>Une promesse simple que je veux tenir</item>
-        <item>Ce que je ressens quand je te vois avec nos proches</item>
+        <item>Ce que je ressens quand je te vois avec les gens qu\'on aime</item>
         <item>Ce que j\'admire dans ta façon de faire face</item>
         <item>Où j\'aimerais qu\'on soit, dans un an</item>
     </string-array>

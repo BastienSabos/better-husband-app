@@ -58,4 +58,17 @@ class LettersScreenTest {
 
         assertThat(months).isEqualTo(6L)
     }
+
+    @Test
+    fun `an opening date that is not in the future says why the letter cannot be sealed`() {
+        val draft = previewDraftState.draft?.let { it.copy(body = "Un mot", openOn = it.today) }
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                LettersScreen(previewDraftState.copy(draft = draft), previewLettersActions)
+            }
+        }
+
+        compose.onNodeWithText("Choisis une date à partir de demain.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Sceller la lettre").performScrollTo().assertIsNotEnabled()
+    }
 }
