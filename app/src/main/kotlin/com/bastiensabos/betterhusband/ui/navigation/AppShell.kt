@@ -44,6 +44,7 @@ import com.bastiensabos.betterhusband.R
 import com.bastiensabos.betterhusband.feature.couple.CoupleProfileRoute
 import com.bastiensabos.betterhusband.feature.dates.DatesRoute
 import com.bastiensabos.betterhusband.feature.duo.DuoInviteRoute
+import com.bastiensabos.betterhusband.feature.help.HelpRoute
 import com.bastiensabos.betterhusband.feature.ideas.IdeasRoute
 import com.bastiensabos.betterhusband.feature.mydata.MyDataRoute
 import com.bastiensabos.betterhusband.feature.mydata.PrivacyPolicyScreen
@@ -66,6 +67,7 @@ object Routes {
     const val PRIVACY = "privacy"
     const val DUO = "duo"
     const val WISHES = "wishes"
+    const val HELP = "help"
 }
 
 /** Un onglet de premier niveau : icône pleine quand il est sélectionné, en contour sinon (Material 3). */
@@ -209,6 +211,7 @@ private fun AppNavHost(nav: NavHostController) {
                 onOpenMyData = { nav.navigate(Routes.MY_DATA) },
                 // Version d'essai : le duo n'a pas encore de serveur, il n'apparaît donc pas dans l'APK publié.
                 onOpenDuo = if (BuildConfig.DEBUG) ({ nav.navigate(Routes.DUO) }) else null,
+                onOpenHelp = { nav.navigate(Routes.HELP) },
             )
         }
         composable(Routes.COUPLE) { CoupleProfileRoute(onFinish = back) }
@@ -216,5 +219,6 @@ private fun AppNavHost(nav: NavHostController) {
         composable(Routes.PRIVACY) { PrivacyPolicyScreen(onBack = back) }
         composable(Routes.DUO) { DuoInviteRoute(onBack = back) }
         composable(Routes.WISHES) { WishesRoute(onBack = back) }
+        composable(Routes.HELP) { HelpRoute(onBack = back) }
     }
 }

@@ -19,6 +19,7 @@ import com.bastiensabos.betterhusband.feature.dates.DateEditorActions
 import com.bastiensabos.betterhusband.feature.dates.DatesListState
 import com.bastiensabos.betterhusband.feature.dates.DatesScreen
 import com.bastiensabos.betterhusband.feature.dates.DatesUiState
+import com.bastiensabos.betterhusband.feature.help.HelpScreen
 import com.bastiensabos.betterhusband.feature.ideas.IdeasActions
 import com.bastiensabos.betterhusband.feature.ideas.IdeasListState
 import com.bastiensabos.betterhusband.feature.ideas.IdeasScreen
@@ -88,7 +89,13 @@ class ScreensCaptureTest {
     fun navigationBar() = compose.captureScreen("barre_du_bas") { AppNavigationBar(tab = Routes.TODAY, onOpen = {}) }
 
     @Test
-    fun settings() = compose.captureScreen("reglages") { SettingsScreen(onBack = {}, onOpenCoupleProfile = {}, onOpenMyData = {}) }
+    fun settings() =
+        compose.captureScreen("reglages") {
+            SettingsScreen(onBack = {}, onOpenCoupleProfile = {}, onOpenMyData = {}, onOpenHelp = {})
+        }
+
+    @Test
+    fun help() = compose.captureScreen("aide") { HelpScreen(onBack = {}, onContact = { true }) }
 
     @Test
     fun onboarding() = compose.captureScreen("onboarding") { OnboardingScreen(OnboardingUiState(), previewOnboardingActions) }

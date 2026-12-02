@@ -16,7 +16,7 @@ class AppShellTest {
 
     @Test
     fun `a secondary screen hides the bar`() {
-        listOf(Routes.PARTNER, Routes.SETTINGS, Routes.COUPLE, Routes.MY_DATA, Routes.PRIVACY, null).forEach {
+        listOf(Routes.PARTNER, Routes.SETTINGS, Routes.COUPLE, Routes.MY_DATA, Routes.PRIVACY, Routes.HELP, null).forEach {
             assertThat(selectedTab(it)).isNull()
         }
     }
