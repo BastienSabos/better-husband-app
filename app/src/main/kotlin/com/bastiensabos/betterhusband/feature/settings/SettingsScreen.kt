@@ -37,9 +37,9 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenCoupleProfile: () -> Unit,
     onOpenMyData: () -> Unit,
+    onOpenHelp: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenDuo: (() -> Unit)? = null,
-    onOpenHelp: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -77,11 +77,11 @@ private fun SettingsRow(
 @Preview(showBackground = true)
 @Composable
 private fun SettingsScreenPreview() {
-    BetterHusbandTheme(dynamicColor = false) { SettingsScreen(onBack = {}, onOpenCoupleProfile = {}, onOpenMyData = {}) }
+    BetterHusbandTheme(dynamicColor = false) { SettingsScreen(onBack = {}, onOpenCoupleProfile = {}, onOpenMyData = {}, onOpenHelp = {}) }
 }
 
 @Preview(showBackground = true, fontScale = 2f)
 @Composable
 private fun SettingsScreenLargeFontPreview() {
-    BetterHusbandTheme(dynamicColor = false) { SettingsScreen(onBack = {}, onOpenCoupleProfile = {}, onOpenMyData = {}) }
+    BetterHusbandTheme(dynamicColor = false) { SettingsScreen(onBack = {}, onOpenCoupleProfile = {}, onOpenMyData = {}, onOpenHelp = {}) }
 }

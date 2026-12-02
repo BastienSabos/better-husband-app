@@ -16,6 +16,11 @@ class HelpLinesTest {
     }
 
     @Test
+    fun `a screen reader spells the number digit by digit`() {
+        assertThat(HelpLine.DOMESTIC_VIOLENCE.spokenNumber).isEqualTo("3 9 1 9")
+    }
+
+    @Test
     fun `emergencies come first`() {
         assertThat(HelpTopic.entries.first()).isEqualTo(HelpTopic.EMERGENCY)
         assertThat(HelpTopic.EMERGENCY.lines).contains(HelpLine.POLICE)

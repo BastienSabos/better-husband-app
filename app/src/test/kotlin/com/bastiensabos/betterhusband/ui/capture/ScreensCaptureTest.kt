@@ -89,10 +89,13 @@ class ScreensCaptureTest {
     fun navigationBar() = compose.captureScreen("barre_du_bas") { AppNavigationBar(tab = Routes.TODAY, onOpen = {}) }
 
     @Test
-    fun settings() = compose.captureScreen("reglages") { SettingsScreen(onBack = {}, onOpenCoupleProfile = {}, onOpenMyData = {}) }
+    fun settings() =
+        compose.captureScreen("reglages") {
+            SettingsScreen(onBack = {}, onOpenCoupleProfile = {}, onOpenMyData = {}, onOpenHelp = {})
+        }
 
     @Test
-    fun help() = compose.captureScreen("aide") { HelpScreen(onBack = {}, onContact = {}) }
+    fun help() = compose.captureScreen("aide") { HelpScreen(onBack = {}, onContact = { true }) }
 
     @Test
     fun onboarding() = compose.captureScreen("onboarding") { OnboardingScreen(OnboardingUiState(), previewOnboardingActions) }
