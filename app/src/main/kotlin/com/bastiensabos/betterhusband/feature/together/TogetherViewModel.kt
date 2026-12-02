@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -57,6 +58,9 @@ class TogetherViewModel
         private val draft = savedState.getStateFlow(KEY_DRAFT, "")
         private val dialogId = savedState.getStateFlow<Long?>(KEY_DIALOG_ID, null)
 
+        // Lue une fois : la banque ne change pas pendant la vie de l'écran.
+        private val ideas by lazy { suggestions.suggestions() }
+
         /** La chose telle qu'elle était avant la dernière action, tant que « Annuler » est proposé. */
         private var previous: TogetherItem? = null
 
@@ -70,7 +74,7 @@ class TogetherViewModel
                             compareByDescending<TogetherItem> { it.doneOn }.thenByDescending { it.id },
                         ),
                     draft = text,
-                    suggestions = suggestions.suggestions().filterNot { it.lowercase() in taken },
+                    suggestions = ideas.filterNot { it.lowercase() in taken },
                     doneDialog = items.firstOrNull { it.id == openId && it.doneOn == null }?.let { DoneDialogState(it, state.memory) },
                     undo = state.undo,
                 )
@@ -102,11 +106,15 @@ class TogetherViewModel
         }
 
         fun onConfirmDone() {
-            val dialog = uiState.value.doneDialog ?: return
+            val id = dialogId.value ?: return
+            val memory = local.value.memory
             onDismissDone()
-            previous = dialog.item
-            viewModelScope.launch { repository.markDone(dialog.item.id, LocalDate.now(clock), dialog.memory) }
-            local.update { it.copy(undo = UndoNotice(R.string.together_marked_done, dialog.item.id)) }
+            viewModelScope.launch {
+                val item = repository.observeAll().first().firstOrNull { it.id == id && it.doneOn == null } ?: return@launch
+                previous = item
+                repository.markDone(id, LocalDate.now(clock), memory)
+                local.update { it.copy(undo = UndoNotice(R.string.together_marked_done, id)) }
+            }
         }
 
         fun onDelete(item: TogetherItem) {

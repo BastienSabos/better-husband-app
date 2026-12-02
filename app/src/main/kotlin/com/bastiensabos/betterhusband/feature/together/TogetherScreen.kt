@@ -45,11 +45,13 @@ import com.bastiensabos.betterhusband.R
 import com.bastiensabos.betterhusband.domain.model.TogetherItem
 import com.bastiensabos.betterhusband.ui.component.BackTopBar
 import com.bastiensabos.betterhusband.ui.component.Heading
+import com.bastiensabos.betterhusband.ui.component.HideFromRecents
 import com.bastiensabos.betterhusband.ui.component.UndoSnackbarEffect
 import com.bastiensabos.betterhusband.ui.theme.AppTheme
 import com.bastiensabos.betterhusband.ui.theme.BetterHusbandTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 data class TogetherActions(
     val onBack: () -> Unit,
@@ -71,6 +73,8 @@ fun TogetherRoute(
     modifier: Modifier = Modifier,
     viewModel: TogetherViewModel = hiltViewModel(),
 ) {
+    // Les souvenirs sont personnels : l'écran ne s'affiche pas dans les applis récentes.
+    HideFromRecents()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     TogetherScreen(
         uiState = uiState,
@@ -148,6 +152,7 @@ private fun AddField(
             value = uiState.draft,
             onValueChange = actions.onDraftChange,
             label = { Text(stringResource(R.string.together_input_label)) },
+            singleLine = true,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { actions.onAdd() }),
             modifier = Modifier.fillMaxWidth(),
@@ -188,12 +193,12 @@ private fun DoneRow(
     onDelete: () -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
-    val date = remember(item.doneOn, locale) { item.doneOn?.format(DateTimeFormatter.ofPattern("d MMMM yyyy", locale)).orEmpty() }
+    val date = remember(item.doneOn, locale) { item.doneOn?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale)) }
     ListItem(
         headlineContent = { Text(item.text) },
         supportingContent = {
             Column {
-                Text(stringResource(R.string.together_done_on, date))
+                date?.let { Text(stringResource(R.string.together_done_on, it)) }
                 if (item.memory.isNotBlank()) Text(item.memory, fontStyle = FontStyle.Italic)
             }
         },

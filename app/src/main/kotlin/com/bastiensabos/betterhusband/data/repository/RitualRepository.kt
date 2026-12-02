@@ -37,7 +37,7 @@ interface RitualRepository {
         date: LocalDate?,
     )
 
-    /** Remet un rituel supprimé tel quel (« Annuler »). */
+    /** Remet un rituel supprimé tel quel (« Annuler »), sauf si le même a été rajouté entre-temps. */
     suspend fun restore(ritual: Ritual)
 
     suspend fun delete(id: Long)
@@ -88,7 +88,11 @@ class RoomRitualRepository
         ) = dao.setLastDone(id, date)
 
         override suspend fun restore(ritual: Ritual) {
-            dao.upsert(RitualEntity(ritual.id, ritual.title, ritual.rhythm.name, ritual.createdOn, ritual.lastDoneOn))
+            addLock.withLock {
+                if (dao.titlesExcept(ritual.id).none { it.equals(ritual.title, ignoreCase = true) }) {
+                    dao.upsert(RitualEntity(ritual.id, ritual.title, ritual.rhythm.name, ritual.createdOn, ritual.lastDoneOn))
+                }
+            }
         }
 
         override suspend fun delete(id: Long) = dao.delete(id)

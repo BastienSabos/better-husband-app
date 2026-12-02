@@ -16,6 +16,9 @@ interface TogetherItemDao {
     @Query("SELECT text FROM together_item")
     suspend fun texts(): List<String>
 
+    @Query("SELECT text FROM together_item WHERE id != :id")
+    suspend fun textsExcept(id: Long): List<String>
+
     /** Retourne l'identifiant de la ligne (créée ou remplacée). */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: TogetherItemEntity): Long

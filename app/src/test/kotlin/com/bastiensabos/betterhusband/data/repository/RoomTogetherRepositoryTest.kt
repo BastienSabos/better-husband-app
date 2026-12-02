@@ -60,6 +60,19 @@ class RoomTogetherRepositoryTest {
         }
 
     @Test
+    fun `undo does not bring back a thing added again in the meantime`() =
+        runTest {
+            repository.add("Faire du kayak", day)
+            val removed = repository.observeAll().first().single()
+            repository.delete(removed.id)
+            repository.add("Faire du kayak", day)
+
+            repository.restore(removed)
+
+            assertThat(repository.observeAll().first().map { it.text }).containsExactly("Faire du kayak")
+        }
+
+    @Test
     fun `a memory is cut to its maximum length`() =
         runTest {
             repository.add("Faire du kayak", day)
@@ -83,6 +96,8 @@ class RoomTogetherRepositoryTest {
         override fun observeAll(): Flow<List<TogetherItemEntity>> = state
 
         override suspend fun texts(): List<String> = state.value.map { it.text }
+
+        override suspend fun textsExcept(id: Long): List<String> = state.value.filter { it.id != id }.map { it.text }
 
         override suspend fun upsert(entity: TogetherItemEntity): Long {
             val row = if (entity.id == 0L) entity.copy(id = nextId++) else entity

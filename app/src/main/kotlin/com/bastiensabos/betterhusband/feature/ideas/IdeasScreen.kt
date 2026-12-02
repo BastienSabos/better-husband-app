@@ -85,8 +85,8 @@ data class IdeasActions(
 @Composable
 fun IdeasRoute(
     onOpenWishes: () -> Unit,
+    onOpenTogether: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenTogether: () -> Unit = {},
     viewModel: IdeasViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -134,6 +134,11 @@ fun IdeasScreen(
             verticalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
             item { Heading(text = stringResource(R.string.ideas_title), style = MaterialTheme.typography.headlineMedium) }
+            item {
+                OutlinedButton(onClick = actions.onOpenTogether, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {
+                    Text(stringResource(R.string.together_open))
+                }
+            }
             if (uiState.wishesAvailable) {
                 item {
                     OutlinedButton(onClick = actions.onOpenWishes, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {
@@ -162,11 +167,6 @@ fun IdeasScreen(
                     ) {
                         Text(stringResource(R.string.ideas_add))
                     }
-                }
-            }
-            item {
-                OutlinedButton(onClick = actions.onOpenTogether, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {
-                    Text(stringResource(R.string.together_open))
                 }
             }
 

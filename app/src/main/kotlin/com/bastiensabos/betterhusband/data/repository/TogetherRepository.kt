@@ -36,7 +36,10 @@ interface TogetherRepository {
         memory: String,
     )
 
-    /** Remet une chose telle qu'elle était (« Annuler » après une suppression ou un « C'est fait »). */
+    /**
+     * Remet une chose telle qu'elle était (« Annuler » après une suppression ou un « C'est fait »), sauf si la même a été
+     * rajoutée entre-temps.
+     */
     suspend fun restore(item: TogetherItem)
 
     suspend fun delete(id: Long)
@@ -76,7 +79,11 @@ class RoomTogetherRepository
         ) = dao.setDone(id, date, memory.trim().take(TogetherItem.MAX_MEMORY_LENGTH))
 
         override suspend fun restore(item: TogetherItem) {
-            dao.upsert(TogetherItemEntity(item.id, item.text, item.createdOn, item.doneOn, item.memory))
+            addLock.withLock {
+                if (dao.textsExcept(item.id).none { it.equals(item.text, ignoreCase = true) }) {
+                    dao.upsert(TogetherItemEntity(item.id, item.text, item.createdOn, item.doneOn, item.memory))
+                }
+            }
         }
 
         override suspend fun delete(id: Long) = dao.delete(id)

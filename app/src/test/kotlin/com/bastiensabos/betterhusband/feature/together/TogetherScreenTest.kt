@@ -38,7 +38,7 @@ class TogetherScreenTest {
             }
         }
 
-        compose.onNodeWithContentDescription("C'est fait : ${first.text}").performClick()
+        compose.onNodeWithContentDescription("Marquer comme fait : ${first.text}").performClick()
 
         assertThat(opened).isEqualTo(first)
     }
@@ -73,6 +73,23 @@ class TogetherScreenTest {
     }
 
     @Test
+    fun `a thing is removed from its bin, to do or already done`() {
+        val removed = mutableListOf<TogetherItem>()
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                TogetherScreen(previewTogetherState, previewTogetherActions.copy(onDelete = { removed += it }))
+            }
+        }
+        val done = previewTogetherState.done.first()
+
+        compose.onNodeWithContentDescription("Retirer\u00A0: ${first.text}").performClick()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Retirer\u00A0: ${done.text}"))
+        compose.onNodeWithContentDescription("Retirer\u00A0: ${done.text}").performClick()
+
+        assertThat(removed).containsExactly(first, done).inOrder()
+    }
+
+    @Test
     fun `the done dialog saves or cancels`() {
         var saved = false
         var cancelled = false
@@ -85,7 +102,7 @@ class TogetherScreenTest {
             }
         }
 
-        compose.onNodeWithText("Un mot pour s'en souvenir (facultatif)").assertExists()
+        compose.onNodeWithText("Un mot pour t'en souvenir (facultatif)").assertExists()
         compose.onNodeWithText("Enregistrer").performClick()
         compose.onNodeWithText("Annuler").performClick()
 

@@ -31,6 +31,7 @@ class FakeTogetherRepository(
     }
 
     override suspend fun restore(item: TogetherItem) {
+        if (state.value.any { it.id != item.id && it.text.equals(item.text, ignoreCase = true) }) return
         state.value = (state.value.filterNot { it.id == item.id } + item).sortedBy { it.id }
     }
 

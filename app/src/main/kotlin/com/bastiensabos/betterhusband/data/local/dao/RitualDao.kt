@@ -16,6 +16,9 @@ interface RitualDao {
     @Query("SELECT title FROM ritual")
     suspend fun titles(): List<String>
 
+    @Query("SELECT title FROM ritual WHERE id != :id")
+    suspend fun titlesExcept(id: Long): List<String>
+
     /** Retourne l'identifiant de la ligne (créée ou remplacée). */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: RitualEntity): Long

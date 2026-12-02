@@ -67,6 +67,19 @@ class RoomRitualRepositoryTest {
         }
 
     @Test
+    fun `undo does not bring back a ritual added again in the meantime`() =
+        runTest {
+            repository.add("Une balade", RitualRhythm.WEEKLY, day)
+            val removed = repository.observeAll().first().single()
+            repository.delete(removed.id)
+            repository.add("Une balade", RitualRhythm.WEEKLY, day)
+
+            repository.restore(removed)
+
+            assertThat(repository.observeAll().first().map { it.title }).containsExactly("Une balade")
+        }
+
+    @Test
     fun `an unknown rhythm from a newer version is kept as weekly`() =
         runTest {
             dao.upsert(RitualEntity(title = "Un pique-nique", rhythm = "MONTHLY", createdOn = day, lastDoneOn = null))
@@ -87,6 +100,8 @@ class RoomRitualRepositoryTest {
         override fun observeAll(): Flow<List<RitualEntity>> = state
 
         override suspend fun titles(): List<String> = state.value.map { it.title }
+
+        override suspend fun titlesExcept(id: Long): List<String> = state.value.filter { it.id != id }.map { it.title }
 
         override suspend fun upsert(entity: RitualEntity): Long {
             val row = if (entity.id == 0L) entity.copy(id = nextId++) else entity

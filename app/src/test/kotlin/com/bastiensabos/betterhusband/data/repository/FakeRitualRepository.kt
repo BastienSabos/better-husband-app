@@ -32,6 +32,7 @@ class FakeRitualRepository(
     }
 
     override suspend fun restore(ritual: Ritual) {
+        if (state.value.any { it.id != ritual.id && it.title.equals(ritual.title, ignoreCase = true) }) return
         state.value = (state.value.filterNot { it.id == ritual.id } + ritual).sortedBy { it.id }
     }
 
