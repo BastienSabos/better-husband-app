@@ -19,8 +19,9 @@ class FakeRitualRepository(
         rhythm: RitualRhythm,
         createdOn: LocalDate,
     ) {
-        if (title.isBlank()) return
-        state.value = state.value + Ritual(nextId++, title.trim(), rhythm, createdOn)
+        val clean = title.trim().take(Ritual.MAX_TITLE_LENGTH)
+        if (clean.isEmpty() || state.value.any { it.title.equals(clean, ignoreCase = true) }) return
+        state.value = state.value + Ritual(nextId++, clean, rhythm, createdOn)
     }
 
     override suspend fun setLastDone(

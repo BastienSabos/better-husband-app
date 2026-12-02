@@ -1,5 +1,6 @@
 package com.bastiensabos.betterhusband.feature.rituals
 
+import androidx.lifecycle.SavedStateHandle
 import com.bastiensabos.betterhusband.R
 import com.bastiensabos.betterhusband.data.repository.FakeRitualRepository
 import com.bastiensabos.betterhusband.data.repository.RitualSuggestions
@@ -23,6 +24,7 @@ class RitualsViewModelTest {
     @get:Rule val mainRule = MainDispatcherRule()
 
     private val today = LocalDate.of(2027, 1, 20)
+    private val savedState = SavedStateHandle()
     private val clock = Clock.fixed(Instant.parse("2027-01-20T09:00:00Z"), ZoneOffset.UTC)
     private val repository = FakeRitualRepository(listOf(Ritual(1, "Un café ensemble", RitualRhythm.DAILY, today)))
     private val suggestions =
@@ -32,7 +34,7 @@ class RitualsViewModelTest {
         }
 
     // Créé au premier usage, donc après MainDispatcherRule : sinon viewModelScope part sur un autre Main.
-    private val viewModel by lazy { RitualsViewModel(repository, suggestions, clock) }
+    private val viewModel by lazy { RitualsViewModel(repository, suggestions, clock, savedState) }
 
     private fun TestScope.collectState() {
         backgroundScope.launch { viewModel.uiState.collect {} }
@@ -96,5 +98,47 @@ class RitualsViewModelTest {
             advanceUntilIdle()
 
             assertThat(repository.state.value).containsExactly(ritual)
+        }
+
+    @Test
+    fun `a double tap on an idea adds it once`() =
+        runTest {
+            collectState()
+
+            viewModel.onAddSuggestion("Un câlin au retour")
+            viewModel.onAddSuggestion("Un câlin au retour")
+            advanceUntilIdle()
+
+            assertThat(repository.state.value.map { it.title }).containsExactly("Un café ensemble", "Un câlin au retour")
+        }
+
+    @Test
+    fun `the text being typed and its rhythm survive the process being killed`() =
+        runTest {
+            collectState()
+            viewModel.onDraftRhythmChange(RitualRhythm.WEEKLY)
+            viewModel.onDraftChange("Un resto par mois")
+
+            val recreated = RitualsViewModel(repository, suggestions, clock, savedState)
+            backgroundScope.launch { recreated.uiState.collect {} }
+            advanceUntilIdle()
+
+            assertThat(recreated.uiState.value.draft).isEqualTo("Un resto par mois")
+            assertThat(recreated.uiState.value.draftRhythm).isEqualTo(RitualRhythm.WEEKLY)
+        }
+
+    @Test
+    fun `undo after two removals only brings back the last one`() =
+        runTest {
+            repository.state.value += Ritual(2, "Une balade", RitualRhythm.WEEKLY, today)
+            collectState()
+            val (first, second) = repository.state.value
+
+            viewModel.onDelete(first)
+            viewModel.onDelete(second)
+            viewModel.onUndo()
+            advanceUntilIdle()
+
+            assertThat(repository.state.value).containsExactly(second)
         }
 }

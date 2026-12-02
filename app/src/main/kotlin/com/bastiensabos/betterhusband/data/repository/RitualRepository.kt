@@ -13,6 +13,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,7 +24,7 @@ interface RitualRepository {
     /** Dans l'ordre d'ajout. */
     fun observeAll(): Flow<List<Ritual>>
 
-    /** Ajoute un rituel ; titre vide : ne fait rien. */
+    /** Ajoute un rituel ; titre vide ou déjà présent (casse ignorée) : ne fait rien. */
     suspend fun add(
         title: String,
         rhythm: RitualRhythm,
@@ -49,6 +51,9 @@ class RoomRitualRepository
     constructor(
         private val dao: RitualDao,
     ) : RitualRepository {
+        // Lecture puis écriture : un double appui ne doit pas passer entre les deux.
+        private val addLock = Mutex()
+
         override fun observeAll(): Flow<List<Ritual>> =
             dao.observeAll().map { rows ->
                 rows.map {
@@ -68,9 +73,13 @@ class RoomRitualRepository
             rhythm: RitualRhythm,
             createdOn: LocalDate,
         ) {
-            val clean = title.trim().take(MAX_TITLE_LENGTH)
+            val clean = title.trim().take(Ritual.MAX_TITLE_LENGTH)
             if (clean.isEmpty()) return
-            dao.upsert(RitualEntity(title = clean, rhythm = rhythm.name, createdOn = createdOn, lastDoneOn = null))
+            addLock.withLock {
+                if (dao.titles().none { it.equals(clean, ignoreCase = true) }) {
+                    dao.upsert(RitualEntity(title = clean, rhythm = rhythm.name, createdOn = createdOn, lastDoneOn = null))
+                }
+            }
         }
 
         override suspend fun setLastDone(
@@ -85,10 +94,6 @@ class RoomRitualRepository
         override suspend fun delete(id: Long) = dao.delete(id)
 
         override suspend fun deleteAll() = dao.deleteAll()
-
-        private companion object {
-            const val MAX_TITLE_LENGTH = 120
-        }
     }
 
 /** Rituels proposés (`res/values/rituals.xml`), par rythme. */

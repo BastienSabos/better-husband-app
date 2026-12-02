@@ -220,7 +220,7 @@ internal val previewRitualsState =
                 Ritual(1, "Un câlin de six secondes au retour", RitualRhythm.DAILY, LocalDate.of(2027, 1, 4)),
                 Ritual(2, "Une soirée à deux, même à la maison", RitualRhythm.WEEKLY, LocalDate.of(2027, 1, 4)),
             ),
-        suggestions = listOf("Un vrai bisou en se quittant le matin", "Dix minutes sans téléphone pour se parler le soir"),
+        suggestions = listOf("Un bisou sans se presser, en se quittant le matin", "Dix minutes sans téléphone pour se parler le soir"),
     )
 
 internal val previewRitualsActions = RitualsActions({}, {}, {}, {}, {}, {})
@@ -237,4 +237,10 @@ private fun RitualsEmptyLargeFontPreview() {
     BetterHusbandTheme(dynamicColor = false) {
         RitualsScreen(RitualsUiState(rituals = emptyList(), suggestions = previewRitualsState.suggestions), previewRitualsActions)
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RitualsLoadingPreview() {
+    BetterHusbandTheme(dynamicColor = false) { RitualsScreen(RitualsUiState(), previewRitualsActions) }
 }

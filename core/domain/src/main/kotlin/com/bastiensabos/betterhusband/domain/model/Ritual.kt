@@ -16,4 +16,9 @@ data class Ritual(
     val createdOn: LocalDate,
     /** Dernier jour où il a été fait ; `null` s'il ne l'a jamais été (ou a été décoché). */
     val lastDoneOn: LocalDate? = null,
-)
+) {
+    companion object {
+        /** Un titre court : il s'affiche sur l'accueil. */
+        const val MAX_TITLE_LENGTH = 120
+    }
+}

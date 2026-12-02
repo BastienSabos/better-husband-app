@@ -637,7 +637,11 @@ private fun RitualsSection(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = actions.onOpenRituals, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
+            val manageDescription = stringResource(R.string.today_rituals_manage_description)
+            TextButton(
+                onClick = actions.onOpenRituals,
+                modifier = Modifier.heightIn(min = spacing.touchTarget).semantics { contentDescription = manageDescription },
+            ) {
                 Text(stringResource(R.string.today_rituals_manage))
             }
         }

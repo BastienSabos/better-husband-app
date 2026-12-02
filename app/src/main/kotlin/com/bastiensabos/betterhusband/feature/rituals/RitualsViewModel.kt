@@ -1,5 +1,6 @@
 package com.bastiensabos.betterhusband.feature.rituals
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bastiensabos.betterhusband.R
@@ -41,34 +42,48 @@ class RitualsViewModel
         private val repository: RitualRepository,
         private val suggestions: RitualSuggestions,
         private val clock: Clock,
+        private val savedState: SavedStateHandle,
     ) : ViewModel() {
         private val local = MutableStateFlow(RitualsUiState())
+
+        // La saisie en cours survit à la mort du processus ; le reste se relit dans la base.
+        private val draft = savedState.getStateFlow(KEY_DRAFT, "")
+        private val draftRhythm = savedState.getStateFlow(KEY_RHYTHM, RitualRhythm.DAILY.name)
 
         /** Le dernier rituel supprimé, tant que « Annuler » est proposé. */
         private var deleted: Ritual? = null
 
         val uiState: StateFlow<RitualsUiState> =
-            combine(repository.observeAll(), local) { rituals, state ->
+            combine(repository.observeAll(), local, draft, draftRhythm) { rituals, state, text, rhythmName ->
+                val rhythm = RitualRhythm.entries.firstOrNull { it.name == rhythmName } ?: RitualRhythm.DAILY
                 val taken = rituals.mapTo(mutableSetOf()) { it.title.lowercase() }
                 state.copy(
                     rituals = RitualMath.sorted(rituals),
-                    suggestions = suggestions.suggestions(state.draftRhythm).filterNot { it.lowercase() in taken },
+                    draft = text,
+                    draftRhythm = rhythm,
+                    suggestions = suggestions.suggestions(rhythm).filterNot { it.lowercase() in taken },
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), RitualsUiState())
 
-        fun onDraftChange(value: String) = local.update { it.copy(draft = value.take(MAX_TITLE_LENGTH)) }
-
-        fun onDraftRhythmChange(value: RitualRhythm) = local.update { it.copy(draftRhythm = value) }
-
-        fun onAdd() {
-            val state = local.value
-            if (!state.canAdd) return
-            // Le champ est vidé tout de suite : un double appui n'ajoute pas deux fois le même rituel.
-            local.update { it.copy(draft = "") }
-            add(state.draft, state.draftRhythm)
+        fun onDraftChange(value: String) {
+            savedState[KEY_DRAFT] = value.take(Ritual.MAX_TITLE_LENGTH)
         }
 
-        fun onAddSuggestion(title: String) = add(title, local.value.draftRhythm)
+        fun onDraftRhythmChange(value: RitualRhythm) {
+            savedState[KEY_RHYTHM] = value.name
+        }
+
+        fun onAdd() {
+            val text = draft.value
+            if (text.isBlank()) return
+            // Le champ est vidé tout de suite ; le dépôt ignore de toute façon un titre déjà présent.
+            savedState[KEY_DRAFT] = ""
+            add(text, currentRhythm())
+        }
+
+        fun onAddSuggestion(title: String) = add(title, currentRhythm())
+
+        private fun currentRhythm(): RitualRhythm = RitualRhythm.entries.firstOrNull { it.name == draftRhythm.value } ?: RitualRhythm.DAILY
 
         fun onDelete(ritual: Ritual) {
             deleted = ritual
@@ -97,6 +112,7 @@ class RitualsViewModel
 
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
-            const val MAX_TITLE_LENGTH = 120
+            const val KEY_DRAFT = "ritual_draft"
+            const val KEY_RHYTHM = "ritual_draft_rhythm"
         }
     }

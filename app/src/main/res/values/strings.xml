@@ -221,7 +221,7 @@
     <string name="privacy_collect_title">Rien n\'est collecté</string>
     <string name="privacy_collect_body">Pas de compte, pas de pub, pas de mesure d\'audience, pas de rapport de plantage tiers. L\'appli n\'envoie rien à personne : ni la fiche de ton ou ta partenaire, ni tes idées, ni tes tâches, ni ton usage. Si tu as autorisé Android à envoyer des diagnostics à Google, le système peut lui transmettre des rapports de plantage ; l\'appli n\'y ajoute rien.</string>
     <string name="privacy_local_title">Tes données restent sur ton téléphone</string>
-    <string name="privacy_local_body">La fiche de ton ou ta partenaire, tes dates, tes idées, tes tâches, tes rituels, tes discussions préparées et l\'historique des attentions sont rangés dans une base chiffrée. Les discussions préparées ne sont jamais partagées, même en duo. Sa clé est protégée par le magasin de clés d\'Android et n\'est ni sauvegardée ni transférée : rien ne part dans Google Drive ni vers un autre téléphone. Les rappels sont des notifications locales, avec un texte neutre.</string>
+    <string name="privacy_local_body">La fiche de ton ou ta partenaire, tes dates, tes idées, tes tâches, tes rituels, tes discussions préparées et l\'historique des attentions sont rangés dans une base chiffrée. Les discussions préparées et les rituels ne sont jamais partagés, même en duo. Sa clé est protégée par le magasin de clés d\'Android et n\'est ni sauvegardée ni transférée : rien ne part dans Google Drive ni vers un autre téléphone. Les rappels sont des notifications locales, avec un texte neutre.</string>
     <string name="privacy_export_title">Ce qui sort, seulement si tu le décides</string>
     <string name="privacy_export_body">L\'export de tes données (Mes données › Exporter) écrit un fichier JSON à l\'endroit que tu choisis. Ce fichier n\'est pas chiffré. Il ne quitte l\'appli que par ton geste ; ce qu\'en fait ensuite le dossier ou l\'appli choisi relève de leurs propres règles.</string>
     <string name="privacy_lock_title">Le verrouillage</string>
@@ -450,8 +450,8 @@
     <string name="today_reaction_unnoticed_note">Ça arrive : un geste discret passe parfois inaperçu. Cette idée pourra revenir.</string>
     <!-- Rituels du quotidien -->
     <string name="rituals_title">Nos rituels</string>
-    <string name="rituals_intro">De petits rendez-vous à deux, qui reviennent chaque jour ou chaque semaine. Ils se cochent depuis l\'accueil, sans série ni compteur.</string>
-    <string name="rituals_mine_title">Déjà choisis</string>
+    <string name="rituals_intro">De petits rendez-vous à deux, chaque jour ou chaque semaine. Tu les coches depuis l\'accueil.</string>
+    <string name="rituals_mine_title">Tes rituels</string>
     <string name="rituals_empty">Aucun rituel pour l\'instant. Choisis-en un parmi les idées plus bas, ou écris le tien.</string>
     <string name="rituals_add_title">Ajouter un rituel</string>
     <string name="rituals_daily">Chaque jour</string>
@@ -464,8 +464,9 @@
     <string name="rituals_deleted">Rituel retiré</string>
     <string name="today_rituals_title">Nos rituels</string>
     <string name="today_rituals_manage">Gérer</string>
-    <string name="today_rituals_weekly">Cette semaine</string>
+    <string name="today_rituals_manage_description">Gérer nos rituels</string>
+    <string name="today_rituals_weekly">Chaque semaine</string>
     <string name="today_rituals_prompt_title">Un petit rituel à deux ?</string>
-    <string name="today_rituals_prompt_body">Un café ensemble le matin, une balade le dimanche : de petits rendez-vous qui comptent.</string>
+    <string name="today_rituals_prompt_body">Un café ensemble le matin, une balade le dimanche : de petits rendez-vous à deux.</string>
     <string name="today_rituals_prompt_action">Choisir nos rituels</string>
 </resources>
