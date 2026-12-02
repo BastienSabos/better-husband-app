@@ -13,7 +13,9 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import java.time.Clock
 import java.time.Instant
+import java.time.ZoneOffset
 
 class TalksViewModelTest {
     @get:Rule val mainRule = MainDispatcherRule()
@@ -22,9 +24,10 @@ class TalksViewModelTest {
     private val repository =
         FakeTalkPrepRepository(listOf(TalkPrep(1, "Les vacances", request = "Une semaine à nous", createdAt = created)))
     private val savedState = SavedStateHandle()
+    private val clock = Clock.fixed(Instant.parse("2027-01-20T09:00:00Z"), ZoneOffset.UTC)
 
     // Créé au premier usage, donc après MainDispatcherRule : sinon viewModelScope part sur un autre Main.
-    private val viewModel by lazy { TalksViewModel(repository, savedState) }
+    private val viewModel by lazy { TalksViewModel(repository, savedState, clock) }
 
     private fun TestScope.collectState() {
         backgroundScope.launch { viewModel.uiState.collect {} }
@@ -133,17 +136,56 @@ class TalksViewModelTest {
         }
 
     @Test
-    fun `an open sheet survives the death of the process`() =
+    fun `an existing sheet whose topic was erased keeps its old topic and the rest of the edits`() =
         runTest {
             collectState()
+
+            viewModel.onOpen(repository.state.value.single())
+            viewModel.onAnswerChange(TalkField.TOPIC, "")
+            viewModel.onAnswerChange(TalkField.NEED, "Du calme")
+            viewModel.onClose()
+            advanceUntilIdle()
+
+            val saved = repository.state.value.single()
+            assertThat(saved.topic).isEqualTo("Les vacances")
+            assertThat(saved.need).isEqualTo("Du calme")
+        }
+
+    @Test
+    fun `leaving the app saves the open sheet without closing it, once`() =
+        runTest {
+            collectState()
+
             viewModel.onNew()
             viewModel.onAnswerChange(TalkField.TOPIC, "Le budget")
+            viewModel.onLeaveForeground()
+            advanceUntilIdle()
             viewModel.onAnswerChange(TalkField.FEELING, "Ça me pèse")
+            viewModel.onLeaveForeground()
+            advanceUntilIdle()
 
-            val restored = TalksViewModel(repository, savedState).uiState.value.editor
+            assertThat(viewModel.uiState.value.editor).isNotNull()
+            val saved = repository.state.value.single { it.topic == "Le budget" }
+            assertThat(saved.feeling).isEqualTo("Ça me pèse")
+            assertThat(repository.state.value).hasSize(2)
+        }
 
-            assertThat(restored?.isNew).isTrue()
-            assertThat(restored?.answer(TalkField.TOPIC)).isEqualTo("Le budget")
-            assertThat(restored?.answer(TalkField.FEELING)).isEqualTo("Ça me pèse")
+    @Test
+    fun `after the death of the process, the open sheet comes back from the database, not from the saved state`() =
+        runTest {
+            collectState()
+            viewModel.onOpen(repository.state.value.single())
+            runCurrent()
+
+            assertThat(savedState.keys().filter { it.startsWith("talk_editor") })
+                .containsExactly("talk_editor_open", "talk_editor_id")
+            val restored = TalksViewModel(repository, savedState, clock)
+            backgroundScope.launch { restored.uiState.collect {} }
+            advanceUntilIdle()
+
+            val editor = restored.uiState.value.editor
+            assertThat(editor?.id).isEqualTo(1)
+            assertThat(editor?.answer(TalkField.REQUEST)).isEqualTo("Une semaine à nous")
+            assertThat(editor?.createdAt).isEqualTo(created)
         }
 }

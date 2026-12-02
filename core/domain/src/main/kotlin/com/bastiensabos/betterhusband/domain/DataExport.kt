@@ -35,15 +35,7 @@ object DataExport {
             "formatVersion" to FORMAT_VERSION,
             "exportedAt" to exportedAt.toString(),
             "partner" to partner?.toTree(),
-            "coupleProfile" to
-                linkedMapOf(
-                    "kids" to coupleProfile.kids?.name,
-                    "living" to coupleProfile.living?.name,
-                    "budget" to coupleProfile.budget?.name,
-                    "rhythm" to coupleProfile.rhythm?.name,
-                    "interests" to coupleProfile.interests.map { it.name }.sorted(),
-                    "family" to coupleProfile.family.map { it.name }.sorted(),
-                ),
+            "coupleProfile" to coupleProfile.toTree(),
             "importantDates" to
                 dates.map {
                     linkedMapOf(
@@ -81,18 +73,28 @@ object DataExport {
                         "done" to it.done,
                     )
                 },
-            "talkPreparations" to
-                talks.map {
-                    linkedMapOf(
-                        "topic" to it.topic,
-                        "feeling" to it.feeling,
-                        "need" to it.need,
-                        "request" to it.request,
-                        "moment" to it.moment,
-                        "createdAt" to it.createdAt.toString(),
-                        "done" to it.done,
-                    )
-                },
+            "talkPreparations" to talks.map { it.toTree() },
+        )
+
+    private fun CoupleProfile.toTree(): Map<String, Any?> =
+        linkedMapOf(
+            "kids" to kids?.name,
+            "living" to living?.name,
+            "budget" to budget?.name,
+            "rhythm" to rhythm?.name,
+            "interests" to interests.map { it.name }.sorted(),
+            "family" to family.map { it.name }.sorted(),
+        )
+
+    private fun TalkPrep.toTree(): Map<String, Any?> =
+        linkedMapOf(
+            "topic" to topic,
+            "feeling" to feeling,
+            "need" to need,
+            "request" to request,
+            "moment" to moment,
+            "createdAt" to createdAt.toString(),
+            "done" to done,
         )
 
     private fun Partner.toTree(): Map<String, Any?> =

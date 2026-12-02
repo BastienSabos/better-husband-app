@@ -6,7 +6,7 @@ sera choisi. La même politique est dans l'appli (strings `privacy_*`, au tutoie
 la date là-bas (règle Konsist). -->
 
 L'application ne collecte aucune donnée. Voici ce qu'elle fait de vos informations, et ce qu'elle ne fait pas.
-Dernière mise à jour : 7 novembre 2026.
+Dernière mise à jour : 2 décembre 2026.
 
 ## Rien n'est collecté
 
@@ -17,8 +17,9 @@ l'application n'y ajoute rien.
 
 ## Vos données restent sur votre téléphone
 
-La fiche de votre partenaire (prénom, dates, goûts, tailles, proches), vos dates, vos idées, vos tâches et l'historique
-des attentions sont rangés dans une base chiffrée. Sa clé est protégée par le magasin de clés d'Android et n'est ni
+La fiche de votre partenaire (prénom, dates, goûts, tailles, proches), vos dates, vos idées, vos tâches, vos discussions
+préparées et l'historique des attentions sont rangés dans une base chiffrée. Les discussions préparées ne sont jamais
+partagées, même en mode duo. Sa clé est protégée par le magasin de clés d'Android et n'est ni
 sauvegardée ni transférée : `allowBackup` est désactivé, rien ne part dans Google Drive ni vers un autre téléphone.
 Les rappels de dates sont des notifications locales ; leur texte est neutre et ne contient aucune information intime.
 
@@ -37,8 +38,8 @@ peut ouvrir l'application.
 
 ## Effacer vos données
 
-Mes données › « Supprimer toutes mes données » efface la fiche, les dates, les idées, les tâches, l'historique et les
-rappels, puis ramène l'application à son premier lancement. Désinstaller l'application a le même effet. Les fichiers
+Mes données › « Supprimer toutes mes données » efface la fiche, les dates, les idées, les tâches, les discussions
+préparées, l'historique et les rappels, puis ramène l'application à son premier lancement. Désinstaller l'application a le même effet. Les fichiers
 que vous avez exportés restent où vous les avez enregistrés : c'est à vous de les supprimer.
 
 ## Une donnée sur un tiers

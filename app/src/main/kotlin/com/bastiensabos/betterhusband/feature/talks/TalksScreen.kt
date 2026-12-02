@@ -36,9 +36,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bastiensabos.betterhusband.R
 import com.bastiensabos.betterhusband.domain.model.TalkPrep
@@ -74,6 +78,7 @@ fun TalksRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // Ce qu'on prépare de dire à l'autre ne s'affiche pas dans l'aperçu des applis récentes.
     HideFromRecents()
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onLeaveForeground() }
     TalksScreen(
         uiState = uiState,
         actions =
@@ -116,7 +121,7 @@ fun TalksScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         if (editor == null) {
-            TalkList(uiState.talks, actions, Modifier.padding(padding))
+            TalkList(uiState.talks, uiState.currentYear, actions, Modifier.padding(padding))
         } else {
             TalkEditor(editor, actions, Modifier.padding(padding))
         }
@@ -126,6 +131,7 @@ fun TalksScreen(
 @Composable
 private fun TalkList(
     talks: List<TalkPrep>?,
+    currentYear: Int,
     actions: TalksActions,
     modifier: Modifier = Modifier,
 ) {
@@ -136,6 +142,8 @@ private fun TalkList(
         verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
         item { Text(stringResource(R.string.talks_intro)) }
+        // Avant la liste, qui peut s'allonger : le renvoi vers l'aide reste visible sans défiler.
+        item { Text(text = stringResource(R.string.talks_help), style = MaterialTheme.typography.bodyMedium) }
         item {
             Button(onClick = actions.onNew, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {
                 Text(stringResource(R.string.talks_new))
@@ -144,14 +152,7 @@ private fun TalkList(
         when {
             talks == null -> item { CircularProgressIndicator() }
             talks.isEmpty() -> item { Text(stringResource(R.string.talks_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            else -> items(talks, key = { it.id }) { talk -> TalkRow(talk, onOpen = { actions.onOpen(talk) }) }
-        }
-        item {
-            Text(
-                text = stringResource(R.string.talks_help),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = spacing.sm),
-            )
+            else -> items(talks, key = { it.id }) { talk -> TalkRow(talk, currentYear, onOpen = { actions.onOpen(talk) }) }
         }
     }
 }
@@ -159,10 +160,23 @@ private fun TalkList(
 @Composable
 private fun TalkRow(
     talk: TalkPrep,
+    currentYear: Int,
     onOpen: () -> Unit,
 ) {
     val spacing = AppTheme.spacing
-    OutlinedCard(onClick = onOpen, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+    val openLabel = stringResource(R.string.talks_open)
+    OutlinedCard(
+        onClick = onOpen,
+        // TalkBack annonce « Ouvrir la discussion » plutôt qu'un simple « Toucher deux fois pour activer ».
+        modifier =
+            Modifier.fillMaxWidth().semantics {
+                onClick(label = openLabel) {
+                    onOpen()
+                    true
+                }
+            },
+        shape = MaterialTheme.shapes.large,
+    ) {
         Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
             Text(text = talk.topic, style = MaterialTheme.typography.titleMedium)
             if (talk.request.isNotBlank()) {
@@ -177,7 +191,7 @@ private fun TalkRow(
                     if (talk.done) {
                         stringResource(R.string.talks_status_done)
                     } else {
-                        stringResource(R.string.talks_status_prepared, preparedOn(talk.createdAt))
+                        stringResource(R.string.talks_status_prepared, preparedOn(talk.createdAt, currentYear))
                     },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -187,10 +201,16 @@ private fun TalkRow(
 }
 
 @Composable
-private fun preparedOn(instant: Instant): String {
+private fun preparedOn(
+    instant: Instant,
+    currentYear: Int,
+): String {
     val locale = LocalConfiguration.current.locales[0]
-    return remember(instant, locale) {
-        instant.atZone(ZoneId.systemDefault()).toLocalDate().format(DateTimeFormatter.ofPattern("d MMMM", locale))
+    return remember(instant, currentYear, locale) {
+        val date = instant.atZone(ZoneId.systemDefault()).toLocalDate()
+        // L'année seulement quand ce n'est pas celle-ci : « 18 janvier », mais « 18 janvier 2026 » l'an prochain.
+        val pattern = if (date.year == currentYear) "d MMMM" else "d MMMM yyyy"
+        date.format(DateTimeFormatter.ofPattern(pattern, locale))
     }
 }
 
@@ -263,7 +283,7 @@ private fun TipsCard() {
         Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
             Heading(text = stringResource(R.string.talks_tips_title), style = MaterialTheme.typography.titleMedium)
             listOf(R.string.talks_tip_feeling, R.string.talks_tip_one, R.string.talks_tip_listen, R.string.talks_tip_pause).forEach {
-                Text(text = stringResource(R.string.talks_tip_bullet, stringResource(it)), style = MaterialTheme.typography.bodyMedium)
+                Text(text = stringResource(it), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -318,7 +338,7 @@ internal val previewTalksActions = TalksActions({}, {}, {}, { _, _ -> }, {}, {},
 @Preview(showBackground = true)
 @Composable
 private fun TalksListPreview() {
-    BetterHusbandTheme(dynamicColor = false) { TalksScreen(TalksUiState(talks = previewTalks), previewTalksActions) }
+    BetterHusbandTheme(dynamicColor = false) { TalksScreen(TalksUiState(currentYear = 2027, talks = previewTalks), previewTalksActions) }
 }
 
 @Preview(showBackground = true)
@@ -331,6 +351,6 @@ private fun TalksEmptyPreview() {
 @Composable
 private fun TalkEditorLargeFontPreview() {
     BetterHusbandTheme(dynamicColor = false) {
-        TalksScreen(TalksUiState(talks = previewTalks, editor = previewTalkEditor), previewTalksActions)
+        TalksScreen(TalksUiState(currentYear = 2027, talks = previewTalks, editor = previewTalkEditor), previewTalksActions)
     }
 }

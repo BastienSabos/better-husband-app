@@ -74,8 +74,6 @@ private class FakeTalkPrepDao : TalkPrepDao {
     override fun observeAll(): Flow<List<TalkPrepEntity>> =
         rows.map { list -> list.sortedWith(compareBy<TalkPrepEntity> { it.done }.thenByDescending { it.createdAt }) }
 
-    override suspend fun findById(id: Long): TalkPrepEntity? = rows.value.firstOrNull { it.id == id }
-
     override suspend fun upsert(entity: TalkPrepEntity): Long {
         val id = if (entity.id == 0L) nextId++ else entity.id.also { nextId = maxOf(nextId, it + 1) }
         rows.value = rows.value.filterNot { it.id == id } + entity.copy(id = id)

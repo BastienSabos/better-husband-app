@@ -216,18 +216,18 @@
          avec le document, date comprise, dès que l'appli change ce qu'elle fait des données. -->
     <string name="my_data_privacy_action">Politique de confidentialité</string>
     <string name="privacy_title">Politique de confidentialité</string>
-    <string name="privacy_updated">Dernière mise à jour : 7 novembre 2026.</string>
+    <string name="privacy_updated">Dernière mise à jour : 2 décembre 2026.</string>
     <string name="privacy_intro">L\'appli ne collecte aucune donnée. Voici ce qu\'elle fait de tes informations, et ce qu\'elle ne fait pas.</string>
     <string name="privacy_collect_title">Rien n\'est collecté</string>
     <string name="privacy_collect_body">Pas de compte, pas de pub, pas de mesure d\'audience, pas de rapport de plantage tiers. L\'appli n\'envoie rien à personne : ni la fiche de ton ou ta partenaire, ni tes idées, ni tes tâches, ni ton usage. Si tu as autorisé Android à envoyer des diagnostics à Google, le système peut lui transmettre des rapports de plantage ; l\'appli n\'y ajoute rien.</string>
     <string name="privacy_local_title">Tes données restent sur ton téléphone</string>
-    <string name="privacy_local_body">La fiche de ton ou ta partenaire, tes dates, tes idées, tes tâches et l\'historique des attentions sont rangés dans une base chiffrée. Sa clé est protégée par le magasin de clés d\'Android et n\'est ni sauvegardée ni transférée : rien ne part dans Google Drive ni vers un autre téléphone. Les rappels sont des notifications locales, avec un texte neutre.</string>
+    <string name="privacy_local_body">La fiche de ton ou ta partenaire, tes dates, tes idées, tes tâches, tes discussions préparées et l\'historique des attentions sont rangés dans une base chiffrée. Les discussions préparées ne sont jamais partagées, même en duo. Sa clé est protégée par le magasin de clés d\'Android et n\'est ni sauvegardée ni transférée : rien ne part dans Google Drive ni vers un autre téléphone. Les rappels sont des notifications locales, avec un texte neutre.</string>
     <string name="privacy_export_title">Ce qui sort, seulement si tu le décides</string>
     <string name="privacy_export_body">L\'export de tes données (Mes données › Exporter) écrit un fichier JSON à l\'endroit que tu choisis. Ce fichier n\'est pas chiffré. Il ne quitte l\'appli que par ton geste ; ce qu\'en fait ensuite le dossier ou l\'appli choisi relève de leurs propres règles.</string>
     <string name="privacy_lock_title">Le verrouillage</string>
     <string name="privacy_lock_body">Si tu l\'actives, l\'appli s\'ouvre avec l\'empreinte, le visage ou le code de ton téléphone, au lancement puis après une minute en arrière-plan. L\'aperçu des applis récentes et les captures d\'écran sont alors bloqués. Quelqu\'un qui connaît le code de ton téléphone peut ouvrir l\'appli.</string>
     <string name="privacy_erase_title">Effacer tes données</string>
-    <string name="privacy_erase_body">Mes données › Supprimer toutes mes données efface la fiche, les dates, les idées, les tâches, l\'historique et les rappels, puis ramène l\'appli à son premier lancement. Désinstaller l\'appli a le même effet. Les fichiers que tu as exportés restent où tu les as enregistrés : c\'est à toi de les supprimer.</string>
+    <string name="privacy_erase_body">Mes données › Supprimer toutes mes données efface la fiche, les dates, les idées, les tâches, les discussions préparées, l\'historique et les rappels, puis ramène l\'appli à son premier lancement. Désinstaller l\'appli a le même effet. Les fichiers que tu as exportés restent où tu les as enregistrés : c\'est à toi de les supprimer.</string>
     <string name="privacy_third_title">Une donnée sur un tiers</string>
     <string name="privacy_third_body">La fiche de ton ou ta partenaire concerne une autre personne. Elle reste chez toi, dans ton téléphone, et n\'est montrée à personne. Ne note que ce que tu serais à l\'aise de lui montrer.</string>
     <string name="today_open_couple">Notre couple</string>
@@ -383,13 +383,13 @@
     <string name="today_questions_action">Piocher une question</string>
     <!-- Préparer une discussion difficile -->
     <string name="talks_title">Préparer une discussion</string>
-    <string name="talks_intro">Un sujet délicat à aborder ? Pose tes idées ici avant d\'en parler, pour arriver avec une demande plutôt qu\'avec des reproches. Rien ne quitte ton téléphone.</string>
-    <string name="talks_new">Préparer une nouvelle discussion</string>
-    <string name="talks_empty">Aucune discussion préparée pour l\'instant.</string>
+    <string name="talks_intro">Un sujet délicat à aborder ? Pose tes idées ici avant d\'en parler. Ces notes restent sur ton téléphone, même en duo.</string>
+    <string name="talks_new">Nouvelle discussion</string>
+    <string name="talks_empty">Rien ici pour l\'instant. Prépare ta première discussion avec le bouton ci-dessus.</string>
     <string name="talks_request_preview">Ta demande : %1$s</string>
     <string name="talks_status_prepared">Préparée le %1$s</string>
     <string name="talks_status_done">Discussion faite</string>
-    <string name="talks_help">Si tu as peur de sa réaction, ne reste pas sans soutien : la page « Trouver de l\'aide » des Réglages donne des contacts à qui parler.</string>
+    <string name="talks_help">Si tu as peur de sa réaction, ou si une discussion tourne mal, la page « Trouver de l\'aide » des Réglages donne des contacts à qui parler.</string>
     <string name="talks_editor_title_new">Nouvelle discussion</string>
     <string name="talks_editor_title">Ta discussion</string>
     <string name="talks_topic_label">De quoi veux-tu parler ?</string>
@@ -401,18 +401,18 @@
     <string name="talks_request_label">Ta demande concrète</string>
     <string name="talks_request_hint">Une seule, faisable cette semaine : « Est-ce qu\'on pourrait… ? »</string>
     <string name="talks_moment_label">Le bon moment</string>
-    <string name="talks_moment_hint">Au calme, quand vous avez du temps : pas en pleine dispute ni tard le soir.</string>
+    <string name="talks_moment_hint">Au calme, quand vous avez le temps : pas en pleine dispute, pas tard le soir.</string>
     <string name="talks_tips_title">Le moment venu</string>
-    <string name="talks_tip_bullet">• %1$s</string>
-    <string name="talks_tip_feeling">Parle de ce que tu ressens, pas de ce que l\'autre a mal fait.</string>
+    <string name="talks_tip_feeling">Parle de ce que tu ressens plutôt que de ce qui s\'est passé.</string>
     <string name="talks_tip_one">Une demande à la fois, pas la liste de tout ce qui ne va pas.</string>
-    <string name="talks_tip_listen">Écoute sa réponse jusqu\'au bout avant de répondre.</string>
-    <string name="talks_tip_pause">Si le ton monte, proposez une pause et un moment pour reprendre.</string>
+    <string name="talks_tip_listen">Écoute la réponse jusqu\'au bout avant de répondre.</string>
+    <string name="talks_tip_pause">Si le ton monte, propose une pause et un moment pour reprendre.</string>
     <string name="talks_done_label">La discussion a eu lieu</string>
-    <string name="talks_save">Enregistrer</string>
-    <string name="talks_delete">Supprimer la fiche</string>
-    <string name="talks_deleted">Fiche supprimée</string>
+    <string name="talks_save">Enregistrer la discussion</string>
+    <string name="talks_delete">Supprimer cette discussion</string>
+    <string name="talks_open">Ouvrir la discussion</string>
+    <string name="talks_deleted">Discussion supprimée</string>
     <string name="today_talks_title">Un sujet délicat à aborder ?</string>
-    <string name="today_talks_body">Prépare-le au calme : ce que tu ressens, ce dont tu as besoin, ce que tu demandes.</string>
+    <string name="today_talks_body">Prépare-le au calme : ce que tu ressens, ce dont tu as besoin, ta demande.</string>
     <string name="today_talks_action">Préparer une discussion</string>
 </resources>

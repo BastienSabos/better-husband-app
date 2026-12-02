@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -27,7 +28,7 @@ class TalksScreenTest {
         var opened: TalkPrep? = null
         compose.setContent {
             BetterHusbandTheme(dynamicColor = false) {
-                TalksScreen(TalksUiState(talks = previewTalks), previewTalksActions.copy(onOpen = { opened = it }))
+                TalksScreen(TalksUiState(currentYear = 2027, talks = previewTalks), previewTalksActions.copy(onOpen = { opened = it }))
             }
         }
 
@@ -47,8 +48,8 @@ class TalksScreenTest {
         }
 
         compose.onNodeWithText("Nouvelle discussion").assertExists()
-        compose.onNodeWithText("Enregistrer").performScrollTo().assertIsNotEnabled()
-        compose.onNodeWithText("Supprimer la fiche").assertDoesNotExist()
+        compose.onNodeWithText("Enregistrer la discussion").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Supprimer cette discussion").assertDoesNotExist()
         compose.onNodeWithText("La discussion a eu lieu").assertDoesNotExist()
     }
 
@@ -58,7 +59,7 @@ class TalksScreenTest {
         compose.setContent {
             BetterHusbandTheme(dynamicColor = false) {
                 TalksScreen(
-                    TalksUiState(talks = previewTalks, editor = previewTalkEditor),
+                    TalksUiState(currentYear = 2027, talks = previewTalks, editor = previewTalkEditor),
                     previewTalksActions.copy(onDoneChange = { done = it }),
                 )
             }
@@ -67,5 +68,38 @@ class TalksScreenTest {
         compose.onNodeWithText("La discussion a eu lieu").performScrollTo().performClick()
 
         assertThat(done).isTrue()
+    }
+
+    @Test
+    fun `the back arrow of a sheet closes the sheet, not the screen`() {
+        var closed = false
+        var left = false
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                TalksScreen(
+                    TalksUiState(editor = previewTalkEditor),
+                    previewTalksActions.copy(onClose = { closed = true }, onBack = { left = true }),
+                )
+            }
+        }
+
+        compose.onNodeWithContentDescription("Retour").performClick()
+
+        assertThat(closed).isTrue()
+        assertThat(left).isFalse()
+    }
+
+    @Test
+    fun `the system back gesture on a sheet closes the sheet`() {
+        var closed = false
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                TalksScreen(TalksUiState(editor = previewTalkEditor), previewTalksActions.copy(onClose = { closed = true }))
+            }
+        }
+
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+
+        assertThat(closed).isTrue()
     }
 }

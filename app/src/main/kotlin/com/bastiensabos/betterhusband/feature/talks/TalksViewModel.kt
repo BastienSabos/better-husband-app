@@ -16,7 +16,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import javax.inject.Inject
 
 /** Les cinq questions de la fiche, dans l'ordre où l'écran les pose. */
@@ -48,6 +50,8 @@ data class TalksUiState(
     val talks: List<TalkPrep>? = null,
     val editor: TalkEditorState? = null,
     val undo: UndoNotice? = null,
+    /** Pour n'écrire l'année d'une fiche que si elle n'est pas celle d'aujourd'hui. */
+    val currentYear: Int = 0,
 )
 
 /** « Préparer une discussion » : la liste des fiches, et la fiche ouverte quand on en écrit une. */
@@ -57,21 +61,48 @@ class TalksViewModel
     constructor(
         private val repository: TalkPrepRepository,
         private val savedState: SavedStateHandle,
+        private val clock: Clock,
     ) : ViewModel() {
-        // La fiche ouverte survit à la mort du processus : on ne perd pas ce qu'on a mis du temps à formuler.
-        private val editor = MutableStateFlow(restoreEditor())
+        private val editor = MutableStateFlow<TalkEditorState?>(null)
         private val undo = MutableStateFlow<UndoNotice?>(null)
+
+        /** La fiche telle qu'enregistrée à son ouverture : rendue par « Annuler », et gardée si le sujet est effacé. */
+        private var original: TalkPrep? = null
 
         /** La dernière fiche supprimée, tant que « Annuler » est proposé. */
         private var deleted: TalkPrep? = null
 
         val uiState: StateFlow<TalksUiState> =
-            combine(repository.observeAll(), editor, undo) { talks, open, notice -> TalksUiState(talks, open, notice) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TalksUiState(editor = editor.value))
+            combine(repository.observeAll(), editor, undo) { talks, open, notice ->
+                TalksUiState(talks, open, notice, LocalDate.now(clock).year)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TalksUiState())
 
-        fun onNew() = setEditor(TalkEditorState())
+        init {
+            // Seul l'identifiant de la fiche ouverte passe par l'état sauvegardé : le texte, intime, ne quitte pas la base
+            // chiffrée. Ce qui était écrit y a été enregistré au passage en arrière-plan ([onLeaveForeground]).
+            if (savedState.get<Boolean>(KEY_OPEN) == true) {
+                val id = savedState.get<Long>(KEY_ID) ?: 0L
+                if (id == 0L) {
+                    onNew()
+                } else {
+                    viewModelScope.launch {
+                        repository
+                            .observeAll()
+                            .first()
+                            .firstOrNull { it.id == id }
+                            ?.let(::onOpen)
+                    }
+                }
+            }
+        }
 
-        fun onOpen(prep: TalkPrep) =
+        fun onNew() {
+            original = null
+            setEditor(TalkEditorState())
+        }
+
+        fun onOpen(prep: TalkPrep) {
+            original = prep
             setEditor(
                 TalkEditorState(
                     id = prep.id,
@@ -87,46 +118,60 @@ class TalksViewModel
                     createdAt = prep.createdAt,
                 ),
             )
+        }
 
         fun onAnswerChange(
             field: TalkField,
             value: String,
         ) {
-            val current = editor.value ?: return
             val limit = if (field == TalkField.TOPIC) MAX_TOPIC_LENGTH else MAX_ANSWER_LENGTH
-            setEditor(current.copy(answers = current.answers + (field to value.take(limit))))
+            editor.update { it?.copy(answers = it.answers + (field to value.take(limit))) }
         }
 
-        fun onDoneChange(done: Boolean) {
-            val current = editor.value ?: return
-            setEditor(current.copy(done = done))
-        }
+        fun onDoneChange(done: Boolean) = editor.update { it?.copy(done = done) }
 
-        /** Retour depuis la fiche : elle s'enregistre si elle a un sujet, sinon elle se referme sans rien créer. */
+        /**
+         * Retour depuis la fiche : elle s'enregistre si elle a un sujet. Une fiche existante dont on a effacé le sujet garde
+         * l'ancien plutôt que de perdre le reste ; une nouvelle fiche vide se referme sans rien créer.
+         */
         fun onClose() {
             val current = editor.value ?: return
-            if (current.canSave) onSave() else setEditor(null)
+            val previous = original
+            when {
+                current.canSave -> onSave()
+                previous != null -> save(current.withAnswer(TalkField.TOPIC, previous.topic))
+                else -> setEditor(null)
+            }
         }
 
         fun onSave() {
             val current = editor.value ?: return
-            if (!current.canSave) return
-            // La fiche se ferme tout de suite : un double appui n'en crée pas deux.
-            setEditor(null)
-            viewModelScope.launch { repository.save(current.toTalkPrep()) }
+            if (current.canSave) save(current)
         }
 
-        /** Supprime tout de suite, et garde la fiche le temps du bandeau « Annuler ». */
+        /** L'appli passe en arrière-plan, fiche ouverte : on enregistre sans la fermer, pour ne rien perdre si Android ferme l'appli. */
+        fun onLeaveForeground() {
+            val current = editor.value ?: return
+            if (!current.canSave) return
+            viewModelScope.launch {
+                val id = repository.save(current.toTalkPrep()) ?: return@launch
+                if (current.isNew) {
+                    original = current.toTalkPrep().copy(id = id, createdAt = Instant.now(clock))
+                    editor.update { it?.copy(id = id, createdAt = original?.createdAt ?: it.createdAt) }
+                    savedState[KEY_ID] = id
+                }
+            }
+        }
+
+        /** Supprime tout de suite la fiche enregistrée, et la garde le temps du bandeau « Annuler ». */
         fun onDelete() {
             val current = editor.value ?: return
             setEditor(null)
             if (current.isNew) return
-            viewModelScope.launch {
-                // On rendra la fiche telle qu'enregistrée, pas les retouches abandonnées avec la suppression.
-                deleted = repository.observeAll().first().firstOrNull { it.id == current.id }
-                repository.delete(current.id)
-                undo.value = UndoNotice(R.string.talks_deleted, current.id)
-            }
+            deleted = original
+            original = null
+            viewModelScope.launch { repository.delete(current.id) }
+            undo.value = UndoNotice(R.string.talks_deleted, current.id)
         }
 
         fun onUndo() {
@@ -141,24 +186,23 @@ class TalksViewModel
             undo.value = null
         }
 
-        private fun setEditor(value: TalkEditorState?) {
-            editor.update { value }
-            savedState[KEY_OPEN] = value != null
-            savedState[KEY_ID] = value?.id
-            savedState[KEY_DONE] = value?.done
-            savedState[KEY_CREATED] = value?.createdAt?.toEpochMilli()
-            TalkField.entries.forEach { savedState[KEY_ANSWER + it.name] = value?.answer(it) }
+        private fun save(state: TalkEditorState) {
+            // La fiche se ferme tout de suite : un double appui n'en crée pas deux.
+            setEditor(null)
+            original = null
+            viewModelScope.launch { repository.save(state.toTalkPrep()) }
         }
 
-        private fun restoreEditor(): TalkEditorState? {
-            if (savedState.get<Boolean>(KEY_OPEN) != true) return null
-            return TalkEditorState(
-                id = savedState.get<Long>(KEY_ID) ?: 0,
-                answers = TalkField.entries.associateWith { savedState.get<String>(KEY_ANSWER + it.name).orEmpty() },
-                done = savedState.get<Boolean>(KEY_DONE) ?: false,
-                createdAt = Instant.ofEpochMilli(savedState.get<Long>(KEY_CREATED) ?: 0),
-            )
+        private fun setEditor(value: TalkEditorState?) {
+            editor.value = value
+            savedState[KEY_OPEN] = value != null
+            savedState[KEY_ID] = value?.id
         }
+
+        private fun TalkEditorState.withAnswer(
+            field: TalkField,
+            value: String,
+        ) = copy(answers = answers + (field to value))
 
         private fun TalkEditorState.toTalkPrep() =
             TalkPrep(
@@ -178,8 +222,5 @@ class TalksViewModel
             const val MAX_ANSWER_LENGTH = 1_000
             const val KEY_OPEN = "talk_editor_open"
             const val KEY_ID = "talk_editor_id"
-            const val KEY_DONE = "talk_editor_done"
-            const val KEY_CREATED = "talk_editor_created"
-            const val KEY_ANSWER = "talk_editor_"
         }
     }

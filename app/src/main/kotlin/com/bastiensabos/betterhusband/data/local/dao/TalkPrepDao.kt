@@ -13,9 +13,6 @@ interface TalkPrepDao {
     @Query("SELECT * FROM talk_prep ORDER BY done, created_at DESC, id DESC")
     fun observeAll(): Flow<List<TalkPrepEntity>>
 
-    @Query("SELECT * FROM talk_prep WHERE id = :id")
-    suspend fun findById(id: Long): TalkPrepEntity?
-
     /** Retourne l'identifiant de la ligne (créée ou remplacée). */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: TalkPrepEntity): Long

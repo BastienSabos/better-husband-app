@@ -106,12 +106,15 @@ class ScreensCaptureTest {
     fun questions() = compose.captureScreen("questions") { QuestionsScreen(previewQuestions, previewQuestionsActions) }
 
     @Test
-    fun talks() = compose.captureScreen("discussions") { TalksScreen(TalksUiState(talks = previewTalks), previewTalksActions) }
+    fun talks() =
+        compose.captureScreen("discussions") {
+            TalksScreen(TalksUiState(currentYear = 2027, talks = previewTalks), previewTalksActions)
+        }
 
     @Test
     fun talkEditor() =
         compose.captureScreen("discussion_fiche") {
-            TalksScreen(TalksUiState(talks = previewTalks, editor = previewTalkEditor), previewTalksActions)
+            TalksScreen(TalksUiState(currentYear = 2027, talks = previewTalks, editor = previewTalkEditor), previewTalksActions)
         }
 
     @Test
