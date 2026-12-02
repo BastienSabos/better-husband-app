@@ -90,6 +90,30 @@ class UserDataUseCasesTest {
         }
 
     @Test
+    fun `a care mode that ended on its own is not exported`() =
+        runTest {
+            care.start(today.minusDays(CareMath.MAX_DAYS))
+
+            val json =
+                ExportUserDataUseCase(
+                    partners,
+                    dates,
+                    ideas,
+                    tasks,
+                    attentions,
+                    coupleProfile,
+                    talks,
+                    rituals,
+                    together,
+                    papers,
+                    care,
+                    clock,
+                )()
+
+            assertThat(json).contains("\"careModeSince\": null")
+        }
+
+    @Test
     fun `delete all empties every repository and cancels the reminders`() =
         runTest {
             DeleteAllUserDataUseCase(

@@ -92,6 +92,7 @@ class TodayViewModel
         init {
             viewModelScope.launch {
                 day.collectLatest { today ->
+                    care.clearIfExpired(today)
                     val log = attentionLog.observeAll().first()
                     if (log.none { it.date == today }) {
                         swapped.value = emptySet()
@@ -113,13 +114,18 @@ class TodayViewModel
                     coupleProfile.observe(),
                     partnerRepository.observePartner(),
                     ideaRepository.observeAll(),
-                    combine(undo, care.observeSince(), ::Pair),
+                    // Plus de cinq flux : l'annulation et le mode « malade » arrivent ensemble.
+                    combine(undo, care.observeSince()) { undoNotice, careSince -> UndoAndCare(undoNotice, careSince) },
                     rituals.observeAll(),
-                ) { profile, partner, ideas, (undoNotice, careSince), ritualList ->
-                    Extras(profile, partner, ideas, undoNotice, ritualList, careSince)
+                ) { profile, partner, ideas, undoAndCare, ritualList ->
+                    Extras(profile, partner, ideas, undoAndCare.undo, ritualList, undoAndCare.careSince)
                 },
             ) { today, log, tasks, dates, extras ->
-                val (profile, partner, ideas, undoNotice, ritualList) = extras
+                val profile = extras.profile
+                val partner = extras.partner
+                val ideas = extras.ideas
+                val undoNotice = extras.undo
+                val ritualList = extras.rituals
                 val entry = log.lastOrNull { it.date == today }
                 if (entry == null) {
                     TodayUiState.Loading
@@ -257,6 +263,11 @@ class TodayViewModel
             val eligible = AttentionCatalog.eligibleIds(bank.groupSizes, context)
             return eligible.ifEmpty { (0 until (bank.groupSizes[AttentionGroup.EVERYONE] ?: 0)).toList() }
         }
+
+        private data class UndoAndCare(
+            val undo: UndoNotice?,
+            val careSince: LocalDate?,
+        )
 
         private data class Extras(
             val profile: CoupleProfile,

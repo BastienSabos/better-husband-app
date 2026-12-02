@@ -24,15 +24,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bastiensabos.betterhusband.R
-import com.bastiensabos.betterhusband.domain.CareMath
 import com.bastiensabos.betterhusband.ui.component.BackTopBar
 import com.bastiensabos.betterhusband.ui.component.Heading
 import com.bastiensabos.betterhusband.ui.component.HideFromRecents
@@ -55,6 +52,10 @@ fun CareRoute(
     viewModel: CareViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshDay()
+        onPauseOrDispose {}
+    }
     CareScreen(
         uiState = uiState,
         actions =
@@ -127,14 +128,10 @@ private fun ActiveCare(
     actions: CareActions,
 ) {
     val spacing = AppTheme.spacing
-    val daysLeft = (CareMath.MAX_DAYS - uiState.daysSince).toInt()
     Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
         Heading(text = stringResource(R.string.care_active_title, name), style = MaterialTheme.typography.headlineSmall)
-        Text(pluralStringResource(R.plurals.care_days_left, daysLeft, daysLeft))
-        Column(
-            verticalArrangement = Arrangement.spacedBy(spacing.sm),
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        ) {
+        Text(pluralStringResource(R.plurals.care_days_left, uiState.daysLeft, uiState.daysLeft))
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
             uiState.gestures.forEach { GestureCard(it) }
         }
         OutlinedButton(
@@ -160,7 +157,7 @@ private fun ActiveCare(
 private fun GestureCard(text: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         shape = MaterialTheme.shapes.large,
     ) {
         Text(text = text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(AppTheme.spacing.md))
@@ -174,7 +171,7 @@ internal val previewCareActive =
         loaded = true,
         partnerName = "Camille",
         active = true,
-        daysSince = 1,
+        daysLeft = 13,
         gestures =
             listOf(
                 "Préparer une soupe ou un bouillon chaud",

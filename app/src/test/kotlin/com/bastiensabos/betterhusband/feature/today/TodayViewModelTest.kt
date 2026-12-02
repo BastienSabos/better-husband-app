@@ -486,4 +486,14 @@ class TodayViewModelTest {
             advanceUntilIdle()
             assertThat(viewModel.ready().careGesture).isNull()
         }
+
+    @Test
+    fun `a care mode that ended on its own is erased when the day starts`() =
+        runTest {
+            care.start(today.minusDays(CareMath.MAX_DAYS))
+
+            collectState(viewModel())
+
+            assertThat(care.state.value).isNull()
+        }
 }

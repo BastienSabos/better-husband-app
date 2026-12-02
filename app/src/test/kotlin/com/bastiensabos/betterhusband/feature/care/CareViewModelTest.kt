@@ -51,7 +51,7 @@ class CareViewModelTest {
             val state = viewModel.uiState.value
             assertThat(care.state.value).isEqualTo(today)
             assertThat(state.active).isTrue()
-            assertThat(state.daysSince).isEqualTo(0)
+            assertThat(state.daysLeft).isEqualTo(14)
             assertThat(state.partnerName).isEqualTo("Camille")
             assertThat(state.gestures).hasSize(3)
         }
@@ -70,7 +70,7 @@ class CareViewModelTest {
 
             val second = viewModel.uiState.value.gestures
             assertThat(second).containsNoneIn(first)
-            assertThat(viewModel.uiState.value.daysSince).isEqualTo(1)
+            assertThat(viewModel.uiState.value.daysLeft).isEqualTo(13)
             val restored = viewModel(savedState)
             collect(restored)
             assertThat(restored.uiState.value.gestures).isEqualTo(second)
@@ -83,6 +83,8 @@ class CareViewModelTest {
             val viewModel = viewModel()
             collect(viewModel)
             assertThat(viewModel.uiState.value.active).isFalse()
+            // Terminé de lui-même : le jour de début est effacé dès l'ouverture de l'écran.
+            assertThat(care.state.value).isNull()
 
             viewModel.onStart()
             advanceUntilIdle()

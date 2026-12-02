@@ -16,6 +16,7 @@ import com.bastiensabos.betterhusband.data.work.ReminderScheduler
 import kotlinx.coroutines.flow.first
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import javax.inject.Inject
 
 /** Droit d'accès et de portabilité : tout ce que l'app a enregistré, en un JSON lisible. */
@@ -49,7 +50,8 @@ class ExportUserDataUseCase
                     rituals = rituals.observeAll().first(),
                     together = together.observeAll().first(),
                     papers = papers.observeAll().first(),
-                    careModeSince = care.observeSince().first(),
+                    // Un mode terminé de lui-même ne sort pas : sa date ne sert plus à rien.
+                    careModeSince = care.observeSince().first()?.takeIf { CareMath.isActive(it, LocalDate.now(clock)) },
                 ),
             )
     }

@@ -30,7 +30,7 @@ class CareScreenTest {
             }
         }
 
-        compose.onNodeWithText("Camille est malade").performClick()
+        compose.onNodeWithText("Signaler que Camille est malade").performClick()
 
         assertThat(started).isTrue()
     }
@@ -48,8 +48,8 @@ class CareScreenTest {
         compose.onNodeWithText("Pendant que Camille se remet").assertIsDisplayed()
         compose.onNodeWithText(previewCareActive.gestures.first()).assertIsDisplayed()
         compose.onNodeWithText("Le mode s'arrête de lui-même dans 13 jours, ou dès que tu le dis.").assertIsDisplayed()
-        compose.onNodeWithText("D'autres idées").performScrollTo().performClick()
-        compose.onNodeWithText("Camille va mieux").performScrollTo().performClick()
+        compose.onNodeWithText("Voir d'autres idées de gestes").performScrollTo().performClick()
+        compose.onNodeWithText("Arrêter\u00A0: Camille va mieux").performScrollTo().performClick()
 
         assertThat(more).isTrue()
         assertThat(stopped).isTrue()

@@ -79,6 +79,7 @@ import com.bastiensabos.betterhusband.domain.model.UpcomingDate
 import com.bastiensabos.betterhusband.feature.dates.daysUntilText
 import com.bastiensabos.betterhusband.feature.dates.text
 import com.bastiensabos.betterhusband.ui.component.Heading
+import com.bastiensabos.betterhusband.ui.component.HideFromRecents
 import com.bastiensabos.betterhusband.ui.component.UndoSnackbarEffect
 import com.bastiensabos.betterhusband.ui.theme.AppTheme
 import com.bastiensabos.betterhusband.ui.theme.BetterHusbandTheme
@@ -207,7 +208,7 @@ fun TodayScreen(
                     } else {
                         AttentionCardView(uiState.attention, actions)
                     }
-                    uiState.careGesture?.let { CareCard(uiState.partnerName, it, actions.onOpenCare) }
+                    uiState.careGesture?.let { CareCard(it, actions.onOpenCare) }
                     StreakCard(uiState.streak, uiState.week, uiState.date)
                     if (uiState.suggestCoupleProfile) {
                         PromptCard(
@@ -534,15 +535,15 @@ private fun PromptCard(
 /** Mode « quand l'autre est malade » allumé : le geste du jour, juste sous l'attention. */
 @Composable
 private fun CareCard(
-    partnerName: String?,
     gesture: String,
     onOpen: () -> Unit,
 ) {
+    // Un geste de soin sur l'accueil dit qu'il y a un malade : l'aperçu des applis récentes reste masqué.
+    HideFromRecents()
     val spacing = AppTheme.spacing
-    val name = partnerName ?: stringResource(R.string.care_partner_fallback)
     OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
         Column(modifier = Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-            Heading(text = stringResource(R.string.today_care_title, name), style = MaterialTheme.typography.titleMedium)
+            Heading(text = stringResource(R.string.today_care_title), style = MaterialTheme.typography.titleMedium)
             Text(text = gesture, style = MaterialTheme.typography.bodyLarge)
             TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
                 Text(stringResource(R.string.today_care_action))

@@ -90,7 +90,7 @@ class TodayScreenTest {
 
         compose.onNodeWithText("Préparer une bouillotte").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Voir les gestes").assertDoesNotExist()
-        compose.onNodeWithText("Voir d'autres gestes").performScrollTo().performClick()
+        compose.onNodeWithText("Voir tous les gestes").performScrollTo().performClick()
 
         assertThat(opened).isTrue()
     }

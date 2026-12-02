@@ -32,7 +32,7 @@ cette appli. Les formulaires de la Console changent : relire leur aide en les re
 | Classification du contenu | questionnaire IARC : ni violence, ni jeu d'argent, ni contenu généré par les utilisateurs partagé, ni position → tout public |
 | Public cible | **18 ans et plus** (appli de couple) ; non conçue pour les enfants |
 | Sécurité des données | **aucune donnée collectée, aucune donnée partagée** (tant que la permission `INTERNET` n'existe pas, voir AGENTS.md) ; suppression : Mes données › « Supprimer toutes mes données », ou désinstaller. L'export en fichier se fait par le sélecteur Android, vers l'endroit choisi : ce n'est pas une collecte (à vérifier dans l'aide du formulaire) |
-| Santé, finance, actualités, gouvernement | non concernée. La fiche partenaire peut contenir des notes personnelles mais l'appli ne traite ni santé ni cycle en v1 |
+| Santé, finance, actualités, gouvernement | non concernée. La fiche partenaire peut contenir des notes personnelles mais l'appli ne traite ni santé ni cycle en v1, sauf le jour où l'utilisateur indique que son ou sa partenaire est malade (local seulement, aucun détail médical, effacé après 14 jours au plus) ; rien n'est collecté |
 
 5. **Test fermé : 12 testeurs, 14 jours d'affilée** : c'est le délai le plus long, recruter tôt. Créer une piste
    (Tests › Test fermé), une liste d'au moins 12 adresses Google, envoyer l'AAB, partager le lien d'inscription ;

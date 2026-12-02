@@ -2,6 +2,7 @@ package com.bastiensabos.betterhusband.data.repository
 
 import com.bastiensabos.betterhusband.data.local.dao.CareModeDao
 import com.bastiensabos.betterhusband.data.local.entity.CareModeEntity
+import com.bastiensabos.betterhusband.domain.CareMath
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,19 @@ class RoomCareRepositoryTest {
             repository.start(LocalDate.of(2027, 1, 22))
 
             assertThat(repository.observeSince().first()).isEqualTo(LocalDate.of(2027, 1, 22))
+        }
+
+    @Test
+    fun `the day is erased once the mode has ended on its own, not before`() =
+        runTest {
+            val start = LocalDate.of(2027, 1, 1)
+            repository.start(start)
+
+            repository.clearIfExpired(start.plusDays(CareMath.MAX_DAYS - 1))
+            assertThat(repository.observeSince().first()).isEqualTo(start)
+
+            repository.clearIfExpired(start.plusDays(CareMath.MAX_DAYS))
+            assertThat(repository.observeSince().first()).isNull()
         }
 
     @Test

@@ -8,6 +8,7 @@ import com.bastiensabos.betterhusband.data.repository.CareRepository
 import com.bastiensabos.betterhusband.data.repository.PartnerRepository
 import com.bastiensabos.betterhusband.domain.CareMath
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -23,14 +24,14 @@ data class CareUiState(
     val loaded: Boolean = false,
     val partnerName: String? = null,
     val active: Boolean = false,
-    /** Jours écoulés depuis le début du mode (0 le premier jour). */
-    val daysSince: Long = 0,
+    /** Jours avant que le mode s'arrête de lui-même (1 la veille de la fin). */
+    val daysLeft: Int = 0,
     val gestures: List<String> = emptyList(),
 )
 
 /**
  * « Quand l'autre est malade » : quelques jours où l'app propose des gestes simples au lieu des attentions habituelles.
- * Seul le jour de début est enregistré, jamais ce dont la personne souffre.
+ * Seul le jour de début est enregistré, jamais ce dont la personne souffre ; il s'efface quand le mode s'arrête.
  */
 @HiltViewModel
 class CareViewModel
@@ -44,25 +45,37 @@ class CareViewModel
     ) : ViewModel() {
         private val page = savedState.getStateFlow(KEY_PAGE, 0)
 
+        /** Le jour affiché : il change au retour au premier plan ([refreshDay]), pas au fil des émissions. */
+        private val day = MutableStateFlow(LocalDate.now(clock))
+
         /** Lue une seule fois : la banque ne change pas pendant la vie de l'écran. */
         private val gestures by lazy { bank.all() }
 
         val uiState: StateFlow<CareUiState> =
-            combine(repository.observeSince(), partners.observePartner(), page) { since, partner, currentPage ->
-                val today = LocalDate.now(clock)
+            combine(repository.observeSince(), partners.observePartner(), page, day) { since, partner, currentPage, today ->
                 val active = CareMath.isActive(since, today)
                 CareUiState(
                     loaded = true,
                     partnerName = partner?.firstName,
                     active = active,
-                    daysSince = if (active && since != null) ChronoUnit.DAYS.between(since, today) else 0,
+                    daysLeft = if (active && since != null) (CareMath.MAX_DAYS - ChronoUnit.DAYS.between(since, today)).toInt() else 0,
                     gestures = if (active) CareMath.gestures(gestures, today, currentPage, GESTURES_PER_PAGE) else emptyList(),
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CareUiState())
 
+        init {
+            viewModelScope.launch { repository.clearIfExpired(day.value) }
+        }
+
+        /** Au retour au premier plan : passe au nouveau jour s'il a changé (gestes du jour, fin du mode). */
+        fun refreshDay() {
+            day.value = LocalDate.now(clock)
+        }
+
         fun onStart() {
+            refreshDay()
             savedState[KEY_PAGE] = 0
-            viewModelScope.launch { repository.start(LocalDate.now(clock)) }
+            viewModelScope.launch { repository.start(day.value) }
         }
 
         /** « Va mieux » : le mode s'arrête et l'accueil retrouve ses attentions. */
