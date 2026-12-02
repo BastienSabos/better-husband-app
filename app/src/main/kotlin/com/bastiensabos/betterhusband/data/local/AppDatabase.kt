@@ -43,7 +43,7 @@ import com.bastiensabos.betterhusband.data.local.entity.WishEntity
         DuoMemberEntity::class,
         DuoStateEntity::class,
     ],
-    version = 11,
+    version = 12,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

@@ -37,6 +37,16 @@ interface IdeaRepository {
     )
 
     /**
+     * Suivi d'un cadeau : acheté ou non, et où il est caché. Un cadeau déjà acheté garde sa date d'achat ; une
+     * cachette vide est effacée.
+     */
+    suspend fun setGift(
+        id: Long,
+        bought: Boolean,
+        hidingPlace: String?,
+    )
+
+    /**
      * « Je m'en occupe » : crée une idée cadeau privée liée à l'envie [wishUid], ou rend celle qui existe déjà (un
      * double appui n'en crée pas deux). Rien ne part vers l'autre.
      */
@@ -81,6 +91,16 @@ class RoomIdeaRepository
             done: Boolean,
         ) = dao.setDone(id, done)
 
+        override suspend fun setGift(
+            id: Long,
+            bought: Boolean,
+            hidingPlace: String?,
+        ) {
+            val current = dao.findById(id) ?: return
+            val boughtAt = if (bought) current.boughtAt ?: clock.millis() else null
+            dao.setGift(id, boughtAt, hidingPlace?.trim()?.takeIf { it.isNotEmpty() })
+        }
+
         override suspend fun addForWish(
             text: String,
             wishUid: String,
@@ -107,6 +127,8 @@ class RoomIdeaRepository
                     createdAt = idea.createdAt.toEpochMilli(),
                     done = idea.done,
                     wishUid = idea.wishUid,
+                    boughtAt = idea.boughtAt?.toEpochMilli(),
+                    hidingPlace = idea.hidingPlace,
                 ),
             )
         }
@@ -123,6 +145,8 @@ internal fun IdeaEntity.toDomain() =
         createdAt = Instant.ofEpochMilli(createdAt),
         done = done,
         wishUid = wishUid,
+        boughtAt = boughtAt?.let(Instant::ofEpochMilli),
+        hidingPlace = hidingPlace,
     )
 
 @Module

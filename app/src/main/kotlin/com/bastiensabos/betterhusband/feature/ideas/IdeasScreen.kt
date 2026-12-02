@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -29,6 +30,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -46,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bastiensabos.betterhusband.R
+import com.bastiensabos.betterhusband.domain.model.GiftStage
 import com.bastiensabos.betterhusband.domain.model.Idea
 import com.bastiensabos.betterhusband.domain.model.IdeaCategory
 import com.bastiensabos.betterhusband.ui.component.Heading
@@ -72,6 +76,9 @@ data class IdeasActions(
     val onUndo: () -> Unit = {},
     val onUndoDismissed: () -> Unit = {},
     val onOpenWishes: () -> Unit = {},
+    val onToggleBought: (Idea) -> Unit = {},
+    val onEditorBoughtChange: (Boolean) -> Unit = {},
+    val onEditorHidingPlaceChange: (String) -> Unit = {},
 )
 
 @Composable
@@ -99,6 +106,9 @@ fun IdeasRoute(
                 onUndo = viewModel::onUndo,
                 onUndoDismissed = viewModel::onUndoDismissed,
                 onOpenWishes = onOpenWishes,
+                onToggleBought = viewModel::onToggleBought,
+                onEditorBoughtChange = viewModel::onEditorBoughtChange,
+                onEditorHidingPlaceChange = viewModel::onEditorHidingPlaceChange,
             ),
         modifier = modifier,
     )
@@ -209,8 +219,10 @@ private fun IdeaRow(
     idea: Idea,
     actions: IdeasActions,
 ) {
-    // La case dit de quelle idée il s'agit : TalkBack ne lit plus « fait » sans contexte.
-    val doneDescription = stringResource(R.string.ideas_done_description, idea.text)
+    val stage = idea.giftStage
+    // La case dit de quelle idée il s'agit : TalkBack ne lit plus « fait » sans contexte. Pour un cadeau, fait = offert.
+    val doneDescription =
+        stringResource(if (stage == null) R.string.ideas_done_description else R.string.ideas_given_description, idea.text)
     ListItem(
         modifier = Modifier.heightIn(min = Spacing().touchTarget).clickable { actions.onEdit(idea) },
         leadingContent = {
@@ -223,8 +235,51 @@ private fun IdeaRow(
         headlineContent = {
             Text(text = idea.text, textDecoration = if (idea.done) TextDecoration.LineThrough else null)
         },
-        supportingContent = { ToneTag(text = stringResource(idea.category.labelRes()), tone = idea.category.tone()) },
+        supportingContent = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing().xxs)) {
+                ToneTag(text = stringResource(idea.category.labelRes()), tone = idea.category.tone())
+                stage?.let { GiftProgress(it, idea.hidingPlace) }
+            }
+        },
+        trailingContent =
+            if (stage == GiftStage.TO_BUY) {
+                {
+                    val boughtDescription = stringResource(R.string.ideas_gift_mark_bought_description, idea.text)
+                    TextButton(
+                        onClick = { actions.onToggleBought(idea) },
+                        modifier =
+                            Modifier
+                                .heightIn(min = Spacing().touchTarget)
+                                .semantics { contentDescription = boughtDescription },
+                    ) { Text(stringResource(R.string.ideas_gift_mark_bought)) }
+                }
+            } else {
+                null
+            },
     )
+}
+
+/** Où en est le cadeau, et où il attend : de quoi le retrouver le jour J. */
+@Composable
+private fun GiftProgress(
+    stage: GiftStage,
+    hidingPlace: String?,
+) {
+    val label =
+        when (stage) {
+            GiftStage.TO_BUY -> {
+                stringResource(R.string.ideas_gift_to_buy)
+            }
+
+            GiftStage.BOUGHT -> {
+                hidingPlace?.let { stringResource(R.string.ideas_gift_hidden, it) } ?: stringResource(R.string.ideas_gift_bought)
+            }
+
+            GiftStage.GIVEN -> {
+                stringResource(R.string.ideas_gift_given)
+            }
+        }
+    Text(label, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable
@@ -248,6 +303,30 @@ private fun IdeaEditorDialog(
                     onSelect = { it?.let(actions.onEditorCategoryChange) },
                     withAll = false,
                 )
+                if (state.category == IdeaCategory.GIFT) {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = Spacing().touchTarget)
+                                .toggleable(value = state.bought, role = Role.Switch, onValueChange = actions.onEditorBoughtChange),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(stringResource(R.string.ideas_editor_bought), modifier = Modifier.weight(1f))
+                        // La rangée entière porte l'action : l'interrupteur n'est qu'un témoin.
+                        Switch(checked = state.bought, onCheckedChange = null)
+                    }
+                    if (state.bought) {
+                        OutlinedTextField(
+                            value = state.hidingPlace,
+                            onValueChange = actions.onEditorHidingPlaceChange,
+                            label = { Text(stringResource(R.string.ideas_editor_hiding_place)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
             }
         },
         confirmButton = {
@@ -285,6 +364,7 @@ private val previewActions = IdeasActions({}, {}, {}, {}, { _, _ -> }, {}, {}, {
 private val previewIdeas =
     listOf(
         Idea(1, "Pivoines pour son anniversaire", IdeaCategory.GIFT, Instant.EPOCH),
+        Idea(4, "Montre en bois", IdeaCategory.GIFT, Instant.EPOCH, boughtAt = Instant.EPOCH, hidingPlace = "Armoire du haut"),
         Idea(2, "Restaurant italien du marché", IdeaCategory.OUTING, Instant.EPOCH),
         Idea(3, "Café au lit dimanche", IdeaCategory.ATTENTION, Instant.EPOCH, done = true),
     )
@@ -312,7 +392,7 @@ private fun IdeasEditorPreview() {
         IdeasScreen(
             IdeasUiState(
                 list = IdeasListState.Ready(previewIdeas),
-                editor = IdeaEditorState(1, "Pivoines pour son anniversaire", IdeaCategory.GIFT),
+                editor = IdeaEditorState(4, "Montre en bois", IdeaCategory.GIFT, bought = true, hidingPlace = "Armoire du haut"),
             ),
             previewActions,
         )

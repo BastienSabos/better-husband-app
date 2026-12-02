@@ -100,6 +100,16 @@ class RoomIdeaRepositoryTest {
 
         override fun observeAll(): Flow<List<IdeaEntity>> = state
 
+        override suspend fun findById(id: Long): IdeaEntity? = state.value.firstOrNull { it.id == id }
+
+        override suspend fun setGift(
+            id: Long,
+            boughtAt: Long?,
+            hidingPlace: String?,
+        ) {
+            state.value = state.value.map { if (it.id == id) it.copy(boughtAt = boughtAt, hidingPlace = hidingPlace) else it }
+        }
+
         override suspend fun findByWish(wishUid: String): IdeaEntity? = state.value.firstOrNull { it.wishUid == wishUid }
 
         override suspend fun insert(entity: IdeaEntity): Long {
@@ -138,6 +148,45 @@ class RoomIdeaRepositoryTest {
         runTest {
             val id = repository.add("Pivoines", IdeaCategory.GIFT)
             repository.setDone(id, true)
+            val idea = repository.observeAll().first().single()
+
+            repository.delete(id)
+            repository.restore(idea)
+
+            assertThat(repository.observeAll().first()).containsExactly(idea)
+        }
+
+    @Test
+    fun `a gift bought keeps its first purchase date and a trimmed hiding place`() =
+        runTest {
+            val id = repository.add("Montre", IdeaCategory.GIFT)
+
+            repository.setGift(id, bought = true, hidingPlace = "  Armoire du haut ")
+            repository.setGift(id, bought = true, hidingPlace = "Garage")
+
+            val idea = repository.observeAll().first().single()
+            assertThat(idea.boughtAt).isEqualTo(Instant.parse("2027-03-10T09:00:00Z"))
+            assertThat(idea.hidingPlace).isEqualTo("Garage")
+        }
+
+    @Test
+    fun `back to buy clears the date, a blank hiding place is cleared`() =
+        runTest {
+            val id = repository.add("Montre", IdeaCategory.GIFT)
+            repository.setGift(id, bought = true, hidingPlace = "Garage")
+
+            repository.setGift(id, bought = false, hidingPlace = "   ")
+
+            val idea = repository.observeAll().first().single()
+            assertThat(idea.boughtAt).isNull()
+            assertThat(idea.hidingPlace).isNull()
+        }
+
+    @Test
+    fun `restore keeps the gift tracking`() =
+        runTest {
+            val id = repository.add("Montre", IdeaCategory.GIFT)
+            repository.setGift(id, bought = true, hidingPlace = "Garage")
             val idea = repository.observeAll().first().single()
 
             repository.delete(id)

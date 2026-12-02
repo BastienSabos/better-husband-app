@@ -20,6 +20,9 @@ data class IdeaEditorState(
     val id: Long,
     val text: String,
     val category: IdeaCategory,
+    /** Suivi du cadeau, proposé seulement quand [category] est un cadeau. */
+    val bought: Boolean = false,
+    val hidingPlace: String = "",
 ) {
     val canSave: Boolean get() = text.isNotBlank()
 }

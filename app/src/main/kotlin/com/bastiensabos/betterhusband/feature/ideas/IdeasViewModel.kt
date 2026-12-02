@@ -63,11 +63,33 @@ class IdeasViewModel
             viewModelScope.launch { ideaRepository.setDone(id, done) }
         }
 
-        fun onEdit(idea: Idea) = local.update { it.copy(editor = IdeaEditorState(idea.id, idea.text, idea.category)) }
+        /** Un appui sur « Acheté » : la cachette déjà notée est gardée. */
+        fun onToggleBought(idea: Idea) {
+            viewModelScope.launch { ideaRepository.setGift(idea.id, bought = idea.boughtAt == null, hidingPlace = idea.hidingPlace) }
+        }
+
+        fun onEdit(idea: Idea) =
+            local.update {
+                it.copy(
+                    editor =
+                        IdeaEditorState(
+                            id = idea.id,
+                            text = idea.text,
+                            category = idea.category,
+                            bought = idea.boughtAt != null,
+                            hidingPlace = idea.hidingPlace.orEmpty(),
+                        ),
+                )
+            }
 
         fun onEditorTextChange(value: String) = local.update { it.copy(editor = it.editor?.copy(text = value.take(MAX_TEXT_LENGTH))) }
 
         fun onEditorCategoryChange(value: IdeaCategory) = local.update { it.copy(editor = it.editor?.copy(category = value)) }
+
+        fun onEditorBoughtChange(value: Boolean) = local.update { it.copy(editor = it.editor?.copy(bought = value)) }
+
+        fun onEditorHidingPlaceChange(value: String) =
+            local.update { it.copy(editor = it.editor?.copy(hidingPlace = value.take(MAX_PLACE_LENGTH))) }
 
         fun onDismissEditor() = local.update { it.copy(editor = null) }
 
@@ -76,6 +98,9 @@ class IdeasViewModel
             if (!editor.canSave) return
             viewModelScope.launch {
                 ideaRepository.updateContent(editor.id, editor.text, editor.category)
+                // Une idée qui n'est plus un cadeau, ou un cadeau remis « à acheter », perd sa cachette.
+                val bought = editor.category == IdeaCategory.GIFT && editor.bought
+                ideaRepository.setGift(editor.id, bought, editor.hidingPlace.takeIf { bought })
                 local.update { it.copy(editor = null) }
             }
         }
@@ -105,5 +130,6 @@ class IdeasViewModel
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
             const val MAX_TEXT_LENGTH = 200
+            const val MAX_PLACE_LENGTH = 80
         }
     }

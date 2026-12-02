@@ -12,6 +12,9 @@ interface IdeaDao {
     @Query("SELECT * FROM idea ORDER BY done, created_at DESC, id DESC")
     fun observeAll(): Flow<List<IdeaEntity>>
 
+    @Query("SELECT * FROM idea WHERE id = :id")
+    suspend fun findById(id: Long): IdeaEntity?
+
     @Query("SELECT * FROM idea WHERE wish_uid = :wishUid LIMIT 1")
     suspend fun findByWish(wishUid: String): IdeaEntity?
 
@@ -30,6 +33,13 @@ interface IdeaDao {
     suspend fun setDone(
         id: Long,
         done: Boolean,
+    )
+
+    @Query("UPDATE idea SET bought_at = :boughtAt, hiding_place = :hidingPlace WHERE id = :id")
+    suspend fun setGift(
+        id: Long,
+        boughtAt: Long?,
+        hidingPlace: String?,
     )
 
     @Query("DELETE FROM idea WHERE id = :id")

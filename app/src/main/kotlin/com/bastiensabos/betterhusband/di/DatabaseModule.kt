@@ -6,6 +6,7 @@ import com.bastiensabos.betterhusband.data.local.AppDatabase
 import com.bastiensabos.betterhusband.data.local.DatabaseKeyProvider
 import com.bastiensabos.betterhusband.data.local.KeystoreDatabaseKeyProvider
 import com.bastiensabos.betterhusband.data.local.MIGRATION_10_11
+import com.bastiensabos.betterhusband.data.local.MIGRATION_11_12
 import com.bastiensabos.betterhusband.data.local.MIGRATION_1_2
 import com.bastiensabos.betterhusband.data.local.MIGRATION_2_3
 import com.bastiensabos.betterhusband.data.local.MIGRATION_3_4
@@ -64,6 +65,7 @@ object DatabaseModule {
                 MIGRATION_8_9,
                 MIGRATION_9_10,
                 MIGRATION_10_11,
+                MIGRATION_11_12,
             ).build()
     }
 

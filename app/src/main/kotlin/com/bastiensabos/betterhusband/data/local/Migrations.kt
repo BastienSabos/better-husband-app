@@ -146,6 +146,15 @@ val MIGRATION_10_11 =
         }
     }
 
+/** v12 : suivi d'un cadeau, de l'achat à la cachette (catalogue 2026-12-02). */
+val MIGRATION_11_12 =
+    object : Migration(11, 12) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `idea` ADD COLUMN `bought_at` INTEGER")
+            db.execSQL("ALTER TABLE `idea` ADD COLUMN `hiding_place` TEXT")
+        }
+    }
+
 private const val UUID_V4_SQL =
     "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || " +
         "substr('89ab', abs(random()) % 4 + 1, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))"

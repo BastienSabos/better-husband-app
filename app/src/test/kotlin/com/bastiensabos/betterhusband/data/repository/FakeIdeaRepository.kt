@@ -38,6 +38,21 @@ class FakeIdeaRepository(
         state.value = state.value.map { if (it.id == id) it.copy(done = done) else it }
     }
 
+    override suspend fun setGift(
+        id: Long,
+        bought: Boolean,
+        hidingPlace: String?,
+    ) {
+        state.value =
+            state.value.map {
+                if (it.id != id) return@map it
+                it.copy(
+                    boughtAt = if (bought) it.boughtAt ?: Instant.EPOCH else null,
+                    hidingPlace = hidingPlace?.trim()?.takeIf(String::isNotEmpty),
+                )
+            }
+    }
+
     override suspend fun addForWish(
         text: String,
         wishUid: String,

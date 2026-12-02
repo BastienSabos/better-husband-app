@@ -146,6 +146,14 @@ class ScreensCaptureTest {
                         IdeasListState.Ready(
                             listOf(
                                 Idea(1, "Pivoines pour son anniversaire", IdeaCategory.GIFT, Instant.EPOCH),
+                                Idea(
+                                    4,
+                                    "Montre en bois",
+                                    IdeaCategory.GIFT,
+                                    Instant.EPOCH,
+                                    boughtAt = Instant.EPOCH,
+                                    hidingPlace = "Armoire du haut",
+                                ),
                                 Idea(2, "Restaurant italien du marché", IdeaCategory.OUTING, Instant.EPOCH),
                                 Idea(3, "Café au lit dimanche", IdeaCategory.ATTENTION, Instant.EPOCH, done = true),
                             ),

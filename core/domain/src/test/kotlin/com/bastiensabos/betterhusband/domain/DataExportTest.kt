@@ -90,6 +90,23 @@ class DataExportTest {
     }
 
     @Test
+    fun `a gift keeps when it was bought and where it is hidden`() {
+        val idea =
+            Idea(
+                text = "Montre",
+                category = IdeaCategory.GIFT,
+                createdAt = exportedAt,
+                boughtAt = exportedAt,
+                hidingPlace = "Armoire du haut",
+            )
+
+        val json = DataExport.toJson(snapshot(ideas = listOf(idea)))
+
+        assertThat(json).contains("\"boughtAt\": \"$exportedAt\"")
+        assertThat(json).contains("\"hidingPlace\": \"Armoire du haut\"")
+    }
+
+    @Test
     fun `dates tasks and attentions are exported`() {
         val data =
             UserDataSnapshot(
