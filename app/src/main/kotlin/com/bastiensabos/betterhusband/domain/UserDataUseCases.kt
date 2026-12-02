@@ -83,6 +83,7 @@ class DeleteAllUserDataUseCase
             papers.deleteAll()
             duo.deleteAll()
             reminders.reschedule(emptyList())
+            reminders.clearShown()
             partners.deletePartner()
         }
     }

@@ -92,5 +92,7 @@ class ReminderSyncTest {
         override fun ensureDailySync() {
             dailySyncEnsured = true
         }
+
+        override fun clearShown() = Unit
     }
 }

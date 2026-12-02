@@ -21,6 +21,17 @@ object PaperMath {
     /** Les plus proches d'abord, celles en retard en tête. */
     fun sorted(papers: List<Paper>): List<Paper> = papers.sortedWith(compareBy<Paper> { it.dueOn }.thenBy { it.id })
 
-    /** Réglé : un papier annuel revient l'an prochain ; un papier ponctuel n'a plus de suite (`null`). */
-    fun afterHandled(paper: Paper): Paper? = if (paper.yearly) paper.copy(dueOn = paper.dueOn.plusYears(1)) else null
+    /**
+     * Réglé : un papier annuel revient à sa prochaine date à venir (au moins un an plus tard, davantage s'il avait
+     * plusieurs années de retard) ; un papier ponctuel n'a plus de suite (`null`).
+     */
+    fun afterHandled(
+        paper: Paper,
+        today: LocalDate,
+    ): Paper? {
+        if (!paper.yearly) return null
+        var next = paper.dueOn.plusYears(1)
+        while (next.isBefore(today)) next = next.plusYears(1)
+        return paper.copy(dueOn = next)
+    }
 }

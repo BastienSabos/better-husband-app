@@ -126,11 +126,6 @@ fun TasksScreen(
         ) {
             item { Heading(text = stringResource(R.string.tasks_title), style = MaterialTheme.typography.headlineMedium) }
             item {
-                OutlinedButton(onClick = actions.onOpenPapers, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {
-                    Text(stringResource(R.string.papers_open))
-                }
-            }
-            item {
                 // Ajout rapide : un titre, un rythme, un bouton.
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
                     OutlinedTextField(
@@ -165,6 +160,12 @@ fun TasksScreen(
 
                 is TasksListState.Ready -> {
                     items(list.items, key = { it.task.id }) { item -> TaskRow(item, uiState.duo, actions) }
+                }
+            }
+            // Après les tâches : l'ajout rapide reste la première action de l'écran.
+            item {
+                OutlinedButton(onClick = actions.onOpenPapers, modifier = Modifier.fillMaxWidth().heightIn(min = spacing.touchTarget)) {
+                    Text(stringResource(R.string.papers_open))
                 }
             }
         }

@@ -30,8 +30,8 @@ class PapersScreenTest {
     fun `each paper says when it falls due`() {
         compose.setContent { BetterHusbandTheme(dynamicColor = false) { PapersScreen(previewPapersState, previewPapersActions) } }
 
-        compose.onNodeWithText("En retard de 3 jours").assertExists()
-        compose.onNodeWithText("Dans 12 jours").assertExists()
+        compose.onNodeWithText("Date passée depuis 3 jours").assertExists()
+        compose.onNodeWithText("Dans 12 jours · 1 février 2027").assertExists()
         compose.onNodeWithText("Chaque année").assertExists()
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Le 30 juin 2027"))
     }

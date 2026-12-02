@@ -103,5 +103,6 @@ class UserDataUseCasesTest {
             assertThat(together.state.value).isEmpty()
             assertThat(papers.state.value).isEmpty()
             assertThat(scheduler.calls).containsExactly(emptyList<PlannedReminder>())
+            assertThat(scheduler.cleared).isTrue()
         }
 }

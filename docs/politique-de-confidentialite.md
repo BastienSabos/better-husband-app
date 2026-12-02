@@ -21,7 +21,8 @@ La fiche de votre partenaire (prénom, dates, goûts, tailles, proches), vos dat
 préparées et l'historique des attentions sont rangés dans une base chiffrée. Les discussions préparées, les rituels, les choses à faire ensemble et les papiers ne sont
 jamais partagés, même en mode duo. Sa clé est protégée par le magasin de clés d'Android et n'est ni
 sauvegardée ni transférée : `allowBackup` est désactivé, rien ne part dans Google Drive ni vers un autre téléphone.
-Les rappels de dates sont des notifications locales ; leur texte est neutre et ne contient aucune information intime.
+Les rappels (dates, papiers) sont des notifications locales ; sur l'écran verrouillé, leur texte est neutre et ne
+contient aucune information intime.
 
 ## Ce qui sort, seulement si vous le décidez
 

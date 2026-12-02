@@ -4,6 +4,7 @@ import com.bastiensabos.betterhusband.domain.PaperMath
 import com.bastiensabos.betterhusband.domain.model.Paper
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import java.time.LocalDate
 
 class FakePaperRepository(
     initial: List<Paper> = emptyList(),
@@ -20,8 +21,11 @@ class FakePaperRepository(
         return saved.id
     }
 
-    override suspend fun markHandled(paper: Paper) {
-        val next = PaperMath.afterHandled(paper)
+    override suspend fun markHandled(
+        paper: Paper,
+        today: LocalDate,
+    ) {
+        val next = PaperMath.afterHandled(paper, today)
         if (next == null) delete(paper.id) else restore(next)
     }
 

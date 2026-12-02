@@ -27,7 +27,21 @@ class PaperMathTest {
     fun `a yearly paper comes back next year, a one-off one is gone`() {
         val yearly = Paper(1, "Assurance habitation", LocalDate.of(2027, 2, 28), yearly = true)
 
-        assertThat(PaperMath.afterHandled(yearly)?.dueOn).isEqualTo(LocalDate.of(2028, 2, 28))
-        assertThat(PaperMath.afterHandled(yearly.copy(yearly = false))).isNull()
+        assertThat(PaperMath.afterHandled(yearly, today)?.dueOn).isEqualTo(LocalDate.of(2028, 2, 28))
+        assertThat(PaperMath.afterHandled(yearly.copy(yearly = false), today)).isNull()
+    }
+
+    @Test
+    fun `a yearly paper years late comes back at its next date to come`() {
+        val forgotten = Paper(1, "Ramonage", LocalDate.of(2025, 1, 10), yearly = true)
+
+        assertThat(PaperMath.afterHandled(forgotten, today)?.dueOn).isEqualTo(LocalDate.of(2027, 1, 10).plusYears(1))
+    }
+
+    @Test
+    fun `a yearly paper on 29 February moves to 28 February the next year`() {
+        val leap = Paper(1, "Assurance", LocalDate.of(2028, 2, 29), yearly = true)
+
+        assertThat(PaperMath.afterHandled(leap, LocalDate.of(2028, 3, 1))?.dueOn).isEqualTo(LocalDate.of(2029, 2, 28))
     }
 }

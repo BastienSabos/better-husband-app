@@ -95,4 +95,22 @@ class ReminderPlannerTest {
         assertThat(ReminderPlanner.selectDuePaper(listOf(paper.copy(dueOn = paper.dueOn.plusYears(1))), "paper-7", 7, today)).isNull()
         assertThat(ReminderPlanner.selectDuePaper(emptyList(), "paper-7", 7, today)).isNull()
     }
+
+    @Test
+    fun `a paper beyond the horizon or already past plans nothing yet`() {
+        val far = Paper(1, "Passeport", LocalDate.of(2027, 6, 30))
+        val past = Paper(2, "Contrôle technique", LocalDate.of(2027, 3, 1))
+
+        assertThat(planner.planPapers(listOf(far, past))).isEmpty()
+    }
+
+    @Test
+    fun `the month-ahead reminder appears once the horizon reaches it`() {
+        val paper = Paper(1, "Assurance auto", LocalDate.of(2027, 6, 10))
+        assertThat(planner.planPapers(listOf(paper))).isEmpty()
+
+        val later = ReminderPlanner(Clock.fixed(Instant.parse("2027-05-01T09:00:00Z"), ZoneOffset.UTC))
+
+        assertThat(later.planPapers(listOf(paper)).map { it.offsetDays }).containsExactly(30, 7, 0).inOrder()
+    }
 }

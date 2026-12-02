@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.AlertDialog
@@ -159,7 +161,6 @@ private fun PaperRowItem(
     actions: PapersActions,
 ) {
     val paper = row.paper
-    val late = row.daysUntil < 0
     ListItem(
         modifier =
             Modifier.clickable(onClickLabel = stringResource(R.string.papers_edit_label), role = Role.Button) {
@@ -168,10 +169,8 @@ private fun PaperRowItem(
         headlineContent = { Text(paper.title) },
         supportingContent = {
             Column {
-                Text(
-                    dueText(row),
-                    color = if (late) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                // Une date passée se dit sans rouge ni reproche : le texte suffit.
+                Text(dueText(row), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (paper.yearly) Text(stringResource(R.string.papers_yearly))
                 if (paper.note.isNotBlank()) Text(paper.note, fontStyle = FontStyle.Italic)
                 // Sous le texte plutôt qu'à droite : en police agrandie, le titre garde toute la largeur.
@@ -193,27 +192,13 @@ private fun PaperRowItem(
 private fun dueText(row: PaperRow): String {
     val days = row.daysUntil
     val locale = LocalConfiguration.current.locales[0]
+    val date =
+        remember(row.paper.dueOn, locale) { row.paper.dueOn.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale)) }
     return when {
-        days < 0 -> {
-            pluralStringResource(R.plurals.papers_late, (-days).toInt(), (-days).toInt())
-        }
-
-        days == 0L -> {
-            stringResource(R.string.papers_today)
-        }
-
-        days <= SOON_DAYS -> {
-            pluralStringResource(R.plurals.papers_in_days, days.toInt(), days.toInt())
-        }
-
-        else -> {
-            val date =
-                remember(
-                    row.paper.dueOn,
-                    locale,
-                ) { row.paper.dueOn.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale)) }
-            stringResource(R.string.papers_on_date, date)
-        }
+        days < 0 -> pluralStringResource(R.plurals.papers_late, (-days).toInt(), (-days).toInt())
+        days == 0L -> stringResource(R.string.papers_today)
+        days <= SOON_DAYS -> pluralStringResource(R.plurals.papers_in_days, days.toInt(), days.toInt(), date)
+        else -> stringResource(R.string.papers_on_date, date)
     }
 }
 
@@ -227,7 +212,8 @@ private fun PaperEditorDialog(
         onDismissRequest = actions.onDismissEditor,
         title = { Text(stringResource(if (state.isNew) R.string.papers_editor_new else R.string.papers_editor_edit)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            // En police agrandie, la fiche dépasse l'écran : elle défile.
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.sm), modifier = Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = state.title,
                     onValueChange = actions.onEditorTitleChange,

@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.bastiensabos.betterhusband.MainActivity
 import com.bastiensabos.betterhusband.R
+import com.bastiensabos.betterhusband.domain.ReminderPlanner
 import com.bastiensabos.betterhusband.domain.model.DateLabel
 import com.bastiensabos.betterhusband.domain.model.Paper
 import com.bastiensabos.betterhusband.domain.model.UpcomingDate
@@ -40,7 +41,7 @@ class ReminderNotifier
         fun notifyPaper(
             paper: Paper,
             offsetDays: Int,
-        ) = post("paper-${paper.id}-j$offsetDays", paper.title, paperWhenText(offsetDays))
+        ) = post("${ReminderPlanner.paperKey(paper)}-j$offsetDays", paper.title, paperWhenText(offsetDays))
 
         // La permission est vérifiée par canPostNotifications() avant l'envoi.
         @SuppressLint("MissingPermission")

@@ -9,5 +9,11 @@ class FakeReminderScheduler : ReminderScheduler {
         calls += reminders
     }
 
+    var cleared = false
+
     override fun ensureDailySync() = Unit
+
+    override fun clearShown() {
+        cleared = true
+    }
 }

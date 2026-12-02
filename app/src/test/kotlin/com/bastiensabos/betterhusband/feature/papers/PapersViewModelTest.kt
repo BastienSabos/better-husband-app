@@ -80,7 +80,7 @@ class PapersViewModelTest {
         }
 
     @Test
-    fun `an edited paper keeps its id and the sheet survives the process being killed`() =
+    fun `an edited sheet survives the process being killed, its text read back from the database`() =
         runTest {
             collectState()
             viewModel.onEdit(late)
@@ -89,6 +89,10 @@ class PapersViewModelTest {
             val recreated = PapersViewModel(repository, suggestions, clock, savedState)
             backgroundScope.launch { recreated.uiState.collect {} }
             advanceUntilIdle()
+            assertThat(
+                recreated.uiState.value.editor
+                    ?.title,
+            ).isEqualTo(late.title)
             assertThat(
                 recreated.uiState.value.editor
                     ?.yearly,
@@ -102,6 +106,31 @@ class PapersViewModelTest {
                     .yearly,
             ).isTrue()
             assertThat(repository.state.value).hasSize(2)
+        }
+
+    @Test
+    fun `the title and note being typed never go into the saved state`() =
+        runTest {
+            collectState()
+
+            viewModel.onNew("Passeport")
+            viewModel.onEditorNoteChange("Une note")
+
+            assertThat(savedState.keys().map { savedState.get<Any?>(it) }).containsNoneOf("Passeport", "Une note")
+        }
+
+    @Test
+    fun `handling the same yearly paper twice shows the undo notice again`() =
+        runTest {
+            collectState()
+
+            viewModel.onMarkHandled(yearly)
+            val first = viewModel.uiState.value.undo
+            advanceUntilIdle()
+            viewModel.onMarkHandled(repository.state.value.first { it.id == yearly.id })
+            runCurrent()
+
+            assertThat(viewModel.uiState.value.undo).isNotEqualTo(first)
         }
 
     @Test

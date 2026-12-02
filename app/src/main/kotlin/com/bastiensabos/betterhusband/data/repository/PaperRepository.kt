@@ -13,6 +13,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -24,8 +25,11 @@ interface PaperRepository {
     /** Crée ou met à jour ; titre vide : ne fait rien et rend `null`. */
     suspend fun save(paper: Paper): Long?
 
-    /** Réglé : un papier annuel passe à l'an prochain, un papier ponctuel disparaît. */
-    suspend fun markHandled(paper: Paper)
+    /** Réglé le [today] : un papier annuel passe à sa prochaine date, un papier ponctuel disparaît. */
+    suspend fun markHandled(
+        paper: Paper,
+        today: LocalDate,
+    )
 
     /** Remet un papier tel qu'il était (« Annuler »). */
     suspend fun restore(paper: Paper)
@@ -51,8 +55,11 @@ class RoomPaperRepository
             return dao.upsert(PaperEntity(paper.id, title, paper.dueOn, paper.yearly, note))
         }
 
-        override suspend fun markHandled(paper: Paper) {
-            val next = PaperMath.afterHandled(paper)
+        override suspend fun markHandled(
+            paper: Paper,
+            today: LocalDate,
+        ) {
+            val next = PaperMath.afterHandled(paper, today)
             if (next == null) dao.delete(paper.id) else restore(next)
         }
 

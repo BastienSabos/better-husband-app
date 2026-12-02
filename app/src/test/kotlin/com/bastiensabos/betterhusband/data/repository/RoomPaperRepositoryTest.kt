@@ -35,8 +35,8 @@ class RoomPaperRepositoryTest {
             repository.save(Paper(title = "Passeport", dueOn = day))
             val (yearly, oneOff) = repository.observeAll().first()
 
-            repository.markHandled(yearly)
-            repository.markHandled(oneOff)
+            repository.markHandled(yearly, day)
+            repository.markHandled(oneOff, day)
 
             assertThat(repository.observeAll().first()).containsExactly(yearly.copy(dueOn = day.plusYears(1)))
         }
