@@ -207,8 +207,9 @@ class ConventionsTest {
     }
 
     @Test
-    fun `les gestes apres une dispute sont neutres et sans doublon`() {
-        val resource = File(root, "app/src/main/res/values/repair.xml").readText()
+    fun `les gestes apres une dispute et les rituels sont neutres et sans doublon`() {
+        val resource =
+            File(root, "app/src/main/res/values/repair.xml").readText() + File(root, "app/src/main/res/values/rituals.xml").readText()
         val items = Regex("""<item>(.*?)</item>""").findAll(resource).map { it.groupValues[1] }.toList()
         // « désolé », « fâché », « vexé »… s'accorderaient au genre de qui parle ou de l'autre.
         val gendered =
@@ -217,7 +218,7 @@ class ConventionsTest {
                 RegexOption.IGNORE_CASE,
             )
 
-        assertTrue("moins de 20 gestes : ${items.size}", items.size >= 20)
+        assertTrue("moins de 40 gestes et rituels : ${items.size}", items.size >= 40)
         assertTrue("doublons dans les gestes", items.toSet().size == items.size)
         val wrong = items.filter { gendered.containsMatchIn(it) }
         assertTrue("genre présupposé : $wrong", wrong.isEmpty())

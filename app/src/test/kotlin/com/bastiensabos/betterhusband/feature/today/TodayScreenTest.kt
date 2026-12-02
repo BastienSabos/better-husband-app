@@ -2,6 +2,9 @@ package com.bastiensabos.betterhusband.feature.today
 
 import android.app.Application
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -105,5 +108,30 @@ class TodayScreenTest {
         compose.onNodeWithText("Mitigé").performScrollTo().performClick()
 
         assertThat(reaction).isNull()
+    }
+
+    @Test
+    fun `a ritual is checked from the home screen, and without any the card invites to choose some`() {
+        var checked: Pair<Long, Boolean>? = null
+        var opened = false
+        var state by mutableStateOf(previewReady.copy(rituals = listOf(TodayRitual(4, "Un café ensemble", weekly = false, done = false))))
+        compose.setContent {
+            BetterHusbandTheme(dynamicColor = false) {
+                TodayScreen(
+                    uiState = state,
+                    actions =
+                        TodayActions({}, {}, {}, {}, {}, {}, {}, {}, onRitualDone = { id, done -> checked = id to done }, onOpenRituals = {
+                            opened = true
+                        }),
+                )
+            }
+        }
+
+        compose.onNodeWithText("Un café ensemble").performScrollTo().performClick()
+        assertThat(checked).isEqualTo(4L to true)
+
+        state = previewReady
+        compose.onNodeWithText("Choisir nos rituels").performScrollTo().performClick()
+        assertThat(opened).isTrue()
     }
 }

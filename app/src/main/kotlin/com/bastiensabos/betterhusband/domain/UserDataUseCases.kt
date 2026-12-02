@@ -7,6 +7,7 @@ import com.bastiensabos.betterhusband.data.repository.HouseholdTaskRepository
 import com.bastiensabos.betterhusband.data.repository.IdeaRepository
 import com.bastiensabos.betterhusband.data.repository.ImportantDateRepository
 import com.bastiensabos.betterhusband.data.repository.PartnerRepository
+import com.bastiensabos.betterhusband.data.repository.RitualRepository
 import com.bastiensabos.betterhusband.data.repository.TalkPrepRepository
 import com.bastiensabos.betterhusband.data.work.ReminderScheduler
 import kotlinx.coroutines.flow.first
@@ -25,6 +26,7 @@ class ExportUserDataUseCase
         private val attentions: AttentionLogRepository,
         private val coupleProfile: CoupleProfileRepository,
         private val talks: TalkPrepRepository,
+        private val rituals: RitualRepository,
         private val clock: Clock,
     ) {
         suspend operator fun invoke(): String =
@@ -38,6 +40,7 @@ class ExportUserDataUseCase
                     exportedAt = Instant.now(clock),
                     coupleProfile = coupleProfile.observe().first(),
                     talks = talks.observeAll().first(),
+                    rituals = rituals.observeAll().first(),
                 ),
             )
     }
@@ -58,6 +61,7 @@ class DeleteAllUserDataUseCase
         private val reminders: ReminderScheduler,
         private val duo: DuoRepository,
         private val talks: TalkPrepRepository,
+        private val rituals: RitualRepository,
     ) {
         suspend operator fun invoke() {
             dates.deleteAll()
@@ -66,6 +70,7 @@ class DeleteAllUserDataUseCase
             attentions.deleteAll()
             coupleProfile.deleteAll()
             talks.deleteAll()
+            rituals.deleteAll()
             duo.deleteAll()
             reminders.reschedule(emptyList())
             partners.deletePartner()

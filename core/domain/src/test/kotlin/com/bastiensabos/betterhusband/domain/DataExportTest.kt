@@ -13,6 +13,8 @@ import com.bastiensabos.betterhusband.domain.model.Interest
 import com.bastiensabos.betterhusband.domain.model.KidsAtHome
 import com.bastiensabos.betterhusband.domain.model.Partner
 import com.bastiensabos.betterhusband.domain.model.Relative
+import com.bastiensabos.betterhusband.domain.model.Ritual
+import com.bastiensabos.betterhusband.domain.model.RitualRhythm
 import com.bastiensabos.betterhusband.domain.model.SizeKind
 import com.bastiensabos.betterhusband.domain.model.TalkPrep
 import com.bastiensabos.betterhusband.domain.model.TaskRepeat
@@ -47,6 +49,7 @@ class DataExportTest {
         assertThat(json).contains("\"partner\": null")
         assertThat(json).contains("\"ideas\": []")
         assertThat(json).contains("\"attentions\": []")
+        assertThat(json).contains("\"rituals\": []")
     }
 
     @Test
@@ -125,6 +128,24 @@ class DataExportTest {
         assertThat(json).contains("\"talkPreparations\": [")
         assertThat(json).contains("\"request\": \"Une semaine sans visite\"")
         assertThat(json).contains("\"moment\": \"Dimanche matin\"")
+    }
+
+    @Test
+    fun `rituals are exported with their rhythm and last time done`() {
+        val ritual =
+            Ritual(
+                title = "Un café ensemble",
+                rhythm = RitualRhythm.WEEKLY,
+                createdOn = LocalDate.of(2027, 1, 4),
+                lastDoneOn = LocalDate.of(2027, 1, 18),
+            )
+
+        val json = DataExport.toJson(snapshot().copy(rituals = listOf(ritual)))
+
+        assertThat(json).contains("\"rituals\": [")
+        assertThat(json).contains("\"title\": \"Un café ensemble\"")
+        assertThat(json).contains("\"rhythm\": \"WEEKLY\"")
+        assertThat(json).contains("\"lastDoneOn\": \"2027-01-18\"")
     }
 
     @Test

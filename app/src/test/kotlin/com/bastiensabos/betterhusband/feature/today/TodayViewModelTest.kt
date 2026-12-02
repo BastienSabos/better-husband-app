@@ -7,6 +7,7 @@ import com.bastiensabos.betterhusband.data.repository.FakeHouseholdTaskRepositor
 import com.bastiensabos.betterhusband.data.repository.FakeIdeaRepository
 import com.bastiensabos.betterhusband.data.repository.FakeImportantDateRepository
 import com.bastiensabos.betterhusband.data.repository.FakePartnerRepository
+import com.bastiensabos.betterhusband.data.repository.FakeRitualRepository
 import com.bastiensabos.betterhusband.domain.AttentionGroup
 import com.bastiensabos.betterhusband.domain.ObserveUpcomingDatesUseCase
 import com.bastiensabos.betterhusband.domain.model.AddressForm
@@ -20,6 +21,8 @@ import com.bastiensabos.betterhusband.domain.model.ImportantDate
 import com.bastiensabos.betterhusband.domain.model.KidsAtHome
 import com.bastiensabos.betterhusband.domain.model.LivingArrangement
 import com.bastiensabos.betterhusband.domain.model.Partner
+import com.bastiensabos.betterhusband.domain.model.Ritual
+import com.bastiensabos.betterhusband.domain.model.RitualRhythm
 import com.bastiensabos.betterhusband.domain.model.TaskRepeat
 import com.bastiensabos.betterhusband.testutil.MainDispatcherRule
 import com.bastiensabos.betterhusband.testutil.MutableClock
@@ -45,6 +48,7 @@ class TodayViewModelTest {
     private val dates = FakeImportantDateRepository()
     private val coupleProfile = FakeCoupleProfileRepository()
     private val ideas = FakeIdeaRepository()
+    private val rituals = FakeRitualRepository()
 
     private fun viewModel(
         bank: FakeAttentionBank = FakeAttentionBank(),
@@ -56,6 +60,7 @@ class TodayViewModelTest {
         partnerRepository = FakePartnerRepository(partner),
         ideaRepository = ideas,
         coupleProfile = coupleProfile,
+        rituals = rituals,
         observeUpcomingDates = ObserveUpcomingDatesUseCase(FakePartnerRepository(), dates, clock),
         bank = bank,
         clock = clock,
@@ -160,6 +165,38 @@ class TodayViewModelTest {
                     .single { it.date == today }
                     .attentionId,
             ).isNotEqualTo(wouldPick)
+        }
+
+    @Test
+    fun `rituals show daily ones first and can be checked for today`() =
+        runTest {
+            rituals.state.value =
+                listOf(
+                    Ritual(1, "Une balade", RitualRhythm.WEEKLY, today, lastDoneOn = today.minusDays(1)),
+                    Ritual(2, "Un café ensemble", RitualRhythm.DAILY, today),
+                )
+            val viewModel = viewModel()
+            collectState(viewModel)
+
+            assertThat(viewModel.ready().rituals.map { it.title to it.done })
+                .containsExactly("Un café ensemble" to false, "Une balade" to true)
+                .inOrder()
+
+            viewModel.onRitualDone(2, true)
+            advanceUntilIdle()
+
+            assertThat(
+                viewModel
+                    .ready()
+                    .rituals
+                    .first()
+                    .done,
+            ).isTrue()
+            assertThat(
+                rituals.state.value
+                    .single { it.id == 2L }
+                    .lastDoneOn,
+            ).isEqualTo(today)
         }
 
     @Test

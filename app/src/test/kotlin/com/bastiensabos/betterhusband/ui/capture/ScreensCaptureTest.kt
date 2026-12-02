@@ -46,6 +46,9 @@ import com.bastiensabos.betterhusband.feature.repair.RepairScreen
 import com.bastiensabos.betterhusband.feature.repair.RepairStep
 import com.bastiensabos.betterhusband.feature.repair.RepairUiState
 import com.bastiensabos.betterhusband.feature.repair.previewRepairActions
+import com.bastiensabos.betterhusband.feature.rituals.RitualsScreen
+import com.bastiensabos.betterhusband.feature.rituals.previewRitualsActions
+import com.bastiensabos.betterhusband.feature.rituals.previewRitualsState
 import com.bastiensabos.betterhusband.feature.settings.SettingsScreen
 import com.bastiensabos.betterhusband.feature.talks.TalksScreen
 import com.bastiensabos.betterhusband.feature.talks.TalksUiState
@@ -58,6 +61,7 @@ import com.bastiensabos.betterhusband.feature.tasks.TasksListState
 import com.bastiensabos.betterhusband.feature.tasks.TasksScreen
 import com.bastiensabos.betterhusband.feature.tasks.TasksUiState
 import com.bastiensabos.betterhusband.feature.today.TodayActions
+import com.bastiensabos.betterhusband.feature.today.TodayRitual
 import com.bastiensabos.betterhusband.feature.today.TodayScreen
 import com.bastiensabos.betterhusband.feature.today.previewReady
 import com.bastiensabos.betterhusband.ui.navigation.AppNavigationBar
@@ -82,7 +86,15 @@ class ScreensCaptureTest {
     private val todayActions = TodayActions({}, {}, {}, {}, {}, {}, {}, {})
 
     @Test
-    fun today() = compose.captureScreen("aujourdhui") { TodayScreen(previewReady, todayActions) }
+    fun today() =
+        compose.captureScreen("aujourdhui") {
+            TodayScreen(
+                previewReady.copy(
+                    rituals = listOf(TodayRitual(1, "Un café ensemble avant de commencer la journée", weekly = false, done = true)),
+                ),
+                todayActions,
+            )
+        }
 
     @Test
     fun todayDone() =
@@ -122,6 +134,9 @@ class ScreensCaptureTest {
         compose.captureScreen("discussion_fiche") {
             TalksScreen(TalksUiState(currentYear = 2027, talks = previewTalks, editor = previewTalkEditor), previewTalksActions)
         }
+
+    @Test
+    fun rituals() = compose.captureScreen("rituels") { RitualsScreen(previewRitualsState, previewRitualsActions) }
 
     @Test
     fun repairPause() = compose.captureScreen("dispute_pause") { RepairScreen(RepairUiState(), previewRepairActions) }

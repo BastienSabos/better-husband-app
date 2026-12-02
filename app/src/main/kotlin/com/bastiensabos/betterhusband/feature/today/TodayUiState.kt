@@ -31,6 +31,8 @@ sealed interface TodayUiState {
         val partnerName: String? = null,
         /** Tâche cochée à l'instant : « Annuler » la remet dans la liste. */
         val undo: UndoNotice? = null,
+        /** Les rituels du couple, ceux du jour d'abord ; vide : l'accueil propose d'en choisir. */
+        val rituals: List<TodayRitual> = emptyList(),
     ) : TodayUiState
 }
 
@@ -45,6 +47,14 @@ data class AttentionCard(
     /** « Autre idée » n'est proposée que tant que l'attention n'est pas faite. */
     val canSwap: Boolean get() = !done
 }
+
+/** Un rituel sur l'accueil : [done] pour aujourd'hui (quotidien) ou cette semaine (hebdomadaire). */
+data class TodayRitual(
+    val id: Long,
+    val title: String,
+    val weekly: Boolean,
+    val done: Boolean,
+)
 
 data class TodayTask(
     val id: Long,

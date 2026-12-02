@@ -9,6 +9,7 @@ import com.bastiensabos.betterhusband.data.repository.CoupleProfileRepository
 import com.bastiensabos.betterhusband.data.repository.HouseholdTaskRepository
 import com.bastiensabos.betterhusband.data.repository.IdeaRepository
 import com.bastiensabos.betterhusband.data.repository.PartnerRepository
+import com.bastiensabos.betterhusband.data.repository.RitualRepository
 import com.bastiensabos.betterhusband.domain.AttentionCatalog
 import com.bastiensabos.betterhusband.domain.AttentionContext
 import com.bastiensabos.betterhusband.domain.AttentionGroup
@@ -16,6 +17,7 @@ import com.bastiensabos.betterhusband.domain.AttentionPicker
 import com.bastiensabos.betterhusband.domain.IdeaSuggestions
 import com.bastiensabos.betterhusband.domain.MomentCalendar
 import com.bastiensabos.betterhusband.domain.ObserveUpcomingDatesUseCase
+import com.bastiensabos.betterhusband.domain.RitualMath
 import com.bastiensabos.betterhusband.domain.StreakMath
 import com.bastiensabos.betterhusband.domain.TaskMath
 import com.bastiensabos.betterhusband.domain.model.AttentionLogEntry
@@ -24,6 +26,8 @@ import com.bastiensabos.betterhusband.domain.model.CoupleProfile
 import com.bastiensabos.betterhusband.domain.model.HouseholdTask
 import com.bastiensabos.betterhusband.domain.model.Idea
 import com.bastiensabos.betterhusband.domain.model.Partner
+import com.bastiensabos.betterhusband.domain.model.Ritual
+import com.bastiensabos.betterhusband.domain.model.RitualRhythm
 import com.bastiensabos.betterhusband.ui.component.UndoNotice
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -58,6 +62,7 @@ class TodayViewModel
         private val partnerRepository: PartnerRepository,
         private val ideaRepository: IdeaRepository,
         private val coupleProfile: CoupleProfileRepository,
+        private val rituals: RitualRepository,
         private val observeUpcomingDates: ObserveUpcomingDatesUseCase,
         private val bank: AttentionBank,
         private val clock: Clock,
@@ -101,8 +106,9 @@ class TodayViewModel
                     partnerRepository.observePartner(),
                     ideaRepository.observeAll(),
                     undo,
-                ) { profile, partner, ideas, undoNotice -> Extras(profile, partner, ideas, undoNotice) },
-            ) { today, log, tasks, dates, (profile, partner, ideas, undoNotice) ->
+                    rituals.observeAll(),
+                ) { profile, partner, ideas, undoNotice, ritualList -> Extras(profile, partner, ideas, undoNotice, ritualList) },
+            ) { today, log, tasks, dates, (profile, partner, ideas, undoNotice, ritualList) ->
                 val entry = log.lastOrNull { it.date == today }
                 if (entry == null) {
                     TodayUiState.Loading
@@ -122,6 +128,10 @@ class TodayViewModel
                         suggestCoupleProfile = profile == CoupleProfile(),
                         partnerName = partner?.firstName,
                         undo = undoNotice,
+                        rituals =
+                            RitualMath.sorted(ritualList).map {
+                                TodayRitual(it.id, it.title, it.rhythm == RitualRhythm.WEEKLY, RitualMath.isDoneFor(it, today))
+                            },
                     )
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TodayUiState.Loading)
@@ -161,6 +171,15 @@ class TodayViewModel
                 swapped.value = skipped
                 attentionLog.save(AttentionLogEntry(today, pickFor(today, log, skipped)))
             }
+        }
+
+        /** Coche ou décoche un rituel pour aujourd'hui (ou cette semaine). */
+        fun onRitualDone(
+            id: Long,
+            done: Boolean,
+        ) {
+            refreshDay()
+            viewModelScope.launch { rituals.setLastDone(id, if (done) day.value else null) }
         }
 
         fun onTaskDone(id: Long) {
@@ -227,6 +246,7 @@ class TodayViewModel
             val partner: Partner?,
             val ideas: List<Idea>,
             val undo: UndoNotice?,
+            val rituals: List<Ritual>,
         )
 
         private companion object {

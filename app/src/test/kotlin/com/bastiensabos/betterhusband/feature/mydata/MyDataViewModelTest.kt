@@ -8,6 +8,7 @@ import com.bastiensabos.betterhusband.data.repository.FakeHouseholdTaskRepositor
 import com.bastiensabos.betterhusband.data.repository.FakeIdeaRepository
 import com.bastiensabos.betterhusband.data.repository.FakeImportantDateRepository
 import com.bastiensabos.betterhusband.data.repository.FakePartnerRepository
+import com.bastiensabos.betterhusband.data.repository.FakeRitualRepository
 import com.bastiensabos.betterhusband.data.repository.FakeTalkPrepRepository
 import com.bastiensabos.betterhusband.data.security.FakeBiometricAuthenticator
 import com.bastiensabos.betterhusband.data.security.FakeLockSettings
@@ -42,7 +43,17 @@ class MyDataViewModelTest {
 
     private fun newViewModel() =
         MyDataViewModel(
-            ExportUserDataUseCase(partners, dates, ideas, tasks, attentions, coupleProfile, FakeTalkPrepRepository(), clock),
+            ExportUserDataUseCase(
+                partners,
+                dates,
+                ideas,
+                tasks,
+                attentions,
+                coupleProfile,
+                FakeTalkPrepRepository(),
+                FakeRitualRepository(),
+                clock,
+            ),
             DeleteAllUserDataUseCase(
                 partners,
                 dates,
@@ -53,6 +64,7 @@ class MyDataViewModelTest {
                 FakeReminderScheduler(),
                 FakeDuoRepository(),
                 FakeTalkPrepRepository(),
+                FakeRitualRepository(),
             ),
             writer,
             lockSettings,

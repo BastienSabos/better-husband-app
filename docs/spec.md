@@ -141,7 +141,8 @@ n'apparaît que dans l'éditeur et s'efface une fois le cadeau offert), question
 discussion difficile (fiche privée : sujet, ce que je ressens, mon besoin, une demande concrète, le bon moment ;
 jamais partagée, même en duo, et masquée dans les applis récentes), réparer après une dispute (pause, trois questions de recul, un geste proposé,
 rien d'écrit ni d'enregistré, et un renvoi vers « Trouver de l'aide » à chaque étape), « ça l'a touché(e) ? » après une attention (ça a touché, mitigé, passé inaperçu ; une attention au retour
-mitigé ne revient pas avant six mois), rituels du quotidien,
+mitigé ne revient pas avant six mois), rituels du quotidien (choisis parmi des idées ou écrits, chaque jour ou
+chaque semaine, cochés depuis l'accueil, sans série ni compteur),
 choses à faire ensemble, papiers et échéances, quand l'autre est malade, lettre pour plus tard, mode pause.
 
 Repoussés à une v2.x : module enfants, planificateur de soirées, mode charge mentale complet.

@@ -105,6 +105,8 @@ data class TodayActions(
     val onOpenRepair: () -> Unit = {},
     /** `null` : la réponse est retirée (second appui sur la puce choisie). */
     val onAttentionReaction: (AttentionReaction?) -> Unit = {},
+    val onRitualDone: (Long, Boolean) -> Unit = { _, _ -> },
+    val onOpenRituals: () -> Unit = {},
 )
 
 /** Point d'entrée « stateful » : branche le ViewModel. */
@@ -118,6 +120,7 @@ fun TodayRoute(
     onOpenQuestions: () -> Unit,
     onOpenTalks: () -> Unit,
     onOpenRepair: () -> Unit,
+    onOpenRituals: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel(),
 ) {
@@ -151,6 +154,8 @@ fun TodayRoute(
                 onOpenTalks = onOpenTalks,
                 onOpenRepair = onOpenRepair,
                 onAttentionReaction = viewModel::onAttentionReaction,
+                onRitualDone = viewModel::onRitualDone,
+                onOpenRituals = onOpenRituals,
             ),
         modifier = modifier,
     )
@@ -210,6 +215,16 @@ fun TodayScreen(
                     }
                     uiState.nextDate?.let { PrepareCard(it, uiState.nextDateIdeas, actions.onOpenIdeas) }
                     TasksSection(uiState, actions)
+                    if (uiState.rituals.isEmpty()) {
+                        PromptCard(
+                            R.string.today_rituals_prompt_title,
+                            R.string.today_rituals_prompt_body,
+                            R.string.today_rituals_prompt_action,
+                            actions.onOpenRituals,
+                        )
+                    } else {
+                        RitualsSection(uiState.rituals, actions)
+                    }
                     // Portes vers « parler à deux » : une question pour se découvrir, une discussion à préparer, une dispute à réparer.
                     PromptCard(
                         R.string.today_questions_title,
@@ -605,6 +620,59 @@ private fun TasksSection(
             )
         }
         state.tasks.forEach { task -> TaskRow(task, onDone = { actions.onTaskDone(task.id) }) }
+    }
+}
+
+/** Les rituels du couple : on coche, sans série ni compteur. */
+@Composable
+private fun RitualsSection(
+    rituals: List<TodayRitual>,
+    actions: TodayActions,
+) {
+    val spacing = AppTheme.spacing
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Heading(
+                text = stringResource(R.string.today_rituals_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = actions.onOpenRituals, modifier = Modifier.heightIn(min = spacing.touchTarget)) {
+                Text(stringResource(R.string.today_rituals_manage))
+            }
+        }
+        rituals.forEach { ritual -> RitualRow(ritual, onDone = { actions.onRitualDone(ritual.id, it) }) }
+    }
+}
+
+@Composable
+private fun RitualRow(
+    ritual: TodayRitual,
+    onDone: (Boolean) -> Unit,
+) {
+    val spacing = AppTheme.spacing
+    OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .toggleable(value = ritual.done, role = Role.Checkbox, onValueChange = onDone)
+                    .padding(horizontal = spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(checked = ritual.done, onCheckedChange = null, modifier = Modifier.padding(spacing.sm))
+            Column(modifier = Modifier.weight(1f).padding(vertical = spacing.xs).padding(end = spacing.sm)) {
+                Text(text = ritual.title, style = MaterialTheme.typography.bodyLarge)
+                if (ritual.weekly) {
+                    Text(
+                        text = stringResource(R.string.today_rituals_weekly),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
     }
 }
 

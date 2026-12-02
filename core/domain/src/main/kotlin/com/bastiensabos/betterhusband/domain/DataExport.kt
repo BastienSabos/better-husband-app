@@ -6,6 +6,7 @@ import com.bastiensabos.betterhusband.domain.model.HouseholdTask
 import com.bastiensabos.betterhusband.domain.model.Idea
 import com.bastiensabos.betterhusband.domain.model.ImportantDate
 import com.bastiensabos.betterhusband.domain.model.Partner
+import com.bastiensabos.betterhusband.domain.model.Ritual
 import com.bastiensabos.betterhusband.domain.model.TalkPrep
 import java.time.Instant
 
@@ -19,6 +20,7 @@ data class UserDataSnapshot(
     val exportedAt: Instant,
     val coupleProfile: CoupleProfile = CoupleProfile(),
     val talks: List<TalkPrep> = emptyList(),
+    val rituals: List<Ritual> = emptyList(),
 )
 
 /**
@@ -75,6 +77,15 @@ object DataExport {
                     )
                 },
             "talkPreparations" to talks.map { it.toTree() },
+            "rituals" to
+                rituals.map {
+                    linkedMapOf(
+                        "title" to it.title,
+                        "rhythm" to it.rhythm.name,
+                        "createdOn" to it.createdOn.toString(),
+                        "lastDoneOn" to it.lastDoneOn?.toString(),
+                    )
+                },
         )
 
     private fun CoupleProfile.toTree(): Map<String, Any?> =
