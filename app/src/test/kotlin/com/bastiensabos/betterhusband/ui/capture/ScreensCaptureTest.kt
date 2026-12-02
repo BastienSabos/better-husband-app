@@ -19,6 +19,7 @@ import com.bastiensabos.betterhusband.feature.dates.DateEditorActions
 import com.bastiensabos.betterhusband.feature.dates.DatesListState
 import com.bastiensabos.betterhusband.feature.dates.DatesScreen
 import com.bastiensabos.betterhusband.feature.dates.DatesUiState
+import com.bastiensabos.betterhusband.feature.help.HelpScreen
 import com.bastiensabos.betterhusband.feature.ideas.IdeasActions
 import com.bastiensabos.betterhusband.feature.ideas.IdeasListState
 import com.bastiensabos.betterhusband.feature.ideas.IdeasScreen
@@ -89,6 +90,9 @@ class ScreensCaptureTest {
 
     @Test
     fun settings() = compose.captureScreen("reglages") { SettingsScreen(onBack = {}, onOpenCoupleProfile = {}, onOpenMyData = {}) }
+
+    @Test
+    fun help() = compose.captureScreen("aide") { HelpScreen(onBack = {}, onContact = {}) }
 
     @Test
     fun onboarding() = compose.captureScreen("onboarding") { OnboardingScreen(OnboardingUiState(), previewOnboardingActions) }

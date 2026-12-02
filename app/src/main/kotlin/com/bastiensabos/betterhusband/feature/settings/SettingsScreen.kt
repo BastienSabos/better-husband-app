@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.SupportAgent
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -30,7 +31,7 @@ import com.bastiensabos.betterhusband.ui.component.BackTopBar
 import com.bastiensabos.betterhusband.ui.theme.AppTheme
 import com.bastiensabos.betterhusband.ui.theme.BetterHusbandTheme
 
-/** Réglages : ce qui ne sert pas tous les jours (profil du couple, données et verrouillage). */
+/** Réglages : ce qui ne sert pas tous les jours (profil du couple, données et verrouillage, aide). */
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -38,6 +39,7 @@ fun SettingsScreen(
     onOpenMyData: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenDuo: (() -> Unit)? = null,
+    onOpenHelp: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -47,6 +49,7 @@ fun SettingsScreen(
             SettingsRow(Icons.Outlined.FavoriteBorder, R.string.today_open_couple, R.string.settings_couple_body, onOpenCoupleProfile)
             onOpenDuo?.let { SettingsRow(Icons.Outlined.Group, R.string.settings_duo, R.string.settings_duo_body, it) }
             SettingsRow(Icons.Outlined.Lock, R.string.today_open_my_data, R.string.settings_my_data_body, onOpenMyData)
+            SettingsRow(Icons.Outlined.SupportAgent, R.string.settings_help, R.string.settings_help_body, onOpenHelp)
         }
     }
 }

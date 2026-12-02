@@ -313,4 +313,41 @@
     <string name="wishes_take_care">Je m\'en occupe</string>
     <string name="wishes_taken_care">Dans ton carnet d\'idées, rien n\'est dit à ton ou ta partenaire.</string>
     <string name="wishes_theirs_empty">Rien pour l\'instant. Ce que ton ou ta partenaire note apparaîtra ici.</string>
+
+    <!-- Trouver de l'aide (principe 6 : coach, pas thérapeute) -->
+    <string name="settings_help">Trouver de l\'aide</string>
+    <string name="settings_help_body">Urgence, violences, détresse, parents à bout : des pros à qui parler.</string>
+    <string name="help_title">Trouver de l\'aide</string>
+    <string name="help_intro">Cette app t\'aide au quotidien, elle ne remplace pas un ou une professionnelle. Si ça ne va pas, pour toi ou pour quelqu\'un de ta famille, ces personnes sont là pour t\'écouter. Les appels sont gratuits.</string>
+    <string name="help_discretion">Un appel ou un SMS reste dans l\'historique du téléphone. Efface-le si tu crains qu\'on le voie.</string>
+    <string name="help_topic_emergency">Danger immédiat</string>
+    <string name="help_topic_violence">Violences dans le couple</string>
+    <string name="help_topic_distress">Idées noires, détresse</string>
+    <string name="help_topic_parents">Parents à bout, enfant en danger</string>
+    <string name="help_topic_couple">Le couple traverse une crise</string>
+    <string name="help_couple_body">Un conseiller ou une conseillère conjugale et familiale vous reçoit à deux ou en solo : demande à ton centre de santé sexuelle, à ta mairie ou à la CAF, qui propose aussi la médiation familiale en cas de séparation.</string>
+    <string name="help_line_police">Police ou gendarmerie</string>
+    <string name="help_line_police_body">Si quelqu\'un est en danger maintenant.</string>
+    <string name="help_line_samu">SAMU</string>
+    <string name="help_line_samu_body">Urgence médicale, y compris un risque de suicide imminent.</string>
+    <string name="help_line_112">Numéro d\'urgence européen</string>
+    <string name="help_line_112_body">Depuis n\'importe quel pays de l\'Union européenne.</string>
+    <string name="help_line_114">Urgence par SMS</string>
+    <string name="help_line_114_body">Quand tu ne peux pas parler sans danger, ou si tu entends mal.</string>
+    <string name="help_line_3919">Violences Femmes Info</string>
+    <string name="help_line_3919_body">Pour les femmes victimes de violences et leur entourage. Anonyme, 24 h/24.</string>
+    <string name="help_line_116006">Aide aux victimes</string>
+    <string name="help_line_116006_body">Pour toute victime, homme ou femme, et ses proches : écoute et orientation.</string>
+    <string name="help_line_3114">Prévention du suicide</string>
+    <string name="help_line_3114_body">Pour toi ou un proche qui t\'inquiète. Des soignants répondent, 24 h/24.</string>
+    <string name="help_line_sos_amitie">SOS Amitié</string>
+    <string name="help_line_sos_amitie_body">Pour parler à quelqu\'un quand ça pèse trop. Anonyme, jour et nuit.</string>
+    <string name="help_line_parents_baby">Allô Parents Bébé</string>
+    <string name="help_line_parents_baby_body">De la grossesse aux 3 ans de l\'enfant : psychologues et puéricultrices.</string>
+    <string name="help_line_parents_crisis">Allô Parents en crise</string>
+    <string name="help_line_parents_crisis_body">Quand la vie de parent devient trop lourde.</string>
+    <string name="help_line_119">Allô Enfance en danger</string>
+    <string name="help_line_119_body">Si un enfant est en danger ou risque de l\'être. 24 h/24.</string>
+    <string name="help_call">Appeler le %1$s</string>
+    <string name="help_sms">Écrire au %1$s</string>
 </resources>
