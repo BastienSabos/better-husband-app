@@ -65,17 +65,17 @@ jobs:
       SHA: ${{ needs.version.outputs.sha }}
       VERSION: ${{ needs.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.SHA }}
           fetch-depth: 0
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           # Ce job lit la clé de signature : pas de cache Gradle partagé qui pourrait en garder une trace.
           cache-disabled: true
