@@ -1,22 +1,74 @@
-# Construit l'AAB signé sur un tag v* et le publie sur la piste interne du Play Store.
-# Prérequis : secrets de signature et de compte de service (voir docs/ai-harness.md).
+# Publie la dernière version, à la demande seulement (Actions › Release › Run workflow, depuis main), comme le
+# budget planner : le dernier commit de main dont la CI est verte, si son `VERSION` n'a pas encore de tag, devient un
+# tag et une Release GitHub avec l'APK signé (notes tirées de CHANGELOG.md). Rien à faire si le tag existe : relancer
+# est sans risque. Le Play Store viendra quand le compte Play Console et le nom définitif seront prêts.
 name: Release
 
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  release:
+  version:
+    # Quoi publier, sans checkout ni secrets. Seul main publie : un lancement depuis une autre branche construirait
+    # et signerait du code non relu.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    environment: production
+    timeout-minutes: 5
+    permissions:
+      actions: read # dernière CI verte de main
+      contents: read
+    outputs:
+      sha: ${{ steps.version.outputs.sha }}
+      version: ${{ steps.version.outputs.version }}
+      new: ${{ steps.version.outputs.new }}
+    steps:
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          sha="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // empty')"
+          if [ -z "$sha" ]; then
+            echo "::notice::Aucune CI verte sur main : rien à publier."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          v="$(gh api "repos/$REPO/contents/VERSION?ref=$sha" --jq .content | base64 -d | tr -d '[:space:]')"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$REPO/git/ref/tags/$v" > /dev/null 2>&1; then
+            echo "::notice::La version $v ($sha) a déjà son tag : rien à publier."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Version $v à publier depuis $sha."
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: version
+    if: needs.version.outputs.new == 'true'
+    # Les secrets de signature sont ceux de l'Environment « release », restreint à la branche main (docs/release.md).
+    environment: release
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SHA: ${{ needs.version.outputs.sha }}
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
 
       - uses: actions/setup-java@v5
         with:
@@ -25,46 +77,53 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          cache-read-only: true
+          # Ce job lit la clé de signature : pas de cache Gradle partagé qui pourrait en garder une trace.
+          cache-disabled: true
 
-      - name: Check signing secrets
-        env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          if [ -z "$KEYSTORE" ]; then
-            echo "::error::Secrets de signature absents. Voir docs/ai-harness.md."
-            exit 1
-          fi
-
-      - name: Quality gate
-        run: ./gradlew spotlessCheck lintRelease testReleaseUnitTest
-
-      - name: Build signed bundle
+      # Sans clé, pas de Release : un APK signé d'une clé jetable ne pourrait pas être mis à jour par le suivant.
+      - name: APK signé
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
-          ./gradlew bundleRelease \
-            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks" \
-            -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
-          rm -f "$RUNNER_TEMP/upload.jks"
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_BASE64 absent de l'Environment release (docs/release.md)."
+            exit 1
+          fi
+          mkdir -p telephone
+          # La clé n'existe sur le disque que le temps de la compilation, et disparaît même si elle échoue.
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/publication.jks"' EXIT
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/publication.jks"
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/publication.jks"
+          ./gradlew assembleRelease --no-configuration-cache --no-build-cache
+          cp app/build/outputs/apk/release/app-release.apk "telephone/appli-couple-$VERSION.apk"
+          # La table de R8, pour relire une pile d'appels de l'APK publié.
+          cp app/build/outputs/mapping/release/mapping.txt "telephone/appli-couple-$VERSION-mapping.txt"
 
-      - name: Upload to Play (internal track)
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.bastiensabos.betterhusband
-          releaseFiles: app/build/outputs/bundle/release/app-release.aab
-          track: internal
-          status: draft
-
-      - name: GitHub release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: app/build/outputs/bundle/release/app-release.aab
-          generate_release_notes: true
+      - name: Tag et Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous="$(git tag --list '[0-9]*' --sort=-v:refname | head -n 1)"
+          {
+            echo "Être un ou une partenaire plus présent, en moins de 5 minutes par jour."
+            echo
+            echo "Installer : télécharger l'APK sur le téléphone, l'ouvrir et autoriser l'installation depuis cette source."
+            echo
+            echo "## Nouveautés"
+            # Les sections de CHANGELOG.md depuis la Release précédente (exclue).
+            awk -v stop="## ${previous:-none} (" '
+              /^## [0-9]/ { if (index($0, stop) == 1) exit; started = 1 }
+              started { print }
+            ' CHANGELOG.md | sed -e 's/^## /### /'
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$VERSION" telephone/* \
+            --target "$SHA" \
+            --title "$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --prerelease \
+            ${previous:+--notes-start-tag "$previous"} \
+            --generate-notes

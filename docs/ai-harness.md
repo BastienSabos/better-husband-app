@@ -28,8 +28,7 @@ Les réglages personnels vont dans `.claude/settings.local.json` et `CLAUDE.loca
 3. **Réseau des sessions cloud** : pour que Claude puisse builder dans le cloud, autoriser `dl.google.com`,
    `maven.google.com`, `services.gradle.org`, `downloads.gradle.org`, `plugins.gradle.org` et
    `repo.maven.apache.org` dans la politique réseau de l'environnement claude.ai/code.
-4. **Release** (plus tard) : créer la clé d'upload, puis les secrets `ANDROID_KEYSTORE_BASE64`,
-   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` et `PLAY_SERVICE_ACCOUNT_JSON`.
+4. **Release** : créer la clé de signature et les secrets de l'Environment `release`, voir `docs/release.md`.
 
 ## Faire évoluer la config
 
